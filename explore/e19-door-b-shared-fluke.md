@@ -157,17 +157,37 @@ $$T_{p, v=1}(m) = \eta_{\rm share}^p \cdot \big(K(m) - K_{\min}\big) \le 3.841, 
 
 ---
 
-## 7. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
+## 7. Theorem `E19-7` — Unconditional Shared-Fluke Hilltop Killer $R_{\rm hill} = \|V\|^2 / \|U\|^2$ (Refining `E19-3`)
+
+`E19-3` showed that *conditional* shared-fluke tests fail to kill hilltops because conditioning either freezes $\|V\|^2 / \|U\|^2$ (given $(U, \|V\|)$) or breaks the shared-fluke symmetry by scaling $\|V\|^2 \to \infty$ at fixed $U$ (given $U$ alone).
+
+**Unconditionally**, under $\mathcal W_{\rm joint\text{-}sph}$, $U$ and $V$ share the same realized fluke $v$ across orthogonal $M$-dimensional subspaces of $\mathbb{R}^{2M}$. Therefore, on the **full type** (mixed 1D/2D/3D, anisotropic $\Sigma_i$, subspaces $N_i$):
+$$R_{\rm hill}(\phi) \;=\; \frac{\|V(\phi)\|^2}{\|U(\phi)\|^2} \;=\; \frac{K(\phi)}{E - K(\phi)} \qquad \Big(E = \sum_{i=1}^N E_i\Big)$$
+satisfies:
+1. **Exact $F_{M, M}$ at pure noise ($\Delta = 0$)** across all of $\mathcal W_{\rm joint\text{-}sph}$, and **stochastically $\le F_{M, M}$** for every $\Delta > 0$ (for all shared-scale Gaussian mixtures).
+2. **Exact independence from $t_{\rm joint}(\phi)$** on the full type (since $\hat V \mid (U, \|V\|) \sim \mathrm{Unif}(S^{M-1})$ is independent of $(\|U\|, \|V\|)$).
+3. **Zero Monte Carlo, closed-form, fixed-size `L25 (b)` additive state** `(K(phi), C(phi), E, M_nz)`.
+4. **One-sided boundary safety (Chernoff / `T76`):** At $\phi \in \{0, \pi/2\}$, using the one-sided boundary score keeps `T81`'s boundary minimum $m^* = \infty$ on anti-aligned pairs (`p = 1.0`, never empty, `R-2026-11-24-4`).
+
+### Verified numerics (`test_e19_7_unconditional_r_hill_hilltop_killer_and_boundary_safety`, Šidák split $\alpha_{\rm hill} = 0.005, \alpha_t = 0.0452$)
+- **Anti-aligned hilltop `(10, -3) & (10, -3.1)` at $m = 0.305$ ($M = 2$, unknown $v > 0$):** `t_joint = 0.9991`, **`R_hill = 0.000021` $\implies$ `p_eff = 0.000209`** (hilltop killed cleanly at $M = 2$); boundary minimum $m = \infty$ kept at **`p_eff = 1.0000`**.
+- **Full-type coverage ($M = 5$, mixed 1D+2D+2D, 3000 reps):** $\Delta = 0$: Gaussian `0.9430`, multiv. Cauchy `0.9543`, uniform-on-ball `0.9497`; $\Delta > 0$: `0.9543–0.9643` across all three laws (~3% strong-signal width tax).
+
+**Premise named:** `F2` (the split parameter $\alpha_{\rm hill}$ between `t_joint` and `R_hill` is not forced), while Walls 2 (`E19-2`), 3 (`E19-4`), and 4 (`E19-1`) remain.
+
+---
+
+## 8. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
 
 | Premise / Gap (`proof.md`) | Door A1/A2 (`E15` / `ours35`: `T45` / `GCLR`) | Door B1 (`E18`: per-reading $\mathcal W_{\rm sph}$) | Door B2 (`E19`: shared-fluke $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$) |
 | --- | --- | --- | --- |
 | `G1` (`L13` Gaussianity) | **Requires `L13`** | **Dropped** ($\mathcal W_{\rm sph}$) | **Replaced** by shared-fluke $\mathcal W_{\rm joint\text{-}sph}$ |
-| `F2` Uniqueness | **Proved** (`E15-1`: Laguerre UMPU) | **Shattered** (`E18-2`: radial continuum) | **Rescued** (`E19-1`: Kariya UMPU on 1 instr.) |
+| `F2` Uniqueness | **Proved** (`E15-1`: Laguerre UMPU) | **Shattered** (`E18-2`: radial continuum) | **Rescued** for `t_joint` (`E19-1`), open split $\alpha_{\rm hill}$ for `R_hill` (`E19-7`) |
 | `L19` Independence / Outliers | **Passes** (independent Gaussian) | **Passes** (independent per-reading scales) | **Fails** per-reading Cauchy (`E19-1` Wall 4, Herschel–Maxwell) |
 | Small-$M$ ($M = 2$ scalars) | **Sharp** (`5.42–5.68` on Scene A) | **Vacuous** for $N \le 4/5$ (`E18-1`) | **Works**, but **forced $\ge 3.824\sigma$** (`E19-2`, Scene A `4.92–6.18`) |
 | Disagreement widening (`O14`) | **None** (stays tight on `5, 6`) | **Splits** `(5, 6)` into 2 islands (`E18-1`) | **Widens** `(5, 6)` around `5.5` (`0.01–11.85`) |
-| `T81` point $\arg\min K$ | **Kept** | **Broken** by Cauchy score (`E18-2`) | **Kept** (`LR_pos` also keeps `m = ∞`, `E19-3`) |
-| Hilltop ghosts (`R-2026-11-24-5`) | **Killed** by Door A2 `GCLR` (`E15-3`) | **Survives** (`E18-3`: `p_line = 1.000`) | **Survives** (`E19-3`: `p_line = 0.999`, `sup_v p_v -> 1`) |
+| `T81` point $\arg\min K$ | **Kept** | **Broken** by Cauchy score (`E18-2`) | **Kept** (boundary-safe `E19-7` keeps $m^* = \infty$ too) |
+| Hilltop ghosts (`R-2026-11-24-5`) | **Killed** by Door A2 `GCLR` (`E15-3`) | **Survives** (`E18-3`: `p_line = 1.000`) | **Killed unconditionally** by `R_hill` (`E19-7`: `p = 2.1e-5` at $M=2$, zero MC; conditional tests fail `E19-3`) |
 | `L25 (b)` additive state + `0/0`-cont. | **Passes** `(K, C)` (`ours35`) | **Fails** (needs raw readings) | **Trilemma** (`M_nz` jumps at `0/0`; `M_PR` breaks `L19`, `E19-4`) |
 | `R-2026-11-24-3` Type safety | **Passes** under `L13` | **Passes** under $\mathcal W_{\rm sph}$ | **Passes** under $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$ |
 

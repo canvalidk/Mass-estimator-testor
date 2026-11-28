@@ -850,3 +850,54 @@ def eval_zero_hitting_eta_power_1instr(M, deltas, p_list=(1, 2, 3, 4, 6), n_rep=
             if rs > max_rej_sph[p][0]:
                 max_rej_sph[p] = (rs, D)
     return max_rej_v1, max_rej_sph
+
+
+# =============================================================================
+# E19-7: Unconditional Shared-Fluke Hilltop Killer R_hill = ||V||^2 / ||U||^2
+# =============================================================================
+
+def hill_p_value(wrs, phi):
+    """Exact unconditional shared-fluke hilltop p-value: P(F_{M, M} >= ||V(phi)||^2 / ||U(phi)||^2).
+    Exact F_{M, M} at Delta = 0 across all of W_{joint-sph} on the full type;
+    stochastically <= F_{M, M} for every Delta > 0; exactly independent of t_joint(phi).
+    Uses only additive state (K(phi), E = sum E_i, M_nz).
+    """
+    K, _, _, M_nz, S1, _ = series_K_S_C_M(wrs, phi)
+    if M_nz < 1 or S1 <= 0.0:
+        return 1.0
+    U2 = max(0.0, S1 - K)
+    if U2 <= 1e-15:
+        return 0.0 if K > 1e-15 else 1.0
+    return f_sf(K / U2, M_nz, M_nz)
+
+
+def t_joint_boundary_safe_p_value(wrs, phi):
+    """t_joint p-value with exact one-sided boundary handling at phi = 0 (m = 0) and
+    phi = pi/2 (m = inf) so boundary minima on [0, inf] are never rejected (R-2026-11-24-4).
+    Recall S(phi) = -(1/2) K'(phi):
+      - At phi = 0:    S <= 0 means K increases into (0, pi/2] (m = 0 is a local min) -> p = 1.0.
+      - At phi = pi/2: S >= 0 means K increases into [0, pi/2) (m = inf is a local min) -> p = 1.0.
+    """
+    K, S, C, M_nz, _, _ = series_K_S_C_M(wrs, phi)
+    if M_nz < 2 or C <= 0.0 or K <= 0.0:
+        return 1.0
+    Z2 = (S * S) / C
+    cos2 = min(1.0, max(0.0, Z2 / K))
+    p2 = beta_cosine_sf(cos2, M_nz - 1)
+    if phi <= 1e-12:
+        return 1.0 if S <= 0.0 else 0.5 * p2
+    if phi >= 0.5 * math.pi - 1e-12:
+        return 1.0 if S >= 0.0 else 0.5 * p2
+    return p2
+
+
+def combined_unconditional_hilltop_p(wrs, phi, alpha_hill=0.005, alpha_total=0.05, boundary_safe=True):
+    """Exact type-safe combined p-value from independent (t_joint, R_hill = ||V||^2 / ||U||^2)
+    under W_{joint-sph} via Sidak split: (1 - alpha_t)(1 - alpha_hill) = 1 - alpha_total.
+    Returns (p_eff, p_tjoint, p_hill) where p_eff <= alpha_total iff rejected.
+    """
+    p_tj = t_joint_boundary_safe_p_value(wrs, phi) if boundary_safe else t_joint_p_value(wrs, phi)
+    p_hl = hill_p_value(wrs, phi)
+    alpha_t = 1.0 - (1.0 - alpha_total) / (1.0 - alpha_hill)
+    p_eff = min(1.0, p_tj * (alpha_total / alpha_t), p_hl * (alpha_total / alpha_hill))
+    return p_eff, p_tj, p_hl

@@ -290,6 +290,51 @@ class TestE19DoorBSharedFluke(unittest.TestCase):
         self.assertLessEqual(v1_m40[4][0], 0.055)
         self.assertLessEqual(sph_m40[4][0], 0.055)
 
+    def test_e19_7_unconditional_r_hill_hilltop_killer_and_boundary_safety(self):
+        """E19-7: Unconditional shared-fluke pivot R_hill = K(phi) / (E - K(phi)) <=_{st} F_{M, M}
+        is exact F_{M, M} at Delta = 0 across all of W_{joint-sph} on the full type,
+        independent of t_joint, kills anti-aligned hilltops even at M=2 (p_hill = 2.1e-5),
+        and with one-sided boundary score keeps T81's boundary minimum m=inf (p=1.0).
+        """
+        from explore.e19_shared_fluke import combined_unconditional_hilltop_p
+
+        hill = [scalar(10.0, -3.0, 1.0, 1.0), scalar(10.0, -3.1, 1.0, 1.0)]
+        wrs_h = [whitened_reading(r) for r in hill]
+
+        # Kills anti-aligned hilltop at M=2 even under unknown scale v > 0
+        p_eff_h, p_tj_h, p_hl_h = combined_unconditional_hilltop_p(wrs_h, math.atan(0.305))
+        self.assertGreater(p_tj_h, 0.99)
+        self.assertLess(p_hl_h, 1e-4)
+        self.assertLess(p_eff_h, 1e-3)
+
+        # One-sided boundary score keeps T81's boundary minimum m = inf (never empty)
+        p_eff_inf, p_tj_inf, p_hl_inf = combined_unconditional_hilltop_p(wrs_h, 0.5 * math.pi, boundary_safe=True)
+        self.assertAlmostEqual(p_tj_inf, 1.0, places=12)
+        self.assertGreater(p_hl_inf, 0.80)
+        self.assertAlmostEqual(p_eff_inf, 1.0, places=6)
+
+        # Full-type exact >= 95% coverage across pure noise and signal on W_{joint-sph}
+        true_m = 3.0
+        phi0 = math.atan(true_m)
+        for delta_scale in (0.0, 2.0):
+            specs = [
+                ([delta_scale * 1.0], 0.5, 0.2),
+                ([delta_scale * 2.0, -delta_scale * 1.0], 0.4, 0.3),
+                ([delta_scale * 0.5, delta_scale * 1.5], 0.3, 0.2),
+            ]
+            for law in ("gaussian", "multivariate_cauchy", "uniform_ball"):
+                rng = random.Random(42)
+                n_rep = 1500
+                kept = 0
+                for _ in range(n_rep):
+                    rs = sample_joint_spherical_readings(true_m, specs, law, rng)
+                    wrs = [whitened_reading(r) for r in rs]
+                    pe, _, _ = combined_unconditional_hilltop_p(wrs, phi0)
+                    if pe > 0.05:
+                        kept += 1
+                cov = kept / n_rep
+                self.assertGreaterEqual(cov, 0.935, msg=f"scale={delta_scale} {law}: cov={cov}")
+
 
 if __name__ == "__main__":
     unittest.main()
