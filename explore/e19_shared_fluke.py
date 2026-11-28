@@ -901,3 +901,31 @@ def combined_unconditional_hilltop_p(wrs, phi, alpha_hill=0.005, alpha_total=0.0
     alpha_t = 1.0 - (1.0 - alpha_total) / (1.0 - alpha_hill)
     p_eff = min(1.0, p_tj * (alpha_total / alpha_t), p_hl * (alpha_total / alpha_hill))
     return p_eff, p_tj, p_hl
+
+
+# =============================================================================
+# E19-8: Pareto Frontier of (p_t, p_hill) & Unconditional Lambda_line Blow-up
+# =============================================================================
+
+def exact_lambda_line_q95(M, n_rep=8000, seed=42):
+    """Exact 95th percentile of unconditional Lambda_line = K(m0) / K_min_line at Delta = 0
+    using exact independent (T1 ~ Beta(1/2, (M-1)/2), T2 ~ Beta(M/2, M/2)).
+    Returns (c95, t_eff, t_nom, width_ratio).
+    """
+    rng = random.Random(seed)
+    vals = []
+    for _ in range(n_rep):
+        z1 = rng.gauss(0.0, 1.0) ** 2
+        s_rem = sum(rng.gauss(0.0, 1.0) ** 2 for _ in range(M - 1))
+        T1 = z1 / (z1 + s_rem)
+        s_v = sum(rng.gauss(0.0, 1.0) ** 2 for _ in range(M))
+        s_u = sum(rng.gauss(0.0, 1.0) ** 2 for _ in range(M))
+        T2 = s_v / (s_u + s_v)
+        disc = math.sqrt(max(0.0, 1.0 - 4.0 * T2 * (1.0 - T2) * (1.0 - T1)))
+        lam = (1.0 + disc) / max(1e-30, 2.0 * (1.0 - T2) * (1.0 - T1))
+        vals.append(lam)
+    vals.sort()
+    c95 = vals[int(0.95 * n_rep)]
+    t_eff = math.sqrt((M - 1) * max(0.0, c95 - 1.0))
+    t_nom = t_crit_two_sided(M - 1, 0.05)
+    return c95, t_eff, t_nom, t_eff / t_nom

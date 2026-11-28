@@ -177,7 +177,20 @@ satisfies:
 
 ---
 
-## 8. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
+## 8. Theorem `E19-8` — Exact Pareto Frontier of $(p_t, p_{\rm hill})$ and Unconditional $\Lambda_{\rm line}$ Blow-up
+
+1. **Unconditional $\Lambda_{\rm line} = K(m) / K_{\min}^{\rm line}$ (zero parameters):** On one instrument, $\Lambda_{\rm line}$ is a closed-form function of $(T_1, T_2) = (Z_{T45}^2/K,\; K/E)$ that hits zero at $m^*$, reduces to `t_joint` as $T_2 \to 0$, and reduces to `R_hill` at hilltops. Because $\partial\Lambda_{\rm line}/\partial T_2 > 0$, $\sup_{\Delta \ge 0} P_\Delta(\Lambda_{\rm line} > c) = P_{\Delta=0}(\Lambda_{\rm line} > c)$. However, calibrating at $\Delta = 0$ makes strong-signal width grow as $O(M^{1/4})$: `2.03×` at $M=2$, `2.25×` at $M=10$, `2.86×` at $M=40$, `3.40×` at $M=100$.
+2. **Unit-Square Pareto Frontier Theorem (`E19-8`):** At $\Delta = 0$, $(p_t, p_{\rm hill}) \sim \mathrm{Unif}([0,1]^2)$ exactly. Any monotone type-safe rejection region $R \subset [0,1]^2$ with strong-signal size $w$ (at $p_{\rm hill}=1$) and hilltop threshold $h$ (at $p_t=1$) contains $[0,w]\times[0,1] \cup [0,1]\times[0,h]$, forcing
+   $$(1 - w)(1 - h) \;\ge\; 1 - \alpha$$
+   with equality **iff** $R$ is the exact Šidák rectangle $\{p_t \le w\} \cup \{p_{\rm hill} \le h\}$.
+   - Zero width tax ($w = 0.05$) forces $h = 0$ (kills zero hilltops).
+   - Fisher ($-2\log p_t - 2\log p_{\rm hill} \le 9.488$, zero parameters) lies strictly inside the frontier (`+33.9%` width tax, $z = 2.623$).
+   - **Tippett** (unique symmetric Šidák point, $w = h = 0.0253$, zero parameters) lies on the frontier (`+14.1%` width tax, $z = 2.236$).
+   - **Šidák** ($h = 0.005, w = 0.0452$) lies on the frontier (`+2.2%` width tax, $z = 2.003$).
+
+---
+
+## 9. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
 
 | Premise / Gap (`proof.md`) | Door A1/A2 (`E15` / `ours35`: `T45` / `GCLR`) | Door B1 (`E18`: per-reading $\mathcal W_{\rm sph}$) | Door B2 (`E19`: shared-fluke $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$) |
 | --- | --- | --- | --- |

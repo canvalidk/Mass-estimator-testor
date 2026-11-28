@@ -335,6 +335,26 @@ class TestE19DoorBSharedFluke(unittest.TestCase):
                 cov = kept / n_rep
                 self.assertGreaterEqual(cov, 0.935, msg=f"scale={delta_scale} {law}: cov={cov}")
 
+    def test_e19_8_pareto_frontier_and_lambda_line_blowup(self):
+        """E19-8: Unconditional Lambda_line calibrated at Delta=0 blows up strong-signal width
+        with M (2.0x at M=2 to >3.2x at M=100); on the exact (p_t, p_hill) Pareto frontier
+        (1 - w)(1 - h) = 1 - alpha, Tippett is +14.1%, Sidak(0.005) is +2.2%, Fisher is +33.9%.
+        """
+        from explore.e19_shared_fluke import exact_lambda_line_q95, inv_norm_cdf
+
+        _, _, _, r2 = exact_lambda_line_q95(2, n_rep=6000, seed=42)
+        _, _, _, r40 = exact_lambda_line_q95(40, n_rep=4000, seed=42)
+        self.assertGreater(r2, 1.9)
+        self.assertGreater(r40, 2.7)
+
+        z_nom = inv_norm_cdf(0.975)
+        z_tip = inv_norm_cdf(1.0 - 0.5 * (1.0 - math.sqrt(0.95)))
+        z_sid = inv_norm_cdf(1.0 - 0.5 * (1.0 - 0.95 / 0.995))
+        z_fish = inv_norm_cdf(1.0 - 0.5 * math.exp(-9.487729036781154 / 2.0))
+        self.assertAlmostEqual(z_tip / z_nom, 1.141, delta=0.005)
+        self.assertAlmostEqual(z_sid / z_nom, 1.022, delta=0.005)
+        self.assertAlmostEqual(z_fish / z_nom, 1.339, delta=0.005)
+
 
 if __name__ == "__main__":
     unittest.main()
