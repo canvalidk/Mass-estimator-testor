@@ -266,6 +266,30 @@ class TestE19DoorBSharedFluke(unittest.TestCase):
         self.assertGreater(t_pr_p_value(wrs_mix, math.atan(1.0)), 0.50)
         self.assertGreater(floor_pr_p_value(wrs_mix, math.atan(1.0)), 0.50)
 
+    def test_e19_6_zero_hitting_fixed_cut_eta_power_wall(self):
+        """E19-6: Zero-hitting fixed-cut family eta_share^p * (K - K_min) <= 3.841 and
+        eta_share^p * F <= F_{1, M-1, 0.95}:
+        - Works at large M (M=40, p>=4 holds <= 0.05 across all Delta).
+        - Hits a hard pure-noise wall at small M: at M=2 scale-invariant stays near ~0.10
+          (2x nominal 0.05) for every p in {1, 2, 4, 6}, because F > 161.4 already forces
+          eta_share > 0.994; at M=4 even p=6 exceeds 0.12.
+        """
+        from explore.e19_shared_fluke import eval_zero_hitting_eta_power_1instr
+
+        deltas = (0.0, 0.5, 2.0, 10.0, 50.0, 200.0)
+        _, sph_m2 = eval_zero_hitting_eta_power_1instr(2, (0.0,), p_list=(1, 2, 4, 6), n_rep=2500, seed=42)
+        for p in (1, 2, 4, 6):
+            self.assertGreater(sph_m2[p][0], 0.085, msg=f"M=2 p={p}: {sph_m2[p]}")
+
+        _, sph_m4 = eval_zero_hitting_eta_power_1instr(4, (0.0,), p_list=(1, 6), n_rep=2000, seed=42)
+        self.assertGreater(sph_m4[1][0], 0.18)
+        self.assertGreater(sph_m4[6][0], 0.11)
+
+        v1_m40, sph_m40 = eval_zero_hitting_eta_power_1instr(40, deltas, p_list=(1, 4), n_rep=1500, seed=42)
+        self.assertGreater(v1_m40[1][0], 0.20)
+        self.assertLessEqual(v1_m40[4][0], 0.055)
+        self.assertLessEqual(sph_m40[4][0], 0.055)
+
 
 if __name__ == "__main__":
     unittest.main()

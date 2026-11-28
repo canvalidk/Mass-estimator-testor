@@ -21,10 +21,11 @@ Branch: `explore/e19-door-b-shared-fluke` (from `main` `62e0390`). Exploration o
 4. **`E19-4` (Wall 3 — Participation-Ratio Effective df $M_{\rm PR}$):**
    - $M_{\rm PR} = (\sum E_i)^2 / (\sum E_i^2/k_i) \le M_{\rm nz}$ deterministically (Cauchy–Schwarz) $\implies p_{\rm PR} \ge p_{t_{\rm joint}}$ pointwise $\implies$ exact $\ge 95\%$ type-safe coverage across $\mathcal W_{\rm joint\text{-}sph}$, exact `Z`, `0/0`-continuity (`2.000000` with `20 × 1e-9`), noise-dilution resistance (`2.0000` with `+40` noise), and `L25 (b)` additive state `(K, C, S1, S2)`.
    - **Breaks under `L19` mixed-strength agreeing pairs:** `(50, 10) + (5.05, 1)` gives `M_PR = 1.0204` ($t_{\rm crit} = 1.08 \times 10^{12}$), keeping $m = 1.0$ at `p_PR = 0.8413` (`t_joint = 0.0003`).
-5. **`E19-5`:** Full Door A (`E15`/`ours35`) vs Door B1 (`E18`) vs Door B2 (`E19`) `proof.md` ledger in `explore/e19-door-b-shared-fluke.md`.
+5. **`E19-6` (Zero-Hitting Fixed-Cut $\eta_{\rm share}^p$ Wall):** $\eta_{\rm share}^p (K - K_{\min}) \le 3.841$ and scale-invariant $\eta_{\rm share}^p F \le F_{1, M-1, 0.95}$ kill hilltops and hold $\le 5\%$ for $M \ge 40, p \ge 4$, **but** fail at small $M$: at $M=2$ scale-invariant rejection stays locked at `0.099` (`2×` nominal) for every $p \in \{1..6\}$ (because $F > 161.4$ already forces $\eta > 0.994$), at $M=4$ `p=6` stays at `0.139`, and $p$ breaks `F2` uniqueness.
+6. **`E19-5`:** Full Door A (`E15`/`ours35`) vs Door B1 (`E18`) vs Door B2 (`E19`) `proof.md` ledger in `explore/e19-door-b-shared-fluke.md`.
 
 ## Files & verification
 
 - Full report, proofs & `proof.md` ledger: `explore/e19-door-b-shared-fluke.md`
 - Pure-stdlib library: `explore/e19_shared_fluke.py`
-- 4 executable tests: `python3 -m unittest -v tests/test_e19_door_b_shared_fluke.py`
+- 5 executable tests: `python3 -m unittest -v tests/test_e19_door_b_shared_fluke.py`

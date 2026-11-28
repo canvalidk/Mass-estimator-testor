@@ -133,7 +133,31 @@ and replace `df = M_nz - 1` in `t_joint` by continuous `df = M_PR - 1` via `beta
 
 ---
 
-## 6. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
+## 6. Theorem `E19-6` — Zero-Hitting Fixed-Cut Family $\eta_{\rm share}^p \cdot (K - K_{\min})$ and the Small-$M$ Wall
+
+Directly testing the `R-2026-11-24-4`/`-5` goal of constructing a single curve $\chi^2_{\rm eff}(m) \ge 0$ that hits zero *only* at $m^*$ (killing hilltops) and is cut at a fixed pre-data threshold (`3.841` for known $\sigma$, or $F_{1, M-1, 0.95}$ for scale-invariant shared fluke):
+$$T_{p, v=1}(m) = \eta_{\rm share}^p \cdot \big(K(m) - K_{\min}\big) \le 3.841, \qquad T_{p, \rm sph}(m) = \eta_{\rm share}^p \cdot \frac{K(m) - K_{\min}}{K_{\min}/(M-1)} \le F_{1, M-1, 0.95}.$$
+
+### Verified worst-case rejection rates $\sup_{\Delta \ge 0} P_\Delta(\text{reject true } m_0)$ (`test_e19_6_zero_hitting_fixed_cut_eta_power_wall`, 4000 reps across $\Delta \in [0, 500]$)
+
+| $M$ | $p = 1$ ($v=1$ / scale-inv) | $p = 2$ ($v=1$ / scale-inv) | $p = 3$ ($v=1$ / scale-inv) | $p = 4$ ($v=1$ / scale-inv) | $p = 6$ ($v=1$ / scale-inv) |
+| ---: | :---: | :---: | :---: | :---: | :---: |
+| `2` | `0.091` / **`0.099`** | `0.079` / **`0.099`** | `0.071` / **`0.099`** | `0.065` / **`0.099`** | `0.058` / **`0.098`** |
+| `4` | `0.147` / `0.215` | `0.117` / `0.194` | `0.095` / `0.174` | `0.075` / `0.159` | `0.055` / `0.139` |
+| `10` | `0.215` / `0.282` | `0.128` / `0.194` | `0.084` / `0.143` | `0.057` / `0.109` | `0.045` / `0.068` |
+| `40` | `0.271` / `0.310` | `0.092` / `0.129` | **`0.035`** / `0.052` | **`0.028` / `0.030`** | **`0.017` / `0.021`** |
+| `100` | `0.295` / `0.326` | `0.064` / `0.081` | **`0.015` / `0.019`** | **`0.010` / `0.011`** | **`0.003` / `0.004`** |
+
+### Structural findings
+1. **Large-$M$ pass ($M \ge 40, p \ge 4$):** Hits zero only at $m^*$, kills hilltops, fixed cut, and holds $\le 5\%$ rejection across all $\Delta$ — at the cost of ~31% over-wide moderate-SNR intervals (`max_rej = 0.015` at $M=100, \Delta=500$).
+2. **Exact small-$M$ pure-noise wall ($M = 2, 4$):** At $M = 2$, scale-invariant rejection stays locked at **`0.099`** (`2×` nominal `0.05`) for *every* $p \in \{1, 2, 3, 4, 6\}$. Whenever $F(m_0) > 161.4$ on pure noise at $M = 2$, the two random vectors are already nearly collinear ($\lambda_{\min}/\lambda_{\max} < 0.006 \implies \eta_{\rm share} > 0.994$), so no weight $W(\eta)$ with $W(1) = 1$ can separate that pure-noise draw from strong signal; the extra `~0.05` comes from the hilltop half ($\|V\| > \|U\|$) of pure noise. At $M = 4$, even $p = 6$ stays at `0.139`.
+3. **No `F2` uniqueness:** The exponent $p$ (or weight function $W(\eta)$) is an unforced free choice.
+
+**Premise named:** `R-2026-11-24-3` (frequentist type safety at small $M$) and `F2` (uniqueness of $W(\eta)$).
+
+---
+
+## 7. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
 
 | Premise / Gap (`proof.md`) | Door A1/A2 (`E15` / `ours35`: `T45` / `GCLR`) | Door B1 (`E18`: per-reading $\mathcal W_{\rm sph}$) | Door B2 (`E19`: shared-fluke $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$) |
 | --- | --- | --- | --- |

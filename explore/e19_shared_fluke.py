@@ -795,3 +795,58 @@ def t_pr_p_value(wrs, phi):
 def floor_pr_p_value(wrs, phi):
     """Floor union of T45 and t_PR: max(p_T45, p_PR)."""
     return max(t45_p_value(wrs, phi), t_pr_p_value(wrs, phi))
+
+
+# =============================================================================
+# E19-6: Zero-Hitting Fixed-Cut Family eta_share^p * (K - K_min) & eta_share^p * F
+# =============================================================================
+
+def eval_zero_hitting_eta_power_1instr(M, deltas, p_list=(1, 2, 3, 4, 6), n_rep=2500, seed=42):
+    """Exact 1-instrument Monte Carlo evaluation of worst-case rejection rates
+    sup_{Delta in deltas} P_Delta(T > cut) for the two zero-hitting fixed-cut families:
+      - Fixed v=1:        eta_share^p * (K(m0) - K_min) > chi2_{1, 0.95} (3.8415)
+      - Scale-invariant:  eta_share^p * F(m0)           > F_{1, M-1, 0.95}
+    where eta_share = (lam_max - lam_min) / lam_max and F = (K(m0) - K_min) / (K_min / (M - 1)).
+
+    Uses the exact orthogonal-invariance 3-normal + 2-chi2 representation of (||U||^2, ||V||^2, U^T V).
+    Returns (max_rej_v1, max_rej_sph), each a dict {p: (max_rate, argmax_Delta)}.
+    """
+    rng = random.Random(seed)
+    c_chi2 = 3.841458820694124
+    c_F = t_crit_two_sided(M - 1, 0.05) ** 2
+    max_rej_v1 = {p: (0.0, 0.0) for p in p_list}
+    max_rej_sph = {p: (0.0, 0.0) for p in p_list}
+    for D in deltas:
+        sd = math.sqrt(D)
+        rej_v1 = {p: 0 for p in p_list}
+        rej_sph = {p: 0 for p in p_list}
+        for _ in range(n_rep):
+            u1 = sd + rng.gauss(0.0, 1.0)
+            u_perp = math.sqrt(sum(rng.gauss(0.0, 1.0) ** 2 for _ in range(M - 1)))
+            v1 = rng.gauss(0.0, 1.0)
+            v2 = rng.gauss(0.0, 1.0)
+            v_rem2 = sum(rng.gauss(0.0, 1.0) ** 2 for _ in range(M - 2)) if M > 2 else 0.0
+            uu = u1 * u1 + u_perp * u_perp
+            vv = v1 * v1 + v2 * v2 + v_rem2
+            uv = u1 * v1 + u_perp * v2
+            tr = uu + vv
+            disc = math.sqrt((uu - vv) ** 2 + 4.0 * uv * uv)
+            lmax = 0.5 * (tr + disc)
+            lmin = max(1e-30, 0.5 * (tr - disc))
+            eta = (lmax - lmin) / lmax if lmax > 0.0 else 0.0
+            dK = max(0.0, vv - lmin)
+            F = dK / (lmin / (M - 1))
+            for p in p_list:
+                ep = eta ** p
+                if ep * dK > c_chi2:
+                    rej_v1[p] += 1
+                if ep * F > c_F:
+                    rej_sph[p] += 1
+        for p in p_list:
+            r1 = rej_v1[p] / n_rep
+            rs = rej_sph[p] / n_rep
+            if r1 > max_rej_v1[p][0]:
+                max_rej_v1[p] = (r1, D)
+            if rs > max_rej_sph[p][0]:
+                max_rej_sph[p] = (rs, D)
+    return max_rej_v1, max_rej_sph
