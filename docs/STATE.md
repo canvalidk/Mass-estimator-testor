@@ -665,6 +665,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-29 (Codex, exploration E20). T82 (19)–(22) and O14 record a correlated 3D empty set, fixed-grid coverage tending to zero, and a conditional 95% coverage proof for the continuous single-body rule. Several width rules satisfy coverage and retain best masses. [Exploration summary](../SUMMARY.md).
+
 - 2026-11-29, afternoon (Claude): exploration E19 updated on its branch (`d61ffca`); T82 (17), (18) and T74 (7) added
   (`tests/test_shared_fluke_size.py` now 32, `tests/test_two_body_projection.py` 3, `tools/two_body_projection.py`);
   `definition/bounds.md`, `problems/O14.md` (29 Nov, items 10 and 11), the board's E19 row.
