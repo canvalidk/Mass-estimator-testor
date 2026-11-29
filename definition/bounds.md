@@ -152,10 +152,13 @@ line is kept struck, as a premise would be.
   for a discount and a definition has one body") is in doubt since that afternoon: ± 0.64 on an agreeing
   pair reads as not taking σ at its word. Put to him twice on 24 Nov as "is an agreeing pair taken at σ's
   word, or is ± 0.64 acceptable there?"; "clearly thte confidence does need to stay true" does not say in
-  which situations. Not answered. **29 Nov (T82 (11); exploration E19, checked):** if it is also promised under a
-  larger common noise, and a pair further apart is never given a narrower set, 5.5 and 5.6 get ± 0.27 at the
-  least, whatever the rule. The inflation that sets that floor is 26, a σ wrong by a factor of five, which
-  R-2026-11-17-1 reads as a doubt about a declared input. Still not answered.
+  which situations. Not answered. **29 Nov (R-2026-11-29-1; T82 (11), (13)):** as put, the question reads the
+  factor as a change to σ, the reading he has ruled out three times. In his reading every σ is as declared and it
+  asks: must the statement be right at its level in the series where a large fluke happened (given its size, at
+  every size), or only on average over series? The bell does the second and not the first (0.41 in the top 1% of
+  fluke sizes on two readings). T82 (3) does the first, and then, if a pair further apart is never given a narrower
+  set, 5.5 and 5.6 get ± 0.27 at the least. Claude's reading of 17 Nov ("unlikely still means possible"; "the
+  definition of mass can't work 99.9% of the time"): the first. Put to him 29 Nov.
 - Is a returned zero or infinite mass "a mass"? If the computed lump's point is the sum of the parts'
   points, the point of a body that did not move is infinite, and no positive value can stand in for it
   (T81 (5)). On one instrument this happens whenever the summed $\mathbf F\!\cdot\mathbf a$ is not positive: half of

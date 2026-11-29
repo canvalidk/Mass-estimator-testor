@@ -5,7 +5,7 @@ Measurements for the harvest of exploration E19 (`explore/e19-door-b-shared-fluk
 
     python tools/shared_fluke_size.py            # the tables quoted in T82 (9) to (12)
 
-Three things are computed.
+Four things are computed (the fourth, `kept_by_fluke_size`, with every sigma right: R-2026-11-29-1).
 
 1. `coverage`: how often Student's test (T82 (3)) and the bell (T45) keep the true mass when the errors, in
    noise units, are spherical across the whole series (one size shared by every reading), and when each
@@ -93,6 +93,39 @@ def coverage(law, n=4000, seed=1, mass=2.0, sizes=(3, 2, 3, 1, 2), signal=1.5):
     return kept_t / n, kept_z / n
 
 
+# --- every sigma right: the level by the size of the fluke that happened ------------------------------------
+
+BANDS = (0.0, 0.5, 0.85, 0.95, 0.99, 1.0)
+
+
+def kept_by_fluke_size(m=2, n=2_000_000, seed=5):
+    """Every declared sigma exactly right. Direct readings with m leftover directions: at the true mass the
+    score Z ~ N(0, 1) and the rest of the leftover W^2 ~ chi2(m - 1), independent; the whole fluke that
+    happened is R^2 = Z^2 + W^2, the curve's height at the true mass. Returns, overall and in bands of R^2
+    (BANDS, as quantiles), the fraction of series in which the bell (|Z| <= 1.96) and Student's test
+    (T82 (3)) keep the true mass, and the share of series holding all the bell's misses."""
+    rng = np.random.default_rng(seed)
+    z = rng.normal(size=n)
+    w2 = rng.chisquare(m - 1, size=n)
+    r2 = z * z + w2
+    bell = np.abs(z) <= 1.959963984540054
+    student_ = np.abs(z * np.sqrt((m - 1) / w2)) <= stats.t.ppf(0.975, m - 1)
+    edges = np.quantile(r2, BANDS)
+    edges[-1] = np.inf
+    rows = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        sel = (r2 >= lo) & (r2 < hi)
+        rows.append((float(bell[sel].mean()), float(student_[sel].mean())))
+    large = r2 > 1.959963984540054 ** 2
+    return {"overall": (float(bell.mean()), float(student_.mean())), "bands": rows,
+            "share_large": float(large.mean()), "bell_misses_in_large": float(1.0 - bell[large].mean())}
+
+
+def bell_given_fluke_size(r):
+    """Two direct readings, exactly: given a fluke of size r the direction is uniform on the circle."""
+    return 1.0 - 2.0 / math.pi * math.acos(min(1.0, 1.959963984540054 / r))
+
+
 # --- the floor on the width of an agreeing pair -----------------------------------------------------------
 
 def floor_bound(w0, m=2, alpha=0.05):
@@ -159,6 +192,12 @@ if __name__ == "__main__":
             for law in LAWS:
                 t, z = coverage(law, n=4000, seed=7, sizes=sizes, signal=signal)
                 print(f"    {law:14s} student {t:.4f}   bell {z:.4f}")
+    print("\nEvery sigma right: kept by band of fluke size (bell, Student), 2,000,000 series")
+    for m in (2, 5):
+        out = kept_by_fluke_size(m)
+        print(f"  m {m}: overall {out['overall'][0]:.4f} {out['overall'][1]:.4f}; bands "
+              + " ".join(f"({b:.3f}, {s:.3f})" for b, s in out["bands"])
+              + f"; large flukes {out['share_large']:.3f} of series, the bell misses {out['bell_misses_in_large']:.3f} there")
     print("\nThe floor for two direct readings, by how far apart they are (in sigma of one reading)")
     for gap in (0.01, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0):
         w0 = gap / math.sqrt(2.0)

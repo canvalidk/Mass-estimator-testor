@@ -74,9 +74,12 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   size for each reading the test falls short (0.71 on noise alone). On 5 and 6 squares favour the middle by $e^{25}$, a
   shared size by 2, and a size per reading favours the ends.
 - **T82 (11), (12): the floor under a pair that agrees.** A rule that holds its level under every common inflation of 1
-  or more, and is never narrower on a pair further apart, gives 5.5 and 5.6 at least ± 0.27. The inflation that sets the
-  floor is 26, a σ wrong by a factor of five; whether the statement is promised there is the open question in
-  `../definition/bounds.md`. The rest of E19 is on its branch (`../explore/README.md`).
+  or more, and is never narrower on a pair further apart, gives 5.5 and 5.6 at least ± 0.27. The floor is set by a series
+  whose fluke is 26 times the ordinary size. The rest of E19 is on its branch (`../explore/README.md`).
+- **R-2026-11-29-1 and T82 (13): the weighting is confidence.** A factor on a result is read as reduced confidence in the
+  information, every σ as declared. With every σ right the bell keeps its level on average over fluke sizes (0.41 in the
+  top 1% on two readings) and T82 (3) keeps it at each size. Whether the goal asks for the level at each size is the
+  open question in `../definition/bounds.md`. Also in `../CLAUDE.md` and `../GOAL.md` rule 7.
 
 **Since 24 Nov, evening (Claude; exploration E17 harvested and checked; merged into main 29 Nov):**
 
@@ -640,6 +643,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-29, later (Claude, at Can's word): R-2026-11-29-1 recorded: the weighting is read as reduced confidence in the
+  information, not as a larger variance. `CLAUDE.md` ("The weighting is confidence"), `GOAL.md` rule 7, T82 (13) with two tests;
+  the morning's wording that read the factor as a wrong σ corrected in T82, `problems/O14.md`, `definition/bounds.md`, here and the board.
 - 2026-11-29 (Claude): `claude/intake-2026-11-24` merged into main at Can's word (fast-forward; 3,131 tests pass). Exploration
   E19's E19-1 and E19-2 harvested and checked as T82 (9) to (12); `tools/shared_fluke_size.py`, `tests/test_shared_fluke_size.py`
   (16); `problems/O14.md` (29 Nov), `definition/bounds.md`, the board's E19 row. No rule chosen.

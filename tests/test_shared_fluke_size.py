@@ -15,7 +15,7 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from shared_fluke_size import (                           # noqa: E402
-    coverage, floor_bound, joined_bound, lr_bound, lr_cut, lr_rejection,
+    bell_given_fluke_size, coverage, floor_bound, joined_bound, kept_by_fluke_size, lr_bound, lr_cut, lr_rejection,
 )
 
 W_A = math.sqrt(0.5)                                      # 5.5 and 5.6, each +- 0.1: the leftover's root
@@ -110,3 +110,26 @@ def test_how_two_readings_flukes_combine_decides_whether_the_middle_or_the_ends_
     assert squares(end) / squares(middle) == pytest.approx(2.0)
     own = lambda e: math.prod(1.0 / (1.0 + x * x) for x in e)
     assert own(end) / own(middle) == pytest.approx(6.69, abs=0.01)
+
+
+# --- R-2026-11-29-1: the weighting is confidence; every sigma right (Claude) -------------------------------------
+
+def test_with_every_sigma_right_the_bell_keeps_its_level_on_average_and_students_test_at_each_fluke_size():
+    """Two direct readings, every declared sigma exactly right. Recorded with 2,000,000 series: both tests
+    keep the true mass in 0.950 overall. By band of the size of the fluke that happened (lowest half, next
+    35%, next 10%, next 4%, top 1%) the bell keeps 1.00, 1.00, 0.75, 0.53, 0.41 and Student's test 0.950 in
+    each. Every miss of the bell is in the 15% of series with the larger flukes, where it misses a third."""
+    out = kept_by_fluke_size(2, n=400_000)
+    assert out["overall"][0] == pytest.approx(0.95, abs=0.002) and out["overall"][1] == pytest.approx(0.95, abs=0.002)
+    bell = [b for b, _ in out["bands"]]
+    assert bell[0] == 1.0 and bell[1] == 1.0
+    assert bell[2] == pytest.approx(0.75, abs=0.02) and bell[3] == pytest.approx(0.53, abs=0.03) and bell[4] < 0.45
+    assert all(s == pytest.approx(0.95, abs=0.012) for _, s in out["bands"])
+    assert out["share_large"] == pytest.approx(0.146, abs=0.004) and out["bell_misses_in_large"] == pytest.approx(0.34, abs=0.01)
+
+
+def test_the_bells_level_given_the_fluke_size_in_closed_form_and_with_five_leftover_directions():
+    assert bell_given_fluke_size(1.0) == 1.0
+    assert bell_given_fluke_size(5.0) == pytest.approx(0.2564, abs=1e-4)
+    five = [b for b, _ in kept_by_fluke_size(5, n=400_000)["bands"]]
+    assert five[1] == pytest.approx(0.945, abs=0.01) and five[4] == pytest.approx(0.66, abs=0.03)

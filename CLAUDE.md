@@ -32,6 +32,11 @@ declared input is outside the problem (R-2026-11-17-1). Every σ is believed as 
 readings is believed is computed by the definition from the readings, and handling such readings is the job
 (R-2026-11-17-3).
 
+**The weighting is confidence** (R-2026-11-29-1; R-2026-11-24-2; R-2026-11-17-3). A factor on a result is the confidence in the
+information: every σ is as declared, the series had a fluke of some size, and the result is believed less by that factor. The
+words are "the size of the fluke", "the weight", "believed less". The mathematics of "one common factor on the noise" is the
+same condition as keeping the level at every size of fluke, with every σ right (T82 (13)).
+
 **The fluke** (R-2026-11-24-4, R-2026-11-24-5). The test is calculated with the law held true, always. So some mass is
 true, a candidate mass is compared with the other masses and with nothing else, and the χ² of that comparison reaches zero at
 the best mass every time. The cut is fixed by how sure the statement is to be, before the readings are seen, and the kept set
