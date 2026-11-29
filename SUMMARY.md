@@ -1,5 +1,11 @@
 # E20. What can be proved about ours36
 
+**The follow-up on additional fluke.** For the opposed readings $(10,-3),(10,-3.1)$, the scatter across their best line is only 0.004574, while the best physical mass costs 18.61. A 95% cutoff using only the fraction of the physical cost above its best has to keep every mass on these readings. Using the transverse scatter to price the rise, together with ours36's informative-reading count and a Student allowance, keeps **$[0.89385,\infty]$**. This comparison preserves exact-zero padding, keeps a neighborhood of every best mass and has a fixed-radius coverage proof for one body on a common instrument. Two identical $5.5$ readings give $[4.60154,6.39846]$ and six give $[5.39506,5.60494]$. The small-count width remains a choice. [Proof, pressure cases and runnable reference](explore/e20_transverse_rise.md#a-repair-that-respects-zero-readings).
+
+A companion comparison using a fixed-dimension Gaussian floor gives $[24.0851,\infty]$ on the opposed pair. Requiring pointwise inclusion of that reference for every head count would force an exactly zero-neutral procedure to keep all masses on every input. [Gaussian benchmark and padding proof](explore/e20_transverse_rise.md#limits-of-this-branch).
+
+Two controls locate the difference. Exact conditional inversion keeps the opposed hilltop with p-value $1/2$. In the simpler direct-location model the positive physical boundary changes the disagreeing pair's lower endpoint to 2.3431, while the upper remains 11.8531. [Conditional hilltop](explore/e20_conditional_rise.md) and [direct readings](explore/e20_direct_rise.md).
+
 The exact, single-body rule keeps the true mass at least 95% of the time at each shared fluke size, yet can reject every mass on a valid reading. The intervals returned by the current Python implementation can also miss the truth with probability approaching one at strong signal. These are three distinct statements. Base revision of the probe: 12d121685be979be6e5f8c6b5d30ed1af1e44d55.
 
 | Proof obligation | Result |

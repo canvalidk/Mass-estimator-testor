@@ -665,6 +665,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-29 (Codex, E20 follow-up). T82 (23)–(26) and O14 give the fractional-rise obstruction, the incompatibility of zero padding with a pointwise head-count Gaussian floor, and a common-instrument repair using the informative-reading count. It retains a continuous tail on the opposed pair and covers at every shared radius. [Research summary](../SUMMARY.md).
+
 - 2026-11-29 (Codex, exploration E20). T82 (19)–(22) and O14 record a correlated 3D empty set, fixed-grid coverage tending to zero, and a conditional 95% coverage proof for the continuous single-body rule. Several width rules satisfy coverage and retain best masses. [Exploration summary](../SUMMARY.md).
 
 - 2026-11-29, afternoon (Claude): exploration E19 updated on its branch (`d61ffca`); T82 (17), (18) and T74 (7) added
