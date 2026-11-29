@@ -95,6 +95,13 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
 - **T83 (5): with the curve alone, the unweighted score (exploration E15).** A test that reads only the curve, is exact at
   every count and is locally unbiased is at best the bell's score test; the proof is read and holds. A weighted test has
   to be told the count.
+- **T82 (17), (18): exploration E19's final rule, and one reading.** Updated on its branch 29 Nov (`d61ffca`, no code
+  change). Its final rule keeps the true mass in 0.956 to 0.999 of series over 32 cells on main's code, with no proof.
+  One scalar reading keeps every mass under any form of the middle demand; two that agree get ± 0.64 to ± 0.84; six, the
+  bell. On strongly opposed readings it still returns the two end points.
+- **T74 (7): two bodies without sampling.** A lumped body's set made by projecting a joint region of the two parts keeps
+  its level by construction and is a quarter wider than a direct interval (`ours35` on main: 0.993 kept, 1.248 times as
+  wide); a fifth wider with Fisher's combination (E19's probe). G27 stays open.
 
 **Since 24 Nov, evening (Claude; exploration E17 harvested and checked; merged into main 29 Nov):**
 
@@ -658,6 +665,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-29, afternoon (Claude): exploration E19 updated on its branch (`d61ffca`); T82 (17), (18) and T74 (7) added
+  (`tests/test_shared_fluke_size.py` now 32, `tests/test_two_body_projection.py` 3, `tools/two_body_projection.py`);
+  `definition/bounds.md`, `problems/O14.md` (29 Nov, items 10 and 11), the board's E19 row.
 - 2026-11-29, later (Claude): exploration E15's E15-1 harvested as T83 (5), the proof read line by line;
   `tests/test_curve_alone_exact_test.py` (5); `problems/O14.md` (29 Nov, item 9), `problems/O20.md`, the board's E15 row.
 - 2026-11-29, later (Claude): exploration E18's E18-1 and E18-2 harvested and checked as T75 (8) to (10);

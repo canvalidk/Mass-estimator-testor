@@ -10,6 +10,7 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 from scipy import stats
 
@@ -17,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from shared_fluke_size import (                           # noqa: E402
     AGAINST, AGAINST_WEAK, LOG_MASSES, MIXED, NEAR_PAIR, SPLIT, TINY, at, bell_given_fluke_size, counts, coverage,
     floor_bound, joined_bound, kept_by_fluke_size, kept_masses, lr_bound, lr_cut, lr_rejection, p_second, p_student,
-    scalar, spans_of, two_checks,
+    final_rule_kept, final_rule_level, final_split, scalar, spans_of, two_checks,
 )
 
 W_A = math.sqrt(0.5)                                      # 5.5 and 5.6, each +- 0.1: the leftover's root
@@ -219,4 +220,38 @@ def test_students_test_with_that_count_keeps_at_least_its_level():
     at a signal of 0.3, and the head count's own level at 1.5; 0.961 to 0.979 under a shared Cauchy size."""
     assert two_checks("gaussian", n=500, signal=0.0, split=(0.05, 0.0), count="noise_share")[0] > 0.97
     assert two_checks("shared_cauchy", n=500, signal=0.3, split=(0.05, 0.0), count="noise_share")[0] > 0.93
+
+
+# --- the branch's final rule (E19-10, its summary of 29 Nov), measured on main's code (Claude) --------------------
+
+def test_the_final_rule_keeps_the_true_mass_at_least_at_its_level():
+    """Recorded with 2000 series in each of 32 cells (two to six readings, scalar and vector, signals 0 to
+    5, the declared Gaussian and a shared Cauchy size): 0.956 to 0.999. The split depends on the readings
+    and nothing proves this (the branch says so)."""
+    assert final_rule_level("gaussian", (1, 2, 2), 1.5, n=300) > 0.94
+    assert final_rule_level("shared_cauchy", (1,) * 6, 5.0, n=300) > 0.92
+    assert final_rule_level("gaussian", (1, 1), 0.0, n=300) > 0.98
+
+
+def test_the_splits_cost_falls_with_the_count():
+    cost = [stats.norm.ppf(1 - final_split(c)[0] / 2) / 1.959963984540054 - 1 for c in (2, 6, 100)]
+    assert cost == pytest.approx([0.0588, 0.0058, 0.0], abs=2e-4)
+
+
+def test_under_the_final_rule_one_scalar_reading_keeps_every_mass():
+    """5.5 +- 0.1 alone: one leftover direction, so nothing of the fluke is seen. T82 (4) gives that reading
+    the bell (+- 0.196) and two agreeing readings +- 0.64, wider than one."""
+    one = [NEAR_PAIR[0]]
+    assert all(final_rule_kept(one, m) for m in (1e-6, 1.0, 5.5, 50.0, 1e6))
+    assert 1.959964 * 0.1 == pytest.approx(0.196, abs=1e-3)
+
+
+def test_under_the_final_rule_the_near_pair_and_six_readings_and_the_opposed_pair():
+    masses = np.linspace(4.0, 7.0, 3001)
+    (lo, hi), = spans_of(masses, np.array([final_rule_kept(list(NEAR_PAIR), m) for m in masses]))
+    assert (lo, hi) == pytest.approx((4.713, 6.387), abs=3e-3)
+    six = [scalar(x, 1.0, 0.1, 1e-6) for x in (5.5, 5.6, 5.52, 5.58, 5.47, 5.55)]
+    (lo, hi), = spans_of(masses, np.array([final_rule_kept(six, m) for m in masses]))
+    assert (lo, hi) == pytest.approx((5.4565, 5.617), abs=3e-3)
+    assert not any(final_rule_kept(list(AGAINST), m) for m in LOG_MASSES[::6])     # no finite mass: (15) stands
 

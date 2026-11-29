@@ -158,7 +158,10 @@ line is kept struck, as a premise would be.
   every size), or only on average over series? The bell does the second and not the first (0.41 in the top 1% of
   fluke sizes on two readings). T82 (3) does the first, and then, if a pair further apart is never given a narrower
   set, 5.5 and 5.6 get ± 0.27 at the least. Claude's reading of 17 Nov ("unlikely still means possible"; "the
-  definition of mass can't work 99.9% of the time"): the first. Put to him 29 Nov.
+  definition of mass can't work 99.9% of the time"): the first. Put to him 29 Nov. **Later the same day (T82 (18), T75 (8)):**
+  what the first costs at small counts: one scalar reading keeps every mass; two that agree get ± 0.64 or more; six
+  get the bell. The founding record's own example, a density route giving 5 ± 0.5 kg, is a finite set from one
+  determination. Whether one reading may keep every mass is part of the same question.
 - Is a returned zero or infinite mass "a mass"? If the computed lump's point is the sum of the parts'
   points, the point of a body that did not move is infinite, and no positive value can stand in for it
   (T81 (5)). On one instrument this happens whenever the summed $\mathbf F\!\cdot\mathbf a$ is not positive: half of

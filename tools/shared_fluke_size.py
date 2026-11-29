@@ -173,6 +173,30 @@ def two_checks(law, n=3000, seed=7, mass=2.0, sizes=(1, 2, 2), signal=0.0, split
     return a / n, b / n, both / n, high / n
 
 
+def final_split(count, alpha=0.05):
+    """The branch's schedule: the second check's share falls as one over the count squared."""
+    h = min(0.5 * alpha, alpha / (count * count))
+    return 1.0 - (1.0 - alpha) / (1.0 - h), h
+
+
+def final_rule_kept(readings, mass, alpha=0.05):
+    """Exploration E19's final rule (its probe, 29 Nov), from main's quantities. With c the count by noise
+    share: every mass is kept if c <= 1; otherwise a mass is kept when the bell or Student's test with c - 1
+    degrees keeps it at its share, and the second check keeps it at its share."""
+    c = counts(readings)["noise_share"]
+    if c <= 1.0:
+        return True
+    k, explained, z, _ = at(readings, mass)
+    w, h = final_split(c, alpha)
+    score = max(2.0 * stats.norm.sf(abs(z)), p_student(k, z, c))
+    return bool(score > w and stats.f.sf(k / max(explained, 1e-300), c, c) > h)
+
+
+def final_rule_level(law, sizes, signal, n=2000, seed=21, mass=2.0):
+    rng = np.random.default_rng(seed)
+    return sum(final_rule_kept(series(rng, mass, law, sizes=sizes, signal=signal), mass) for _ in range(n)) / n
+
+
 AGAINST = (scalar(10.0, -3.0), scalar(10.0, -3.1))        # force against acceleration, strongly
 AGAINST_WEAK = (scalar(2.0, -1.0), scalar(2.0, -1.2))
 NEAR_PAIR = (scalar(5.5, 1.0, 0.1, 1e-6), scalar(5.6, 1.0, 0.1, 1e-6))
@@ -308,6 +332,13 @@ if __name__ == "__main__":
             runs = spans_of(LOG_MASSES, t)
             line.append(f"{which} {c[which]:.4f}: {runs[0][0]:.4g} to {runs[-1][1]:.4g}")
         print(f"  {name}: " + " | ".join(line))
+    print("\nThe branch's final rule at the true mass (2000 series a cell)")
+    for sizes in ((1, 1), (1,) * 6, (1, 2, 2), (3, 2, 3, 1, 2)):
+        for signal in (0.0, 0.3, 1.5, 5.0):
+            print(f"  {str(sizes):20s} signal {signal}: " + "; ".join(
+                f"{law} {final_rule_level(law, sizes, signal):.4f}" for law in ("gaussian", "shared_cauchy")))
+    print("  the split's cost with many readings: " + ", ".join(
+        f"count {c}: {stats.norm.ppf(1 - final_split(c)[0] / 2) / 1.959963984540054 - 1:.4f}" for c in (2, 6, 100)))
     print("\nThe floor for two direct readings, by how far apart they are (in sigma of one reading)")
     for gap in (0.01, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0):
         w0 = gap / math.sqrt(2.0)
