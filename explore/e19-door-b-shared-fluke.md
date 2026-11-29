@@ -219,17 +219,20 @@ resolves the `0/0` jump of `M_nz` (`T82 (8)`) **without** breaking `L19` mixed-s
 | Disagreement widening (`O14`) | **None** (stays tight on `5, 6`) | **Splits** `(5, 6)` into 2 islands (`E18-1`) | **Widens** `(5, 6)` around `5.5` (`0.01–11.85`) |
 | `T81` point $\arg\min K$ | **Kept** | **Broken** by Cauchy score (`E18-2`) | **Kept** (boundary-safe `E19-7` keeps $m^* = \infty$ too) |
 | Hilltop ghosts (`R-2026-11-24-5`) | **Killed** by Door A2 `GCLR` (`E15-3`) | **Survives** (`E18-3`: `p_line = 1.000`) | **Killed unconditionally** by `R_hill` (`E19-7`: `p = 2.1e-5` at $M=2$, zero MC; conditional tests fail `E19-3`) |
-| `L25 (b)` additive state + `0/0`-cont. | **Passes** `(K, C)` (`ours35`) | **Fails** (needs raw readings) | **Trilemma** (`M_nz` jumps at `0/0`; `M_PR` breaks `L19`, `E19-4`) |
-| `R-2026-11-24-3` Type safety | **Passes** under `L13` | **Passes** under $\mathcal W_{\rm sph}$ | **Passes** under $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$ |
+| `L25 (b)` additive state + `0/0`-cont. | **Passes** `(K, C)` (`ours35`) | **Fails** (needs raw readings) | **Passes** `(K, S, C, E, M_eff)` (`E19-9`/`E19-10`: $C^\infty$ at `0/0`, passes `L19`; `M_eff` smoother choice open under `F2`) |
+| `R-2026-11-24-3` Type safety | **Passes** under `L13` | **Passes** under $\mathcal W_{\rm sph}$ | **Passes** under $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$ (honest `M=1 -> [0, ∞]`, zero MC) |
 
 ---
 
-## 7. What this decides for Step 2
+## 11. Synthesis: What E19 Achieved and What Remains Open
 
-Under the frequentist type-safety promise (`R-2026-11-24-3`), Door B2 (`E19`) is **strictly cleaner than Door B1 (`E18`)** — it rescues `F2` uniqueness, works at $M = 2$, keeps `T81`'s point `5.5` on `(5, 6)`, and recovers exact `1.960` width by $M = 6$ — **at four exact, provable prices**:
-1. **Wall 1 (`E19-3`):** No frequentist $v \ge 1$ / $\mathcal W_{\rm joint\text{-}sph}$ rule can kill anti-aligned hilltops while staying type-safe at weak signal.
-2. **Wall 2 (`E19-2`):** At $M = 2$, Scene A width is forced $\ge 3.824\sigma$ ($1.95\times$ bell) for *every* type-safe $v \ge 1$ rule (`ours34` beats exact $\text{LR}_{v \ge 1}$).
-3. **Wall 3 (`E19-4`):** `M_nz` jumps at `0/0`, while continuous scale-free `M_PR` breaks on `L19` mixed-strength agreeing pairs.
-4. **Wall 4 (`E19-1`):** Shared-fluke exactness does not cover independent per-reading heavy-tailed outliers (Herschel–Maxwell).
+Following type correctness (`R-2026-11-24-3`) all the way through Door B2 resolved two of the four initial walls and isolated the exact remaining boundaries:
 
-If any of Walls 1–3 is unacceptable in the definition, the obstruction is now isolated to the **frequentist uniform-coverage promise over unbounded $v \ge 1$** itself.
+1. **Resolved — Hilltops (`E19-7`, `E19-8`, `E19-10`):** Unconditional $R_{\rm hill} = K/(E - K) \le_{\rm st} F_{M, M}$ + one-sided boundary score + $h(M_{\rm eff}) = \alpha / M_{\rm eff}^2$ kills hilltops even at $M = 2$ (`p = 2.1e-5`), keeps `T81`'s boundary $m^* = \infty$ (never empty), uses zero MC and additive state `(K, S, C, E, M_eff)`, and recovers exact `1.960` asymptotic width (`0.00%` tax at $M = 100$).
+2. **Resolved — `0/0`-continuity + `L19` + `L25 (b)` (`E19-9`, `E19-10`):** Zero-parameter $M_{\rm eff} = \sum k_i F_{\chi^2_{2 k_i}}(E_i) \le M_{\rm nz}$ eliminates the `0/0` jump without breaking mixed-strength agreeing pairs or deterministic type safety, and passes `L4` swap, `L5` lumping, and `L14` common force (`explore/e19_probe.py`, 9/9 adversarial tests passing).
+3. **Resolved — The $M = 1$ vs. $M = 2$ paradox:** Honest `M = 1 -> [0, ∞]` removes the apparent contradiction where two agreeing readings looked wider than one.
+4. **Genuine remaining boundaries (named, not hidden):**
+   - **Wall 2 (`E19-2`):** Under $\sup_{v \ge 1}$, $M = 2$ Scene A width is mathematically forced $\ge 3.824\sigma$ (back to `1.960` by $M = 6$).
+   - **Wall 4 (`E19-1`):** By Herschel–Maxwell, shared-fluke exactness does not cover independent per-reading Cauchy outliers (`0.928`) or `Scene B + 40 noise`.
+   - **`F2` finite-$M$ choices & analytic check:** Finite-$M$ smoother $F_{\chi^2_{2 k_i}}(E_i)$ and decay schedule $h(M_{\rm eff}) = \alpha / M_{\rm eff}^2$ are canonical zero-parameter picks rather than uniquely forced by `F2` (`T82 (8)`), and the data-dependent $h(M_{\rm eff})$ coverage ($\ge 0.965$ numerically across all 27 cells) awaits a closed-form analytic proof (fixed $h$ already has an exact 1-line proof).
+   - **Literature link:** Directly extends Bodnar & Elster (2014, *Metrologia* 51:516) — elliptically contoured Birge-ratio inference — from direct location to full-type anisotropic EIV ratios with `0/0` weak identification and hilltop killing.
