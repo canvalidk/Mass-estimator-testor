@@ -92,6 +92,9 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   islands, a narrower set, no mass); every weight on a reading's leftover length gives an exact test and none is best.
   With every σ right, the statement right on average gives 5.5, 5.6 and 5, 6 the same ± 0.14; right given the series'
   fluke, ± 0.64 and ± 6.4; right given each reading's fluke, every mass (`../problems/O14.md`, 29 Nov, item 8).
+- **T83 (5): with the curve alone, the unweighted score (exploration E15).** A test that reads only the curve, is exact at
+  every count and is locally unbiased is at best the bell's score test; the proof is read and holds. A weighted test has
+  to be told the count.
 
 **Since 24 Nov, evening (Claude; exploration E17 harvested and checked; merged into main 29 Nov):**
 
@@ -655,6 +658,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-29, later (Claude): exploration E15's E15-1 harvested as T83 (5), the proof read line by line;
+  `tests/test_curve_alone_exact_test.py` (5); `problems/O14.md` (29 Nov, item 9), `problems/O20.md`, the board's E15 row.
 - 2026-11-29, later (Claude): exploration E18's E18-1 and E18-2 harvested and checked as T75 (8) to (10);
   `tools/own_fluke_sizes.py`, `tests/test_own_fluke_sizes.py` (11); T82 row 6, `problems/O14.md` (29 Nov, items 7 and 8), the
   board's E18 row. Left on that branch: the rest of E18-3, E18-4.
