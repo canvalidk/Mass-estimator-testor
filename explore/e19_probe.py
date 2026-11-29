@@ -42,12 +42,12 @@ def _t45_bsafe_p(S, C, phi):
     return p2
 
 
-def _tjoint_bsafe_p(K, S, C, M_nz, phi):
-    if M_nz < 2 or C <= 0.0 or K <= 0.0:
+def _tjoint_bsafe_p(K, S, C, M_eff, phi):
+    if M_eff <= 1.0 or C <= 0.0 or K <= 0.0:
         return 1.0
     Z2 = (S * S) / C
     cos2 = min(1.0, max(0.0, Z2 / K))
-    p2 = beta_cosine_sf(cos2, M_nz - 1)
+    p2 = beta_cosine_sf(cos2, M_eff - 1.0)
     if phi <= 1e-12:
         return 1.0 if S <= 0.0 else 0.5 * p2
     if phi >= 0.5 * math.pi - 1e-12:
@@ -55,31 +55,44 @@ def _tjoint_bsafe_p(K, S, C, M_nz, phi):
     return p2
 
 
-def _hill_p(K, E, M_nz):
-    if M_nz < 1 or E <= 0.0:
+def _hill_p(K, E, M_eff):
+    if M_eff <= 0.0 or E <= 0.0:
         return 1.0
     U2 = max(0.0, E - K)
     if U2 <= 1e-15:
         return 0.0 if K > 1e-15 else 1.0
-    return f_sf(K / U2, M_nz, M_nz)
+    return f_sf(K / U2, M_eff, M_eff)
 
 
 @dataclass
 class DoorB2State:
-    """Fixed-size L25(b) additive monoid (K(phi), S(phi), C(phi), E, M_nz) on phi in [0, pi/2]."""
+    """Fixed-size L25(b) additive monoid (K(phi), S(phi), C(phi), E, M_eff) on phi in [0, pi/2].
+    Uses saturating additive M_eff = sum_i k_i * E_i / (E_i + c_sat * k_i) <= M_nz (E19-9),
+    giving exact Z identity, 0/0-continuity, L19 mixed-strength stability, and deterministic
+    >= (1 - alpha) type-safe coverage across all of W_{joint-sph} and v >= 1.
+    Set c_sat = 0.0 to recover discrete M_nz.
+    """
     phi_grid: tuple
     K: tuple
     S: tuple
     C: tuple
     E: float
-    M_nz: int
+    M_eff: float
+
+    @property
+    def M_nz(self):
+        """Backwards-compatible alias for M_eff."""
+        return self.M_eff
 
     @classmethod
-    def from_readings(cls, readings, n_grid=361):
+    def from_readings(cls, readings, n_grid=361, c_sat=1.0):
         phi_grid = tuple(0.5 * math.pi * i / (n_grid - 1) for i in range(n_grid))
         wrs = [whitened_reading(r) for r in readings]
         E = sum(wr.E for wr in wrs)
-        M_nz = sum(wr.k for wr in wrs if wr.E > 0.0)
+        if c_sat <= 0.0:
+            M_eff = float(sum(wr.k for wr in wrs if wr.E > 0.0))
+        else:
+            M_eff = sum(wr.k * (wr.E / (wr.E + c_sat * wr.k)) if wr.E > 0.0 else 0.0 for wr in wrs)
         Ks, Ss, Cs = [], [], []
         for phi in phi_grid:
             k_sum = s_sum = c_sum = 0.0
@@ -91,7 +104,7 @@ class DoorB2State:
             Ks.append(k_sum)
             Ss.append(s_sum)
             Cs.append(c_sum)
-        return cls(phi_grid, tuple(Ks), tuple(Ss), tuple(Cs), E, M_nz)
+        return cls(phi_grid, tuple(Ks), tuple(Ss), tuple(Cs), E, M_eff)
 
     def combine(self, other):
         if self.phi_grid != other.phi_grid:
@@ -102,22 +115,22 @@ class DoorB2State:
             tuple(a + b for a, b in zip(self.S, other.S)),
             tuple(a + b for a, b in zip(self.C, other.C)),
             self.E + other.E,
-            self.M_nz + other.M_nz,
+            self.M_eff + other.M_eff,
         )
 
     def p_at_index(self, idx, *, alpha=0.05, hill_mode="tippett", alpha_hill=0.005):
         """Strictly type-correct Door B2 p-value at grid index `idx`.
         Returns p_eff in [0, 1] such that p_eff > alpha iff m(phi_idx) is kept.
-        At M_nz <= 1: returns 1.0 everywhere (no cheat at M=1 under v >= 1).
+        At M_eff <= 1.0: returns 1.0 everywhere (no cheat at M=1 under v >= 1).
         """
-        if self.M_nz <= 1:
+        if self.M_eff <= 1.0:
             return 1.0
         phi = self.phi_grid[idx]
         K, S, C = self.K[idx], self.S[idx], self.C[idx]
         p_t45 = _t45_bsafe_p(S, C, phi)
-        p_tj = _tjoint_bsafe_p(K, S, C, self.M_nz, phi)
+        p_tj = _tjoint_bsafe_p(K, S, C, self.M_eff, phi)
         p_score = max(p_t45, p_tj)
-        p_hl = _hill_p(K, self.E, self.M_nz)
+        p_hl = _hill_p(K, self.E, self.M_eff)
 
         if hill_mode == "tippett":
             a_h = 1.0 - math.sqrt(1.0 - alpha)
@@ -132,7 +145,7 @@ class DoorB2State:
 
     def p_at_phi(self, phi, *, alpha=0.05, hill_mode="tippett", alpha_hill=0.005):
         """Continuous evaluation of p_eff(phi) by linear interpolation of (K, S, C) on phi_grid."""
-        if self.M_nz <= 1:
+        if self.M_eff <= 1.0:
             return 1.0
         n = len(self.phi_grid)
         pos = max(0.0, min(float(n - 1), phi / (0.5 * math.pi) * (n - 1)))
@@ -143,9 +156,9 @@ class DoorB2State:
         S = (1.0 - t) * self.S[i0] + t * self.S[i1]
         C = (1.0 - t) * self.C[i0] + t * self.C[i1]
         p_t45 = _t45_bsafe_p(S, C, phi)
-        p_tj = _tjoint_bsafe_p(K, S, C, self.M_nz, phi)
+        p_tj = _tjoint_bsafe_p(K, S, C, self.M_eff, phi)
         p_score = max(p_t45, p_tj)
-        p_hl = _hill_p(K, self.E, self.M_nz)
+        p_hl = _hill_p(K, self.E, self.M_eff)
         if hill_mode == "tippett":
             a_h = 1.0 - math.sqrt(1.0 - alpha)
             a_t = a_h
@@ -182,12 +195,12 @@ def _extract_intervals_from_flags(phi_grid, kept_flags):
     return intervals
 
 
-def probe_door_b2(readings, *, level=0.95, hill_mode="tippett", alpha_hill=0.005, n_grid=361):
+def probe_door_b2(readings, *, level=0.95, hill_mode="tippett", alpha_hill=0.005, c_sat=1.0, n_grid=361):
     """Run the strictly type-correct Door B2 probe on a list of readings.
     Returns dict with: state, point, k_min, intervals, is_full_ray, is_empty.
     """
     alpha = 1.0 - level
-    st = DoorB2State.from_readings(readings, n_grid=n_grid)
+    st = DoorB2State.from_readings(readings, n_grid=n_grid, c_sat=c_sat)
     # Point: argmin K on [0, pi/2]
     k_min = min(st.K)
     min_idx = st.K.index(k_min)

@@ -129,6 +129,25 @@ class TestE19DoorB2Probe(unittest.TestCase):
         lo_dc, hi_dc = r_dc["intervals"][0]
         self.assertGreater(hi_dc - lo_dc, 3.0 * (hi_cc - lo_cc))
 
+    def test_zero_continuity_and_mixed_strength_l19_stability(self):
+        """E19-9: Saturating additive M_eff (c_sat=1.0) eliminates the 0/0 jump on
+        Scene A + 20*(1e-9, 1e-9) while staying tight on L19 mixed-strength agreeing pairs
+        (50, 10) + (5.05, 1) (unlike M_PR in E19-4).
+        """
+        near = [scalar(5.5, 1.0, 0.1, 1e-6), scalar(5.6, 1.0, 0.1, 1e-6)]
+        near_eps = near + [scalar(1e-9, 1e-9, 0.1, 0.1) for _ in range(20)]
+        r_a = probe_door_b2(near, hill_mode="sidak", alpha_hill=0.005, n_grid=721)
+        r_eps = probe_door_b2(near_eps, hill_mode="sidak", alpha_hill=0.005, n_grid=721)
+        self.assertAlmostEqual(r_a["state"].M_eff, r_eps["state"].M_eff, places=6)
+        self.assertEqual(r_a["intervals"], r_eps["intervals"])
+
+        mixed = [scalar(50.0, 10.0, 1.0, 1.0), scalar(5.05, 1.0, 1.0, 1.0)]
+        r_mix = probe_door_b2(mixed, hill_mode="sidak", alpha_hill=0.005, n_grid=721)
+        self.assertGreater(r_mix["state"].M_eff, 1.95)
+        self.assertEqual(len(r_mix["intervals"]), 1)
+        lo_m, hi_m = r_mix["intervals"][0]
+        self.assertTrue(3.5 < lo_m < 5.0 < hi_m < 7.0)
+
 
 if __name__ == "__main__":
     unittest.main()

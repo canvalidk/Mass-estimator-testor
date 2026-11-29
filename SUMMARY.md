@@ -23,10 +23,11 @@ Branch: `explore/e19-door-b-shared-fluke` (from `main` `62e0390`). Exploration o
    - **Breaks under `L19` mixed-strength agreeing pairs:** `(50, 10) + (5.05, 1)` gives `M_PR = 1.0204` ($t_{\rm crit} = 1.08 \times 10^{12}$), keeping $m = 1.0$ at `p_PR = 0.8413` (`t_joint = 0.0003`).
 5. **`E19-6` (Zero-Hitting Fixed-Cut $\eta_{\rm share}^p$ Wall):** $\eta_{\rm share}^p (K - K_{\min}) \le 3.841$ and scale-invariant $\eta_{\rm share}^p F \le F_{1, M-1, 0.95}$ kill hilltops and hold $\le 5\%$ for $M \ge 40, p \ge 4$, **but** fail at small $M$: at $M=2$ scale-invariant rejection stays locked at `0.099` (`2×` nominal) for every $p \in \{1..6\}$ (because $F > 161.4$ already forces $\eta > 0.994$), at $M=4$ `p=6` stays at `0.139`, and $p$ breaks `F2` uniqueness.
 6. **`E19-7` & `E19-8` (Unconditional Hilltop Killer $R_{\rm hill} = K/(E-K)$ & Exact Pareto Frontier):** Unconditionally under $\mathcal W_{\rm joint\text{-}sph}$, $R_{\rm hill}(\phi) = \|V\|^2 / \|U\|^2 \le_{\rm st} F_{M, M}$ is exact $F_{M, M}$ at $\Delta=0$ on the full type, independent of `t_joint`, zero-MC, and uses additive state `(K, C, E, M_nz)`. Kills `(10,-3)&(10,-3.1)` at $M=2$ (`p_hill = 2.1e-5`) and keeps boundary $m^* = \infty$ (`p = 1.0`). By unit-square area on $(p_t, p_{\rm hill}) \sim \mathrm{Unif}([0,1]^2)$, every monotone type-safe combination satisfies $(1-w)(1-h) \ge 1-\alpha$ with equality iff Šidák (Tippett zero-param `+14.1%`, Šidák `0.005` `+2.2%`, Fisher `+33.9%`; zero-param $\Lambda_{\rm line}$ blows up as $O(M^{1/4})$).
-7. **`E19-5`:** Full Door A (`E15`/`ours35`) vs Door B1 (`E18`) vs Door B2 (`E19`) `proof.md` ledger in `explore/e19-door-b-shared-fluke.md`.
+7. **`E19-9` (Saturating Additive $M_{\rm eff}$ & Strictly Type-Correct Door B2 Probe):** $M_{\rm eff} = \sum k_i E_i / (E_i + c k_i) \le M_{\rm nz}$ ($c=1.0$) keeps exact `Z`, `0/0`-continuity (`Scene A + 20*(1e-9)` unchanged at `4.86–6.23`), `L19` mixed-strength `(50,10)+(5.05,1)` (`4.17–6.23`), `L25 (b)` additive state `(K, S, C, E, M_eff)`, and deterministic $\ge 95\%$ coverage across $\mathcal W_{\rm joint\text{-}sph}$. Strictly type-correct probe (`explore/e19_probe.py`, honest `M=1 -> [0, ∞]`, `R_hill`, `L5` lumping) passes 8/8 adversarial tests; remaining open points are `F2` choices (`h`, `c`) and `Wall 4` (shared fluke vs. independent outliers).
+8. **`E19-5`:** Full Door A (`E15`/`ours35`) vs Door B1 (`E18`) vs Door B2 (`E19`) `proof.md` ledger in `explore/e19-door-b-shared-fluke.md`.
 
 ## Files & verification
 
 - Full report, proofs & `proof.md` ledger: `explore/e19-door-b-shared-fluke.md`
-- Pure-stdlib library: `explore/e19_shared_fluke.py`
-- 7 executable tests: `python3 -m unittest -v tests/test_e19_door_b_shared_fluke.py`
+- Pure-stdlib library & Door B2 probe: `explore/e19_shared_fluke.py`, `explore/e19_probe.py`
+- 15 executable tests: `python3 -m unittest -v tests/test_e19_door_b_shared_fluke.py tests/test_e19_probe.py`

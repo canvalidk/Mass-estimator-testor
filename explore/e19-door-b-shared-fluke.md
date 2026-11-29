@@ -190,7 +190,20 @@ satisfies:
 
 ---
 
-## 9. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
+## 9. Result `E19-9` — Saturating Additive $M_{\rm eff}$ and Strictly Type-Correct Door B2 Probe (`e19_probe.py`)
+
+Replacing discrete `M_nz` with the saturating per-reading effective count calibrated against the known noise unit $\sigma = 1$ (`L18`):
+$$M_{\rm eff} = \sum_{i=1}^N k_i \,\frac{E_i}{E_i + c k_i} \qquad (c = 1.0)$$
+resolves the `0/0` jump of `M_nz` (`T82 (8)`) **without** breaking `L19` mixed-strength agreeing pairs (unlike `M_PR` in `E19-4`):
+- **Deterministic type safety:** $M_{\rm eff} \le M_{\rm nz}$ holds deterministically for every realization, so both `beta_cosine_sf(Z^2/K, M_eff - 1)` and `f_sf(K/(E-K), M_eff, M_eff)` (for $K/(E-K) > 1$) are strictly conservative $\implies \ge 1 - \alpha$ coverage across all $\Delta \ge 0$, all $v \ge 1$, and all $\mathcal W_{\rm joint\text{-}sph}$ (verified `0.977–1.000` on $M = 5$ mixed 1D+2D+2D).
+- **Exact `Z` (`L20`), `0/0`-continuity, and `L25 (b)` additive state:** 5-piece monoid `(K, S, C, E, M_eff)`. On `Scene A + 20 × (1e-9, 1e-9)`, interval stays identical at `(4.86, 6.23)` (`M_eff = 2.000`).
+- **Passes `L19` mixed-strength:** `(50, 10) + (5.05, 1)` gives `M_eff = 1.963` and `(4.17, 6.23)`.
+- **Honest `M = 1` (`[0, ∞]`) & `L5` lumping (`explore/e19_probe.py`, `tests/test_e19_probe.py`):** 8/8 adversarial tests pass (`M = 1 -> [0, ∞]`, `M = 1 + Clean 10 -> [~10, ∞]`, `1D/2D` hilltops killed while boundary `∞` is kept, `L18` over-agreement floor, perpendicular & bimodal `[0, ∞]`).
+- **Remaining `F2` / model facts:** (1) `c` is an unforced smoother scale (identical signal intervals across `c ∈ {0.5, 1, 2, 4}`); (2) hilltop split `h` (`E19-8`); (3) `Scene B + 40 noise` (`5.27–5.74`) marks the Herschel–Maxwell boundary (`Wall 4`) between a shared fluke and independent per-reading outliers.
+
+---
+
+## 10. `E19-5`: Side-by-Side `definition/proof.md` Ledger — Door A vs Door B1 vs Door B2
 
 | Premise / Gap (`proof.md`) | Door A1/A2 (`E15` / `ours35`: `T45` / `GCLR`) | Door B1 (`E18`: per-reading $\mathcal W_{\rm sph}$) | Door B2 (`E19`: shared-fluke $\mathcal W_{\rm joint\text{-}sph}$ / $v \ge 1$) |
 | --- | --- | --- | --- |
