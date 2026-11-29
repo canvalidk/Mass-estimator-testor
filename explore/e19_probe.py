@@ -85,14 +85,18 @@ class DoorB2State:
         return self.M_eff
 
     @classmethod
-    def from_readings(cls, readings, n_grid=361, c_sat=1.0):
+    def from_readings(cls, readings, n_grid=361, m_eff_mode="chi2", c_sat=1.0):
         phi_grid = tuple(0.5 * math.pi * i / (n_grid - 1) for i in range(n_grid))
         wrs = [whitened_reading(r) for r in readings]
         E = sum(wr.E for wr in wrs)
-        if c_sat <= 0.0:
+        if m_eff_mode == "chi2":
+            M_eff = sum(wr.k * (1.0 - chi2_sf(wr.E, 2 * wr.k)) if wr.E > 0.0 else 0.0 for wr in wrs)
+        elif m_eff_mode == "discrete" or c_sat <= 0.0:
             M_eff = float(sum(wr.k for wr in wrs if wr.E > 0.0))
-        else:
+        elif m_eff_mode == "rational":
             M_eff = sum(wr.k * (wr.E / (wr.E + c_sat * wr.k)) if wr.E > 0.0 else 0.0 for wr in wrs)
+        else:
+            raise ValueError(f"Unknown m_eff_mode: {m_eff_mode}")
         Ks, Ss, Cs = [], [], []
         for phi in phi_grid:
             k_sum = s_sum = c_sum = 0.0
@@ -118,7 +122,34 @@ class DoorB2State:
             self.M_eff + other.M_eff,
         )
 
-    def p_at_index(self, idx, *, alpha=0.05, hill_mode="tippett", alpha_hill=0.005):
+    def swapped(self):
+        """Exact L4 swap dual (F <-> a, m -> 1/m, phi -> pi/2 - phi):
+        reverses K, C, negates reversed S, preserves E and M_eff identically.
+        """
+        return DoorB2State(
+            self.phi_grid,
+            tuple(reversed(self.K)),
+            tuple(-s for s in reversed(self.S)),
+            tuple(reversed(self.C)),
+            self.E,
+            self.M_eff,
+        )
+
+    def _hill_split(self, alpha, hill_mode, alpha_hill):
+        if hill_mode == "asymptotic":
+            a_h = min(0.5 * alpha, alpha / (self.M_eff * self.M_eff))
+            a_t = 1.0 - (1.0 - alpha) / (1.0 - a_h)
+            return a_t, a_h
+        if hill_mode == "tippett":
+            a_h = 1.0 - math.sqrt(1.0 - alpha)
+            return a_h, a_h
+        if hill_mode == "sidak":
+            a_h = alpha_hill
+            a_t = 1.0 - (1.0 - alpha) / (1.0 - a_h)
+            return a_t, a_h
+        raise ValueError(f"Unknown hill_mode: {hill_mode}")
+
+    def p_at_index(self, idx, *, alpha=0.05, hill_mode="asymptotic", alpha_hill=0.005):
         """Strictly type-correct Door B2 p-value at grid index `idx`.
         Returns p_eff in [0, 1] such that p_eff > alpha iff m(phi_idx) is kept.
         At M_eff <= 1.0: returns 1.0 everywhere (no cheat at M=1 under v >= 1).
@@ -131,19 +162,10 @@ class DoorB2State:
         p_tj = _tjoint_bsafe_p(K, S, C, self.M_eff, phi)
         p_score = max(p_t45, p_tj)
         p_hl = _hill_p(K, self.E, self.M_eff)
-
-        if hill_mode == "tippett":
-            a_h = 1.0 - math.sqrt(1.0 - alpha)
-            a_t = a_h
-        elif hill_mode == "sidak":
-            a_h = alpha_hill
-            a_t = 1.0 - (1.0 - alpha) / (1.0 - a_h)
-        else:
-            raise ValueError(f"Unknown hill_mode: {hill_mode}")
-
+        a_t, a_h = self._hill_split(alpha, hill_mode, alpha_hill)
         return min(1.0, p_score * (alpha / a_t), p_hl * (alpha / a_h))
 
-    def p_at_phi(self, phi, *, alpha=0.05, hill_mode="tippett", alpha_hill=0.005):
+    def p_at_phi(self, phi, *, alpha=0.05, hill_mode="asymptotic", alpha_hill=0.005):
         """Continuous evaluation of p_eff(phi) by linear interpolation of (K, S, C) on phi_grid."""
         if self.M_eff <= 1.0:
             return 1.0
@@ -159,14 +181,7 @@ class DoorB2State:
         p_tj = _tjoint_bsafe_p(K, S, C, self.M_eff, phi)
         p_score = max(p_t45, p_tj)
         p_hl = _hill_p(K, self.E, self.M_eff)
-        if hill_mode == "tippett":
-            a_h = 1.0 - math.sqrt(1.0 - alpha)
-            a_t = a_h
-        elif hill_mode == "sidak":
-            a_h = alpha_hill
-            a_t = 1.0 - (1.0 - alpha) / (1.0 - a_h)
-        else:
-            raise ValueError(f"Unknown hill_mode: {hill_mode}")
+        a_t, a_h = self._hill_split(alpha, hill_mode, alpha_hill)
         return min(1.0, p_score * (alpha / a_t), p_hl * (alpha / a_h))
 
 
@@ -195,12 +210,14 @@ def _extract_intervals_from_flags(phi_grid, kept_flags):
     return intervals
 
 
-def probe_door_b2(readings, *, level=0.95, hill_mode="tippett", alpha_hill=0.005, c_sat=1.0, n_grid=361):
+def probe_door_b2(readings, *, level=0.95, hill_mode="asymptotic", alpha_hill=0.005,
+                  m_eff_mode="chi2", c_sat=1.0, n_grid=361):
     """Run the strictly type-correct Door B2 probe on a list of readings.
-    Returns dict with: state, point, k_min, intervals, is_full_ray, is_empty.
+    Defaults to zero-parameter canonical chi2-CDF M_eff and asymptotically 1.960-exact
+    hilltop split h(M_eff) = alpha / M_eff^2.
     """
     alpha = 1.0 - level
-    st = DoorB2State.from_readings(readings, n_grid=n_grid, c_sat=c_sat)
+    st = DoorB2State.from_readings(readings, n_grid=n_grid, m_eff_mode=m_eff_mode, c_sat=c_sat)
     # Point: argmin K on [0, pi/2]
     k_min = min(st.K)
     min_idx = st.K.index(k_min)
@@ -323,4 +340,27 @@ def lump_door_b2(s1, s2, *, level=0.95, hill_mode="tippett", alpha_hill=0.005, n
         "intervals": intervals,
         "is_full_ray": len(intervals) == 1 and intervals[0][0] == 0.0 and math.isinf(intervals[0][1]),
         "is_empty": len(intervals) == 0,
+    }
+
+
+def _invert_mass(m):
+    if m <= 0.0:
+        return math.inf
+    if math.isinf(m):
+        return 0.0
+    return 1.0 / m
+
+
+def common_force_door_b2(s1, s2, *, level=0.95, hill_mode="asymptotic", alpha_hill=0.005, n_grid=181):
+    """Two-body common-force composition (L14: 1/M = 1/m1 + 1/m2) via exact L4 swap duality:
+    common_force(s1, s2) = swap(lump(swap(s1), swap(s2))).
+    """
+    dual = lump_door_b2(s1.swapped(), s2.swapped(), level=level,
+                        hill_mode=hill_mode, alpha_hill=alpha_hill, n_grid=n_grid)
+    inv_intervals = [(_invert_mass(hi), _invert_mass(lo)) for lo, hi in reversed(dual["intervals"])]
+    return {
+        "point": _invert_mass(dual["point"]),
+        "intervals": inv_intervals,
+        "is_full_ray": dual["is_full_ray"],
+        "is_empty": dual["is_empty"],
     }

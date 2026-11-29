@@ -148,6 +148,39 @@ class TestE19DoorB2Probe(unittest.TestCase):
         lo_m, hi_m = r_mix["intervals"][0]
         self.assertTrue(3.5 < lo_m < 5.0 < hi_m < 7.0)
 
+    def test_l4_swap_equivariance_and_l14_common_force(self):
+        """E19-10: Exact L4 swap equivariance (m -> 1/m) and L14 common-force harmonic dual
+        (1/M = 1/m1 + 1/m2), including M=1 ([0, inf]) + Clean 10 -> [0, ~10] upper bound.
+        """
+        from explore.e19_probe import common_force_door_b2
+
+        near = [scalar(5.5, 1.0, 0.1, 1e-6), scalar(5.6, 1.0, 0.1, 1e-6)]
+        near_sw = [scalar(1.0, 5.5, 1e-6, 0.1), scalar(1.0, 5.6, 1e-6, 0.1)]
+        r1 = probe_door_b2(near, n_grid=721)
+        r2 = probe_door_b2(near_sw, n_grid=721)
+        self.assertAlmostEqual(r1["state"].M_eff, r2["state"].M_eff, places=12)
+        lo1, hi1 = r1["intervals"][0]
+        lo2, hi2 = r2["intervals"][0]
+        self.assertAlmostEqual(lo1, 1.0 / hi2, places=6)
+        self.assertAlmostEqual(hi1, 1.0 / lo2, places=6)
+
+        # L14 common-force: Clean 6 || Clean 3 -> harmonic sum = 2.0
+        clean6 = DoorB2State.from_readings([scalar(6.0 + 0.01 * i, 1.0, 0.1, 1e-6) for i in range(6)], n_grid=361)
+        clean3 = DoorB2State.from_readings([scalar(3.0 + 0.01 * i, 1.0, 0.1, 1e-6) for i in range(6)], n_grid=361)
+        single1 = DoorB2State.from_readings([scalar(5.0, 1.0, 0.1, 1e-6)], n_grid=361)
+
+        rc = common_force_door_b2(clean6, clean3)
+        self.assertAlmostEqual(rc["point"], 2.01, delta=0.05)
+        lo_c, hi_c = rc["intervals"][0]
+        self.assertTrue(1.7 < lo_c < 2.01 < hi_c < 2.3)
+
+        # M=1 ([0, inf]) || Clean 6 -> bounded ABOVE near 6, unbounded below to 0: [0, ~6]
+        rc_m1 = common_force_door_b2(single1, clean6)
+        self.assertEqual(len(rc_m1["intervals"]), 1)
+        lo_m1, hi_m1 = rc_m1["intervals"][0]
+        self.assertEqual(lo_m1, 0.0)
+        self.assertTrue(5.5 < hi_m1 < 6.5)
+
 
 if __name__ == "__main__":
     unittest.main()
