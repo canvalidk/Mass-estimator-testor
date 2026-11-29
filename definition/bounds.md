@@ -162,9 +162,11 @@ line is kept struck, as a premise would be.
   what the first costs at small counts: one scalar reading keeps every mass; two that agree get ± 0.64 or more; six
   get the bell. The founding record's own example, a density route giving 5 ± 0.5 kg, is a finite set from one
   determination. Whether one reading may keep every mass is part of the same question. **29 Nov (Can, recorded by
-  Antigravity):** Can flags returning every mass on one scalar reading as incoherent with L18 — adding ~10 measured
-  noise-only readings near (0, 0) collapses [0, ∞] to ~5.5 ± 0.2 by re-certifying an already-believed σ, whereas one
-  reading should already give a finite set vaguely around the answer (`../problems/O14.md`, 29 Nov item 12).
+  Antigravity):** Can initially flagged `[0, ∞]` on one scalar reading (and ~10 measured zero-push noise readings
+  collapsing it to `~5.5 ± 0.2`) as incoherent with L18, then resolved it once checked on 3D vectors: in 3D
+  ($k = 3$), a single vector reading already has $k - 1 = 2$ alignment directions ($M_{\rm eff} = 3$) and returns
+  a finite set when aligned (`(4.56, 5.53)`) and widens when misaligned; `[0, ∞]` occurs only for 1D scalar
+  readings ($k = 1$), which Can accepts for a 3D universe (`../problems/O14.md`, 29 Nov item 12).
 - Is a returned zero or infinite mass "a mass"? If the computed lump's point is the sum of the parts'
   points, the point of a body that did not move is infinite, and no positive value can stand in for it
   (T81 (5)). On one instrument this happens whenever the summed $\mathbf F\!\cdot\mathbf a$ is not positive: half of
