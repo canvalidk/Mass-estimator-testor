@@ -87,6 +87,11 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
 - **T82 (16): three counts of readings.** By head (jumps beside a reading that carries nothing), scale-free (fails on
   readings of different strength), and by each reading's share above its own declared noise (neither; a bound; its form
   is not forced).
+- **T75 (8) to (10): a fluke size for each reading (exploration E18).** No test can reject on four or fewer scalar
+  readings; with the variance exact and the shape free the bell keeps 0.74 to 0.79 and the rules that hold disagree (two
+  islands, a narrower set, no mass); every weight on a reading's leftover length gives an exact test and none is best.
+  With every σ right, the statement right on average gives 5.5, 5.6 and 5, 6 the same ± 0.14; right given the series'
+  fluke, ± 0.64 and ± 6.4; right given each reading's fluke, every mass (`../problems/O14.md`, 29 Nov, item 8).
 
 **Since 24 Nov, evening (Claude; exploration E17 harvested and checked; merged into main 29 Nov):**
 
@@ -650,6 +655,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-29, later (Claude): exploration E18's E18-1 and E18-2 harvested and checked as T75 (8) to (10);
+  `tools/own_fluke_sizes.py`, `tests/test_own_fluke_sizes.py` (11); T82 row 6, `problems/O14.md` (29 Nov, items 7 and 8), the
+  board's E18 row. Left on that branch: the rest of E18-3, E18-4.
 - 2026-11-29, morning (Claude): exploration E19's E19-7, E19-8, E19-4, E19-9 and E19-10 harvested and checked as T82 (14) to
   (16); `tests/test_shared_fluke_size.py` now 28. T81's open item and T83 (4)'s second row follow. Left on the branch: E19-3,
   E19-6, the single statistic of E19-8, the probe's two-body sets, its ledger.
