@@ -181,6 +181,24 @@ class TestE19DoorB2Probe(unittest.TestCase):
         self.assertEqual(lo_m1, 0.0)
         self.assertTrue(5.5 < hi_m1 < 6.5)
 
+    def test_single_3d_vector_reading_uses_alignment_fluke(self):
+        """In 3D (k = 3), a single vector reading already has k - 1 = 2 alignment directions
+        (M_eff = 3.0), returning a tight finite set when aligned and widening when misaligned.
+        """
+        cov3 = [[0.01 if i == j else 0.0 for j in range(6)] for i in range(6)]
+        r_al = probe_door_b2([Reading([10.0, 0.0, 0.0], [2.0, 0.01, -0.01], cov3)], n_grid=721)
+        r_mis = probe_door_b2([Reading([10.0, 0.0, 0.0], [2.0, 0.5, -0.5], cov3)], n_grid=721)
+
+        self.assertAlmostEqual(r_al["state"].M_eff, 3.0, places=5)
+        self.assertFalse(r_al["is_full_ray"])
+        self.assertEqual(len(r_al["intervals"]), 1)
+        lo_a, hi_a = r_al["intervals"][0]
+        self.assertTrue(4.3 < lo_a < 5.0 < hi_a < 5.8)
+
+        # Misaligned 3D reading widens dramatically from the misalignment fluke
+        max_hi_mis = max(hi for _, hi in r_mis["intervals"])
+        self.assertGreater(max_hi_mis, 50.0)
+
 
 if __name__ == "__main__":
     unittest.main()
