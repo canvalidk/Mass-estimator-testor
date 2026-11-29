@@ -93,6 +93,94 @@ def coverage(law, n=4000, seed=1, mass=2.0, sizes=(3, 2, 3, 1, 2), signal=1.5):
     return kept_t / n, kept_z / n
 
 
+# --- a second check, and how readings are counted (T82 (14) to (16)) ----------------------------------------
+
+SPLIT = (0.0452, 0.005)                                   # Student's share and the second check's: 5% in all
+
+
+def scalar(force, acceleration, force_sd=1.0, acceleration_sd=1.0):
+    return Reading((force,), (acceleration,), ((force_sd ** 2, 0.0), (0.0, acceleration_sd ** 2)))
+
+
+def counts(readings):
+    """Three counts of the leftover directions: by head (every non-zero reading's k); the scale-free
+    participation ratio (sum E)^2 / sum(E^2 / k); and each reading's k times the chance that its declared
+    noise alone would have given it less energy than it has."""
+    spans = Curve(readings).spans
+    e = np.array([s.energy for s in spans])
+    k = np.array([float(s.k) for s in spans])
+    nz = e > 0
+    head = float(k[nz].sum())
+    ratio = float(e.sum() ** 2 / (e[nz] ** 2 / k[nz]).sum()) if nz.any() else 0.0
+    return {"head": head, "participation": ratio, "noise_share": float((k * stats.chi2.cdf(e, 2 * k)).sum())}
+
+
+def at(readings, mass):
+    """At one mass: the curve's height K (the fluke the mass requires), what the mass explains (E - K), the
+    normal score Z and the head count."""
+    curve = Curve(readings)
+    k = float(curve(mass))
+    return k, sum(s.energy for s in curve.spans) - k, gaussian_score_test(readings, mass)["normal_score"], curve.count
+
+
+def p_student(k, z, m):
+    """T82 (3) as a probability: the chance of a cosine at least this large between the leftover and the
+    score's direction, with m leftover directions. Everything is kept when m is 1 or less."""
+    if m <= 1:
+        return 1.0
+    return float(stats.beta.sf(min(1.0, z * z / max(k, 1e-300)), 0.5, 0.5 * (m - 1)))
+
+
+def p_second(k, explained, m):
+    """The second check: the fluke a mass requires over what the mass explains, against F(m, m)."""
+    return float(stats.f.sf(k / max(explained, 1e-300), m, m))
+
+
+def kept_masses(readings, masses, count="head", split=SPLIT):
+    """For each mass: kept by Student's test at its share, by the second check at its share, and by both."""
+    m = counts(readings)[count]
+    out = []
+    for mass in masses:
+        k, explained, z, head = at(readings, mass)
+        out.append((p_student(k, z, m) > split[0], p_second(k, explained, head) > split[1]))
+    out = np.array(out)
+    return out[:, 0], out[:, 1], out[:, 0] & out[:, 1]
+
+
+def spans_of(masses, mask):
+    """The runs of kept masses on a grid, as (first, last) pairs."""
+    idx = np.flatnonzero(mask)
+    if not len(idx):
+        return []
+    breaks = np.flatnonzero(np.diff(idx) > 1)
+    return [(float(masses[a]), float(masses[b])) for a, b in zip(np.r_[idx[0], idx[breaks + 1]], np.r_[idx[breaks], idx[-1]])]
+
+
+def two_checks(law, n=3000, seed=7, mass=2.0, sizes=(1, 2, 2), signal=0.0, split=SPLIT, count="head"):
+    """Fractions of series in which the true mass is kept by Student's test, by the second check and by both,
+    and the fraction in which the second check's ratio is above F's 95% point."""
+    rng = np.random.default_rng(seed)
+    a = b = both = high = 0
+    for _ in range(n):
+        readings = series(rng, mass, law, sizes=sizes, signal=signal)
+        k, explained, z, head = at(readings, mass)
+        ok_t = p_student(k, z, counts(readings)[count]) > split[0]
+        ok_r = p_second(k, explained, head) > split[1]
+        a += ok_t
+        b += ok_r
+        both += ok_t and ok_r
+        high += p_second(k, explained, head) < 0.05
+    return a / n, b / n, both / n, high / n
+
+
+AGAINST = (scalar(10.0, -3.0), scalar(10.0, -3.1))        # force against acceleration, strongly
+AGAINST_WEAK = (scalar(2.0, -1.0), scalar(2.0, -1.2))
+NEAR_PAIR = (scalar(5.5, 1.0, 0.1, 1e-6), scalar(5.6, 1.0, 0.1, 1e-6))
+TINY = scalar(5.5e-9, 1e-9, 0.1, 1e-6)                    # a reading 1e-9 times smaller, same instrument
+MIXED = (scalar(50.0, 10.0), scalar(5.05, 1.0))           # two readings that agree, one ten times the other
+LOG_MASSES = np.exp(np.linspace(math.log(1e-3), math.log(1e3), 6001))
+
+
 # --- every sigma right: the level by the size of the fluke that happened ------------------------------------
 
 BANDS = (0.0, 0.5, 0.85, 0.95, 0.99, 1.0)
@@ -198,6 +286,28 @@ if __name__ == "__main__":
         print(f"  m {m}: overall {out['overall'][0]:.4f} {out['overall'][1]:.4f}; bands "
               + " ".join(f"({b:.3f}, {s:.3f})" for b, s in out["bands"])
               + f"; large flukes {out['share_large']:.3f} of series, the bell misses {out['bell_misses_in_large']:.3f} there")
+    print("\nThe second check at the true mass, with Student's test (3000 series; shares %s)" % (SPLIT,))
+    for sizes in ((1, 2, 2), (3, 2, 3, 1, 2)):
+        for signal in (0.0, 0.3, 1.5):
+            for law in ("gaussian", "shared_cauchy", "shared_ball"):
+                a, b, both, high = two_checks(law, sizes=sizes, signal=signal)
+                print(f"  {str(sizes):16s} signal {signal} {law:14s} student {a:.4f} second {b:.4f} both {both:.4f} "
+                      f"(product {a * b:.4f}); ratio above F's 95% point {high:.4f}")
+    print("\nWhat is kept on readings with force against acceleration (masses 0.001 to 1000)")
+    for name, readings in (("(10,-3), (10,-3.1)", AGAINST), ("(2,-1), (2,-1.2)", AGAINST_WEAK)):
+        t, r, both = kept_masses(list(readings), LOG_MASSES)
+        fmt = lambda runs: "; ".join(f"{a:.4g} to {b:.4g}" for a, b in runs) or "nothing"
+        print(f"  {name}: Student {fmt(spans_of(LOG_MASSES, t))} | second check {fmt(spans_of(LOG_MASSES, r))} | both {fmt(spans_of(LOG_MASSES, both))}")
+    print("\nThree counts, and what Student's test keeps at 95% with each")
+    for name, readings in (("5.5 and 5.6", NEAR_PAIR), ("with one reading 1e-9 times smaller", NEAR_PAIR + (TINY,)),
+                           ("with twenty of them", NEAR_PAIR + (TINY,) * 20), ("(50,10) beside (5.05,1)", MIXED)):
+        c = counts(list(readings))
+        line = []
+        for which in ("head", "participation", "noise_share"):
+            t, _, _ = kept_masses(list(readings), LOG_MASSES, count=which, split=(0.05, 0.0))
+            runs = spans_of(LOG_MASSES, t)
+            line.append(f"{which} {c[which]:.4f}: {runs[0][0]:.4g} to {runs[-1][1]:.4g}")
+        print(f"  {name}: " + " | ".join(line))
     print("\nThe floor for two direct readings, by how far apart they are (in sigma of one reading)")
     for gap in (0.01, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0):
         w0 = gap / math.sqrt(2.0)

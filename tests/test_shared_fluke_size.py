@@ -15,7 +15,9 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from shared_fluke_size import (                           # noqa: E402
-    bell_given_fluke_size, coverage, floor_bound, joined_bound, kept_by_fluke_size, lr_bound, lr_cut, lr_rejection,
+    AGAINST, AGAINST_WEAK, LOG_MASSES, MIXED, NEAR_PAIR, SPLIT, TINY, at, bell_given_fluke_size, counts, coverage,
+    floor_bound, joined_bound, kept_by_fluke_size, kept_masses, lr_bound, lr_cut, lr_rejection, p_second, p_student,
+    scalar, spans_of, two_checks,
 )
 
 W_A = math.sqrt(0.5)                                      # 5.5 and 5.6, each +- 0.1: the leftover's root
@@ -133,3 +135,88 @@ def test_the_bells_level_given_the_fluke_size_in_closed_form_and_with_five_lefto
     assert bell_given_fluke_size(5.0) == pytest.approx(0.2564, abs=1e-4)
     five = [b for b, _ in kept_by_fluke_size(5, n=400_000)["bands"]]
     assert five[1] == pytest.approx(0.945, abs=0.01) and five[4] == pytest.approx(0.66, abs=0.03)
+
+
+# --- E19-7, E19-8: a second check, the fluke a mass requires against what the mass explains ------------------------
+
+@pytest.mark.parametrize("law", ["gaussian", "shared_cauchy"])
+def test_the_second_check_is_exact_on_noise_alone_and_independent_of_students_test(law):
+    """Full type. Recorded with 3000 series on noise alone: the ratio is above F's 95% point in 0.043 to
+    0.052 of series; Student's test at 0.0452 and the second check at 0.005 keep the true mass in 0.948 to
+    0.955 together, equal to the product of the two to the third decimal."""
+    kept_t, kept_r, both, high = two_checks(law, n=600, signal=0.0)
+    assert high == pytest.approx(0.05, abs=0.025)
+    assert both == pytest.approx(kept_t * kept_r, abs=0.006) and both == pytest.approx(0.95, abs=0.03)
+
+
+def test_with_a_signal_the_second_check_stays_silent_at_the_true_mass():
+    """Recorded with 3000 series at a signal of 1.5: it never rejects, and the level is Student's share."""
+    _, kept_r, both, high = two_checks("gaussian", n=400, signal=1.5)
+    assert kept_r == 1.0 and high == 0.0 and both == pytest.approx(1 - SPLIT[0], abs=0.03)
+
+
+def test_how_the_five_percent_is_split_between_the_two_checks_is_free():
+    """The two are independent and each uniform on noise alone, so any rule built from both that keeps the
+    level has (1 - w)(1 - h) >= 0.95; every pair on that line does."""
+    for w, h in (SPLIT, (0.0253, 0.0253), (0.05, 0.0), (0.0, 0.05)):
+        assert (1 - w) * (1 - h) == pytest.approx(0.95, abs=1e-4)
+
+
+def test_on_force_against_acceleration_the_two_checks_together_keep_no_finite_mass():
+    """(10, -3) and (10, -3.1), unit sigmas (Claude's check; not in the branch's summary). The curve is least
+    at the far end (18.61; 200 at the near end). Student's test keeps only a band round the worst-fitting
+    mass, 0.236 to 0.377, and rejects a mass of a million with p = 0.0104. The second check removes 0.229
+    to 0.385. Together nothing between 0.001 and 1000 is kept; the branch's probe returns the two ends."""
+    readings = list(AGAINST)
+    k_far, _, z_far, m = at(readings, 1e6)
+    assert k_far == pytest.approx(18.61, abs=0.01) and at(readings, 1e-6)[0] == pytest.approx(200.0, abs=0.01)
+    assert p_student(k_far, z_far, m) == pytest.approx(0.0104, abs=5e-4)
+    k, explained, z, m = at(readings, 0.305)
+    assert p_student(k, z, m) > 0.99 and p_second(k, explained, m) < 1e-4
+    by_t, by_r, both = kept_masses(readings, LOG_MASSES)
+    (lo, hi), = spans_of(LOG_MASSES, by_t)
+    assert lo == pytest.approx(0.236, abs=2e-3) and hi == pytest.approx(0.377, abs=2e-3)
+    assert not both.any()
+    assert not kept_masses(readings + [scalar(9.0, -2.9)], LOG_MASSES)[2].any()      # a third such reading: the same
+
+
+def test_on_a_weak_pair_of_that_kind_they_keep_all_but_a_band_round_the_worst_mass():
+    runs = spans_of(LOG_MASSES, kept_masses(list(AGAINST_WEAK), LOG_MASSES)[2])
+    assert len(runs) == 2 and runs[0][1] == pytest.approx(0.475, abs=5e-3) and runs[1][0] == pytest.approx(0.632, abs=5e-3)
+
+
+# --- E19-4, E19-9, E19-10: how readings are counted ----------------------------------------------------------------
+
+def _kept(readings, count):
+    runs = spans_of(LOG_MASSES, kept_masses(list(readings), LOG_MASSES, count=count, split=(0.05, 0.0))[0])
+    return runs[0][0], runs[-1][1]
+
+
+def test_a_head_count_jumps_beside_a_reading_that_carries_nothing():
+    assert _kept(NEAR_PAIR, "head") == pytest.approx((4.92, 6.18), abs=0.01)
+    assert _kept(NEAR_PAIR + (TINY,), "head") == pytest.approx((5.408, 5.702), abs=0.005)
+
+
+def test_the_scale_free_count_does_not_jump_and_fails_on_readings_of_different_strength():
+    assert _kept(NEAR_PAIR + (TINY,), "participation") == pytest.approx((4.92, 6.18), abs=0.01)
+    assert counts(list(MIXED))["participation"] == pytest.approx(1.0204, abs=1e-4)
+    lo, hi = _kept(MIXED, "participation")
+    assert lo == pytest.approx(1e-3) and hi == pytest.approx(1e3)                 # everything on the grid is kept
+    assert _kept(MIXED, "head") == pytest.approx((4.943, 5.058), abs=0.002)
+
+
+def test_the_count_by_each_readings_share_above_its_noise_does_neither_and_is_never_above_the_head_count():
+    assert _kept(NEAR_PAIR + (TINY,) * 20, "noise_share") == pytest.approx((4.92, 6.18), abs=0.01)
+    assert _kept(MIXED, "noise_share") == pytest.approx((4.943, 5.058), abs=0.002)
+    for readings in (NEAR_PAIR, NEAR_PAIR + (TINY,), MIXED, AGAINST_WEAK):
+        c = counts(list(readings))
+        assert c["noise_share"] <= c["head"] + 1e-12
+    assert counts([scalar(1.0, 1.0)] * 4)["noise_share"] == pytest.approx(4 * (1 - math.exp(-1.0)))
+
+
+def test_students_test_with_that_count_keeps_at_least_its_level():
+    """Recorded with 3000 series: 0.999 and 0.995 on noise alone (three and five readings), 0.980 and 0.978
+    at a signal of 0.3, and the head count's own level at 1.5; 0.961 to 0.979 under a shared Cauchy size."""
+    assert two_checks("gaussian", n=500, signal=0.0, split=(0.05, 0.0), count="noise_share")[0] > 0.97
+    assert two_checks("shared_cauchy", n=500, signal=0.3, split=(0.05, 0.0), count="noise_share")[0] > 0.93
+
