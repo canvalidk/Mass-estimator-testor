@@ -1,0 +1,112 @@
+"""One fluke size shared by the whole series (T82 (9) to (12); problems/O14.md, 29 Nov).
+
+Harvested 29 Nov 2026 from the exploration branch `explore/e19-door-b-shared-fluke` (Antigravity with Can,
+28 Nov; its E19-1 and E19-2) and checked here on main's own curve and score through
+`tools/shared_fluke_size.py`; nothing is imported from the branch. The gap table, the three ways of
+combining two readings' flukes and the sizes of the shortfall are Claude's. Measurements and checks; no
+rule is adopted.
+"""
+import math
+import sys
+from pathlib import Path
+
+import pytest
+from scipy import stats
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from shared_fluke_size import (                           # noqa: E402
+    coverage, floor_bound, joined_bound, lr_bound, lr_cut, lr_rejection,
+)
+
+W_A = math.sqrt(0.5)                                      # 5.5 and 5.6, each +- 0.1: the leftover's root
+
+
+# --- E19-1: Student's test needs only that the errors are spherical across the series ---------------------
+
+@pytest.mark.parametrize("law", ["shared_cauchy", "shared_t3", "shared_ball"])
+@pytest.mark.parametrize("signal", [1.5, 0.0])
+def test_students_test_holds_its_level_for_any_one_size_shared_by_the_series(law, signal):
+    """Full type (correlated covariances, declared subspaces of 1 to 3). Recorded with 4000 series:
+    0.946 to 0.955 with a signal and on noise alone, for a shared Cauchy size, a shared t3 size and errors
+    uniform in a ball."""
+    kept_t, _ = coverage(law, n=500, seed=11, signal=signal)
+    assert kept_t == pytest.approx(0.95, abs=0.03)
+
+
+def test_the_bell_does_not_hold_its_level_under_a_shared_heavy_tailed_size():
+    """Recorded with 4000 series: 0.699 under a shared Cauchy size (0.847 under t3)."""
+    _, kept_z = coverage("shared_cauchy", n=500, seed=11)
+    assert kept_z < 0.78
+
+
+def test_with_a_size_for_each_reading_students_test_falls_short_and_most_on_noise_alone():
+    """Recorded with 4000 series, each reading with a Cauchy size of its own: 0.836 with a signal and 0.713
+    on noise alone (five readings, eleven leftover directions); 0.903 and 0.801 with three readings and
+    five. The branch quotes 0.93 for one such case."""
+    with_signal, _ = coverage("own_cauchy", n=500, seed=11, signal=1.5)
+    noise_alone, _ = coverage("own_cauchy", n=500, seed=11, signal=0.0)
+    assert with_signal < 0.90 and noise_alone < 0.80 and noise_alone < with_signal
+
+
+# --- E19-2a: the floor on the width of a pair that agrees ---------------------------------------------------
+
+def test_the_floor_for_a_pair_one_sigma_apart():
+    bound, inflation = floor_bound(W_A)
+    assert bound == pytest.approx(3.824, abs=2e-3) and inflation == pytest.approx(26.1, abs=0.3)
+    assert bound / math.sqrt(2.0) * 0.1 == pytest.approx(0.270, abs=1e-3)           # in units of mass
+
+
+def test_the_floor_is_exact_arithmetic_a_narrower_rule_rejects_too_often_at_one_inflation():
+    """The two events are independent, so the rejection is at least a product. A rule that keeps |X| <= 3.5
+    on every pair at least as close as this one rejects the true mass in more than 5% at an inflation of
+    26.1; at the floor itself the product is exactly 5%."""
+    v = 26.1
+    share = stats.chi2.cdf(W_A * W_A / v, 1)
+    assert share * 2 * stats.norm.sf(3.5 / math.sqrt(v)) > 0.05
+    bound, inflation = floor_bound(W_A)
+    exact = stats.chi2.cdf(W_A * W_A / inflation, 1) * 2 * stats.norm.sf(bound / math.sqrt(inflation))
+    assert exact == pytest.approx(0.05, abs=1e-6)
+
+
+def test_the_floor_passes_the_bell_once_two_readings_are_half_a_sigma_apart():
+    """Claude's table. The floor is 1.91 at a gap of 0.5 sigma and 2.29 at 0.6; honest pairs are further
+    apart than 0.52 sigma in 71% of series. The joined rule of T82 (4) sits above the floor at every gap."""
+    assert floor_bound(0.5 / math.sqrt(2.0))[0] < 1.96 < floor_bound(0.6 / math.sqrt(2.0))[0]
+    assert 2 * stats.norm.sf(0.52 / math.sqrt(2.0)) == pytest.approx(0.713, abs=2e-3)
+    for gap in (0.1, 0.5, 1.0, 3.0):
+        w0 = gap / math.sqrt(2.0)
+        assert joined_bound(w0) > floor_bound(w0)[0]
+    assert joined_bound(W_A) == pytest.approx(8.985, abs=1e-3)
+
+
+# --- E19-2b: the likelihood-ratio rule when the inflation is known to be 1 or more ----------------------------
+
+def test_the_likelihood_ratio_rule_under_a_floor_is_wider_than_the_joined_rule():
+    assert lr_cut(2) == pytest.approx(10.181, abs=1e-3)
+    assert lr_bound(W_A) == pytest.approx(12.368, abs=1e-3) and lr_bound(W_A) > joined_bound(W_A)
+    assert lr_bound(0.01 / math.sqrt(2.0)) > 10.9          # it widens a pair that agrees to 0.01 sigma too
+    for m in (3, 4, 6, 10):
+        w0 = math.sqrt(0.5 * (m - 1))
+        assert lr_bound(w0, m) > joined_bound(w0, m)
+
+
+@pytest.mark.parametrize("v", [1.0, 25.0, 1000.0])
+def test_the_likelihood_ratio_rule_holds_its_level_at_every_inflation(v):
+    """Recorded with 400000 draws, two readings: 0.0000, 0.0032, 0.0463 at an inflation of 1, 25, 1000 and
+    0.0497 at a million. Where the declared sigma is right it never rejects."""
+    assert lr_rejection(v, 2, n=200_000) <= 0.052
+
+
+# --- which story wins on 5 and 6, each +- 0.1 (Claude) ---------------------------------------------------------
+
+def test_how_two_readings_flukes_combine_decides_whether_the_middle_or_the_ends_win():
+    """At a mass of 5.5 both readings are 5 sigma off; at 5 (or 6) one is on and one is 10 sigma off.
+    The declared Gaussian adds squares: the middle wins by e^25. One size shared by both, set where it fits
+    best: the likelihood goes as one over the sum of squares, and the middle wins by 2. A Cauchy size for
+    each reading: the ends win by 6.7."""
+    middle, end = (5.0, 5.0), (0.0, 10.0)
+    squares = lambda e: sum(x * x for x in e)
+    assert math.exp(-0.5 * squares(middle)) / math.exp(-0.5 * squares(end)) == pytest.approx(math.exp(25.0))
+    assert squares(end) / squares(middle) == pytest.approx(2.0)
+    own = lambda e: math.prod(1.0 / (1.0 + x * x) for x in e)
+    assert own(end) / own(middle) == pytest.approx(6.69, abs=0.01)
