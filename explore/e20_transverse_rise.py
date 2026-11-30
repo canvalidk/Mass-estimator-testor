@@ -1,8 +1,9 @@
 """Invert a physical mass rise using the transverse scatter of one channel profile.
 
 Research reference for e20_transverse_rise.md. Inputs are paired coordinates
-with a common 2x2 covariance in (force, acceleration) order. The mass set is
-inverted on the continuous closed physical arc.
+with a common 2x2 covariance or two scalar readings with their own 2x2
+covariances, all in (force, acceleration) order. The mass set is inverted on
+the continuous closed physical arc.
 """
 from dataclasses import dataclass
 import math
@@ -13,6 +14,7 @@ from scipy.special import betainccinv, betaincinv, gammainc, ndtri_exp
 
 from explore.e20_fractional_rise import fractional_cutoff, fractional_log_odds
 from explore.e20_gaussian_rise import gaussian_rise_cutoff
+from explore.e20_heterogeneous_determinant import determinant_rise_set
 
 
 @dataclass(frozen=True)
@@ -26,14 +28,19 @@ class RiseSet:
     radial_dimension: float | None = None
 
 
-def _reading_probabilities(samples, reading_dimensions):
-    """Gaussian noise-energy comparisons, one per complete physical reading."""
+def _reading_dimensions(reading_dimensions, size):
     try:
         dimensions = tuple(operator.index(k) for k in reading_dimensions)
     except TypeError as exc:
         raise ValueError("reading dimensions must be positive integers") from exc
-    if any(k < 1 for k in dimensions) or sum(dimensions) != len(samples):
+    if any(k < 1 for k in dimensions) or sum(dimensions) != size:
         raise ValueError("positive reading dimensions must sum to the coordinate count")
+    return dimensions
+
+
+def _reading_probabilities(samples, reading_dimensions):
+    """Gaussian noise-energy comparisons, one per complete physical reading."""
+    dimensions = _reading_dimensions(reading_dimensions, len(samples))
     probabilities = []
     start = 0
     for k in dimensions:
@@ -163,22 +170,35 @@ def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_
     With dimensions, precision="confirmation" selects the intermediate joint
     quantile, "weighted" selects expected Gaussian rise, and "conditional-rise"
     also uses calibrated conditional directional information in the radial term.
+    For two scalar instruments pass covariance=[C1, C2], reading_dimensions=[1, 1]
+    and precision="conditional-rise". Here transverse_scatter is the minimum
+    residual cost on the full projective line, including negative slopes.
     """
-    force = np.asarray(force, dtype=float)
-    acceleration = np.asarray(acceleration, dtype=float)
-    cov = np.asarray(covariance, dtype=float)
-    if force.ndim != 1 or not force.size or force.shape != acceleration.shape:
-        raise ValueError("force and acceleration must be nonempty paired vectors")
-    if not (np.isfinite(force).all() and np.isfinite(acceleration).all()):
-        raise ValueError("readings must be finite")
-    if cov.shape != (2, 2) or not np.isfinite(cov).all() or not np.array_equal(cov, cov.T):
-        raise ValueError("covariance must be a finite symmetric 2x2 matrix")
     if not 0 < alpha < 1:
         raise ValueError("alpha must lie in (0, 1)")
     if precision not in (None, "student", "confirmation", "weighted", "conditional-rise"):
         raise ValueError("unknown precision comparison")
     if precision is not None and reading_dimensions is None:
         raise ValueError("this precision comparison requires reading dimensions")
+    cov = np.asarray(covariance, dtype=float)
+    if cov.ndim == 3:
+        if cov.shape != (2, 2, 2) or precision != "conditional-rise":
+            raise ValueError('per-reading covariances require two scalar instruments and precision="conditional-rise"')
+        if _reading_dimensions(reading_dimensions, 2) != (1, 1):
+            raise ValueError("per-reading covariances require two scalar reading dimensions (1, 1)")
+        result = determinant_rise_set(force, acceleration, covariance, alpha=alpha, preserve_common=True)
+        return RiseSet(intervals=result.intervals, physical_minimum=result.physical_minimum,
+                       transverse_scatter=result.line_minimum, rise_allowance=result.rise_allowance,
+                       effective_count=result.effective_count, confirmation_probability=result.confirmation_probability,
+                       radial_dimension=2. if result.confirmation_probability > 0 else None)
+    force = np.asarray(force, dtype=float)
+    acceleration = np.asarray(acceleration, dtype=float)
+    if force.ndim != 1 or not force.size or force.shape != acceleration.shape:
+        raise ValueError("force and acceleration must be nonempty paired vectors")
+    if not (np.isfinite(force).all() and np.isfinite(acceleration).all()):
+        raise ValueError("readings must be finite")
+    if cov.shape != (2, 2) or not np.isfinite(cov).all() or not np.array_equal(cov, cov.T):
+        raise ValueError("covariance must be a finite symmetric 2x2 matrix")
     try:
         chol = np.linalg.cholesky(cov)
     except np.linalg.LinAlgError as exc:

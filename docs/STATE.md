@@ -665,6 +665,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-30 (Codex, E20). T82 (33)–(37) extend the one-body conditional rise to two different scalar instruments and give a three-scalar total-cost bound. The absolute hill survives zero padding at the same share. A direct conditional angular transfer can lose continuity when an occupied reading projects to zero at a candidate. [Proof and controls](../explore/e20_heterogeneous_transfer.md).
 - 2026-11-30 (Codex, E20). T82 (29)–(32) give an original count discontinuity, two successive repairs for fading and near-agreeing readings, their common-profile coverage proof, and an existence theorem and counterexample for heterogeneous instruments. [Summary](../SUMMARY.md).
 
 - 2026-11-30 (Codex, E20). T82 (27)–(28) locates the sharp two-reading width under each shared error radius. The direct model has a smallest monotone width. The measured-acceleration version has a pointwise infimum that undercovers if used everywhere. Exact precision at agreement requires a separate Gaussian conditional statement. [Proof](../explore/e20_agreement_width.md).
