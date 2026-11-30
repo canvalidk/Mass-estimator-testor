@@ -665,6 +665,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-30 (Codex, E20). T82 (45)–(47) measure and prove the original ours36 behavior among selected repeats, derive marginal and conditional repairs, and give a two-mass ambiguity for unequal instruments. T83 (7) gives the storage lower bound for exact signed repeat dispersion. [Proof, controls and remaining choice](../explore/e20_repeat_selection.md).
+
 - 2026-11-30 (Codex, E20 clarification). An exact repeat of both measured channels is a separate case from agreement on mass across different push magnitudes. Widening on the repeat is an observed behavior with no monotonicity requirement established for it. [Width comparison](../explore/e20_three_scalar_padding.md#what-made-the-interval-wider-on-a-third-identical-reading).
 
 - 2026-11-30 (Codex, E20). T82 (41)–(44) and T83 (6) give a state collision, exact grouping of both allocations on three scalar rows, and a lower bound of two continuous coordinates per instrument shape for contracting physical-cost intervals. Equating orthogonal mixtures of physical pushes would force coverage down to at most 75% if agreeing strong pushes give precision. Treating a single radius-10 noise observation as two confirmations gives 12.56% coverage on the explicit control. An all-count radial comparison preserves cost ordering by grouping by shape. [Proof and examples](../explore/e20_grouping.md).

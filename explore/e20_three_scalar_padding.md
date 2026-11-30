@@ -24,6 +24,8 @@ The remaining budget $(1-\tau)\alpha$ supplies an interior bound on $K$. In its 
 
 ## What made the interval wider on a third identical reading
 
+The follow-up calculates coverage of the original equation among measured near repeats and compares two ways of protecting them. [Repeat selection, proofs and intervals](e20_repeat_selection.md).
+
 This control repeats both measured numbers. With fresh trials and continuous independent measurement errors, agreement this close in both channels can itself be unusual, depending on the instrument’s reporting resolution. Different push magnitudes can agree on mass without repeating either number. The change of width below diagnoses how the construction pools the resolution allowance. Neither the coverage proof nor the strong-signal limit requires that each identical repeat narrow the interval. Whether unusually small scatter warrants widening remains open.
 
 Three identical unit-instrument rows $(10,10)$ give $K(m)=300(1-m)^2/(1+m^2)$. At $\alpha=.05$, $\tau=.5$, using three already-widened pair thresholds in the half-sum cover gives $10.44060$ units of absolute cost. On the two occupied rows the allowance was $3.84146$. The width can grow because the construction includes the Gaussian resolution allowance separately for each pair and uses each pair's stricter confidence share.
