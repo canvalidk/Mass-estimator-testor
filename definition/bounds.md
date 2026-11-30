@@ -106,6 +106,13 @@ line is kept struck, as a premise would be.
   as a change to σ is the mistake: "changing sigma vs weighting sigma are the same… We are allowed to
   weight it" (R-2026-11-24-2; Claude made that mistake twice on 24 Nov). "Extreme
   answers are what we are trying to handle" (R-2026-11-17-1): handling them is the job.
+- **Two-layer split — lossless un-cut object vs. lossy quoted cut (R-2026-11-30-1, recorded by Antigravity):**
+  Exact combination (`L25`) and composition (`L5`, `L14`) belong to the un-cut evidence object (`(K(m), df)`).
+  Quoting a compatibility set at a significance level is a separate, lossy reporting layer on top and is not
+  expected to preserve those exact properties.
+- **Single/common-instrument scope (R-2026-11-30-2, recorded by Antigravity):** Arbitrary changing instrument
+  geometries / mixed covariances inside one series are not a primary requirement for this work ("multiple
+  instruments can be solved by others").
 
 ## How the deductions are made
 
