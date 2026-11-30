@@ -218,9 +218,16 @@ def _cost_resolved(lo, hi, residuals, dens, exact_fits, cut_tolerance):
 
 
 def heterogeneous_cost(force, acceleration, covariances, *, level=None, rise=None):
+    """Two-row entry point used by the conditional determinant comparison."""
+    if np.shape(force) != (2,):
+        raise ValueError("expected two scalar readings and two 2x2 covariance matrices")
+    return scalar_cost_profile(force, acceleration, covariances, level=level, rise=rise)
+
+
+def scalar_cost_profile(force, acceleration, covariances, *, level=None, rise=None):
     """Return extrema and optionally invert an absolute cost or a nonnegative rise.
 
-    Supply two scalar force/acceleration pairs and one positive-definite 2x2
+    Supply two or three scalar force/acceleration pairs and one positive-definite 2x2
     covariance per pair in (force, acceleration) order. The physical domain
     includes both 0 and infinity. The whole line includes negative slopes.
     ``best_mass`` is one physical minimizer, with zero on a flat curve.
@@ -238,8 +245,8 @@ def heterogeneous_cost(force, acceleration, covariances, *, level=None, rise=Non
     if level is not None and rise is not None:
         raise ValueError("supply either level or rise")
     force, acceleration, cov = (np.asarray(v, dtype=object) for v in (force, acceleration, covariances))
-    if force.shape != (2,) or acceleration.shape != (2,) or cov.shape != (2, 2, 2):
-        raise ValueError("expected two scalar readings and two 2x2 covariance matrices")
+    if force.shape not in ((2,), (3,)) or acceleration.shape != force.shape or cov.shape != (*force.shape, 2, 2):
+        raise ValueError("expected two or three scalar readings with a 2x2 covariance per row")
     rows = []
     for f, a, c in zip(force, acceleration, cov):
         ff, fa, af, aa = map(_fraction, c.flat)
@@ -263,8 +270,10 @@ def heterogeneous_cost(force, acceleration, covariances, *, level=None, rise=Non
                 dens.append([aa, -2*sign*fa, ff] if reciprocal else [ff, -2*sign*fa, aa])
                 if linear and 0 < -constant/linear < 1:
                     fits.append(-constant/linear)  # Captures shared exact fits at rational roots.
-            p = _add(_multiply(nums[0], dens[1]), _multiply(nums[1], dens[0]))
-            q = _multiply(dens[0], dens[1])
+            p, q = [], [1]
+            for numerator, denominator in zip(nums, dens):
+                p = _add(_multiply(p, denominator), _multiply(q, numerator))
+                q = _multiply(q, denominator)
             deriv = _add(_multiply(_derivative(p), q), _multiply(p, _derivative(q)), -1)
             exact_fits = [x for x in fits if _value(p, x) == 0]
             def resolved(lo, hi):

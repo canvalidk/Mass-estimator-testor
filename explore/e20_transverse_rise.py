@@ -15,6 +15,10 @@ from scipy.special import betainccinv, betaincinv, gammainc, ndtri_exp
 from explore.e20_fractional_rise import fractional_cutoff, fractional_log_odds
 from explore.e20_gaussian_rise import gaussian_rise_cutoff
 from explore.e20_heterogeneous_determinant import determinant_rise_set
+from explore.e20_heterogeneous_cost import scalar_cost_profile
+from explore.e20_padding_transfer import three_scalar_padding_cap
+from explore.e20_three_radial_transfer import three_radial_multiplier, three_radial_share, three_shape_distortion
+from explore.e20_three_angular_strip import three_strip_cap, three_strip_shares
 
 
 @dataclass(frozen=True)
@@ -159,6 +163,51 @@ def _endpoint_intervals(force, acceleration, corr, unit_ratio, allowance):
     return ((0.0, unit_ratio * low), right_interval)
 
 
+def three_scalar_rise_set(force, acceleration, covariances, *, alpha=.05, tau=.5):
+    """Invert the padding transfer on three scalar instruments at a fixed split."""
+    if not 0 < alpha < 1 or not 0 < tau < 1:
+        raise ValueError("alpha and tau must lie in (0, 1)")
+    bulk_budget = alpha*(1-tau)
+    radial_budget = three_radial_share(covariances, bulk_budget) if bulk_budget else 0.
+    strip_budget = .5*(bulk_budget-radial_budget)
+    shares = three_strip_shares(covariances, strip_budget) if strip_budget else (0.,)*3
+    cap = three_scalar_padding_cap(force, acceleration, covariances, alpha=alpha, tau=tau,
+                                   pool_resolution=True, reserved_budget=radial_budget+math.fsum(shares))
+    # At an exact zero evaluate the equivalent two-row rise directly. This
+    # preserves tiny increments that cannot be added to a large absolute cost
+    # in floating point. The cap calculation already validated all three rows.
+    empty = (np.asarray(force) == 0) & (np.asarray(acceleration) == 0)
+    if empty.any():
+        pair = np.delete(np.arange(3), np.flatnonzero(empty)[0])
+        return transverse_rise_set(np.asarray(force)[pair], np.asarray(acceleration)[pair],
+                                   np.asarray(covariances)[pair], alpha=alpha,
+                                   reading_dimensions=(1, 1), precision="conditional-rise")
+    profile = scalar_cost_profile(force, acceleration, covariances)
+    probabilities = [(1, -math.expm1(-energy/2)) for energy in cap.energies]
+    count = math.fsum(chance for _, chance in probabilities)
+    confirmed, _ = _confirmation_moments(probabilities)
+    floor = (float(ndtri_exp(math.log(alpha)-math.log(2)))**2 / confirmed
+             if confirmed > 0 else math.inf)
+    rise = cap.absolute_cap - profile.physical_minimum
+    if radial_budget:
+        multiplier = three_radial_multiplier(covariances, radial_budget)
+        if math.isfinite(multiplier) and math.isfinite(floor):
+            # When the transferred multiplier diverges at a finite shape
+            # mismatch, its constraint must disappear even on collinear data.
+            distortion = three_shape_distortion(covariances)
+            radial_rise = multiplier * (profile.line_minimum + distortion**2 * floor)
+            rise = min(rise, max(radial_rise, cap.boundary_cap-profile.physical_minimum))
+    if any(shares):
+        strip = three_strip_cap(force, acceleration, covariances, shares)
+        rise = min(rise, max(strip, cap.boundary_cap)-profile.physical_minimum)
+    allowance = max(floor, rise)
+    intervals = ((0., math.inf),)
+    if allowance < profile.physical_maximum-profile.physical_minimum:
+        intervals = scalar_cost_profile(force, acceleration, covariances, rise=allowance).intervals
+    return RiseSet(intervals, profile.physical_minimum, profile.line_minimum, allowance,
+                   count, confirmed)
+
+
 def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_dimensions=None,
                         precision=None):
     """Return closed mass intervals and costs in squared declared-noise units.
@@ -173,14 +222,22 @@ def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_
     For two scalar instruments pass covariance=[C1, C2], reading_dimensions=[1, 1]
     and precision="conditional-rise". Here transverse_scatter is the minimum
     residual cost on the full projective line, including negative slopes.
+    For the three-scalar comparison use precision="padding-transfer" and
+    reading_dimensions=(1,1,1), with a shared covariance or one per row.
     """
     if not 0 < alpha < 1:
         raise ValueError("alpha must lie in (0, 1)")
-    if precision not in (None, "student", "confirmation", "weighted", "conditional-rise"):
+    if precision not in (None, "student", "confirmation", "weighted", "conditional-rise", "padding-transfer"):
         raise ValueError("unknown precision comparison")
     if precision is not None and reading_dimensions is None:
         raise ValueError("this precision comparison requires reading dimensions")
     cov = np.asarray(covariance, dtype=float)
+    if precision == "padding-transfer":
+        if _reading_dimensions(reading_dimensions, 3) != (1, 1, 1):
+            raise ValueError("padding transfer requires three scalar reading dimensions (1, 1, 1)")
+        if cov.shape == (2, 2):
+            cov = np.broadcast_to(cov, (3, 2, 2))
+        return three_scalar_rise_set(force, acceleration, cov, alpha=alpha)
     if cov.ndim == 3:
         if cov.shape != (2, 2, 2) or precision != "conditional-rise":
             raise ValueError('per-reading covariances require two scalar instruments and precision="conditional-rise"')

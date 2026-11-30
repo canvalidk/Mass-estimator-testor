@@ -665,6 +665,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-30 (Codex, E20). T82 (38)–(40) recover the whole two-scalar interval when a third reading fades, correct the loss of precision on a third agreement, and give a scalar induction. Two different 95% allocations reverse decisions in both directions on explicit examples. [Proof and controls](../explore/e20_three_scalar_padding.md).
 - 2026-11-30 (Codex, E20). T82 (33)–(37) extend the one-body conditional rise to two different scalar instruments and give a three-scalar total-cost bound. The absolute hill survives zero padding at the same share. A direct conditional angular transfer can lose continuity when an occupied reading projects to zero at a candidate. [Proof and controls](../explore/e20_heterogeneous_transfer.md).
 - 2026-11-30 (Codex, E20). T82 (29)–(32) give an original count discontinuity, two successive repairs for fading and near-agreeing readings, their common-profile coverage proof, and an existence theorem and counterexample for heterogeneous instruments. [Summary](../SUMMARY.md).
 
