@@ -665,6 +665,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-30 (Codex, E20). T82 (29)–(32) give an original count discontinuity, two successive repairs for fading and near-agreeing readings, their common-profile coverage proof, and an existence theorem and counterexample for heterogeneous instruments. [Summary](../SUMMARY.md).
+
 - 2026-11-30 (Codex, E20). T82 (27)–(28) locates the sharp two-reading width under each shared error radius. The direct model has a smallest monotone width. The measured-acceleration version has a pointwise infimum that undercovers if used everywhere. Exact precision at agreement requires a separate Gaussian conditional statement. [Proof](../explore/e20_agreement_width.md).
 
 - 2026-11-29 (Codex, E20 follow-up). T82 (23)–(26) and O14 give the fractional-rise obstruction, the incompatibility of zero padding with a pointwise head-count Gaussian floor, and a common-instrument repair using the informative-reading count. It retains a continuous tail on the opposed pair and covers at every shared radius. [Research summary](../SUMMARY.md).

@@ -9,7 +9,7 @@ import math
 import operator
 
 import numpy as np
-from scipy.special import betaincinv, gammainc
+from scipy.special import betainccinv, betaincinv, gammainc, ndtri_exp
 
 from explore.e20_fractional_rise import fractional_cutoff, fractional_log_odds
 from explore.e20_gaussian_rise import gaussian_rise_cutoff
@@ -22,39 +22,91 @@ class RiseSet:
     transverse_scatter: float
     rise_allowance: float
     effective_count: float | None = None
+    confirmation_probability: float | None = None
+    radial_dimension: float | None = None
 
 
-def _counted_allowance(samples, reading_dimensions, scatter, alpha):
-    """Count complete physical readings, then bound the radial and Student rises."""
+def _reading_probabilities(samples, reading_dimensions):
+    """Gaussian noise-energy comparisons, one per complete physical reading."""
     try:
         dimensions = tuple(operator.index(k) for k in reading_dimensions)
     except TypeError as exc:
         raise ValueError("reading dimensions must be positive integers") from exc
     if any(k < 1 for k in dimensions) or sum(dimensions) != len(samples):
         raise ValueError("positive reading dimensions must sum to the coordinate count")
-    counts = []
+    probabilities = []
     start = 0
     for k in dimensions:
         block = samples[start:start + k]
-        energy = np.sum(block * block)
-        counts.append(k * gammainc(k, energy / 2))
+        half_energy = np.sum((.5 * block) * block)
+        probabilities.append((k, float(gammainc(k, half_energy))))
         start += k
-    count = math.fsum(counts)
+    return probabilities
+
+
+def _confirmation_moments(probabilities):
+    """Accumulate P(D>=2) and E[D | D>=2] without subtracting nearly equal CDFs."""
+    zero, one, confirmed, moment = 1., 0., 0., 0.
+    for dimension, chance in probabilities:
+        # Previously confirmed rows stay confirmed. Unconfirmed outcomes can
+        # cross into D>=2 from one, and from zero for a vector reading.
+        from_one = chance * one
+        from_zero = chance * zero if dimension > 1 else 0.
+        moment += (dimension * chance * confirmed
+                   + (dimension + 1) * from_one + dimension * from_zero)
+        confirmed += from_one + from_zero
+        one = (1 - chance) * one + (chance * zero if dimension == 1 else 0.)
+        zero *= 1 - chance
+    if confirmed == 0:
+        return 0., None
+    maximum = sum(k for k, _ in probabilities)
+    return min(1., confirmed), min(maximum, max(2., moment / confirmed))
+
+
+def _radial_allowance(scatter, dimension, alpha):
+    if scatter == 0:
+        return 0.
+    log_radial = math.log(scatter) + fractional_log_odds(dimension, alpha)
+    return math.exp(log_radial) if log_radial < math.log(np.finfo(float).max) else math.inf
+
+
+def _conditional_rise_allowance(scatter, maximum_eigenvalue, best, dimension, alpha):
+    """Bound the intersection of two radius-valid rise tests by one rise cutoff."""
+    global_share = alpha / 4
+    cap = min(_radial_allowance(scatter, dimension, global_share),
+              max(0., maximum_eigenvalue - best))
+    if cap == 0:
+        return 0.
+    explained_at_best = (maximum_eigenvalue - best) + scatter
+    # The inequality J*(H_best-best-J) <= beta_odds*best*H_best
+    # holds on the conditional reference event. Replacing J by its upper
+    # bound only in the decreasing factor produces a continuous allowance.
+    if explained_at_best <= best or explained_at_best - best <= cap:
+        return cap
+    remaining = (explained_at_best - best - cap) / explained_at_best
+    conditional_share = alpha - global_share
+    shape = (dimension - 1) / 2
+    complement = betaincinv(shape, .5, conditional_share)
+    if complement == 0:
+        return cap
+    quantile = betainccinv(.5, shape, conditional_share)
+    return min(cap, best * (quantile / complement) / remaining)
+
+
+def _counted_allowance(count, scatter, alpha):
     if count <= 1:
-        return math.inf, count
+        return math.inf
 
     df = count - 1
     # If F has the F(1,df) law, df/(df+F) is Beta(df/2,1/2).
     lower = betaincinv(df / 2, .5, alpha)
     if lower == 0:
-        return math.inf, count
+        return math.inf
     upper = betaincinv(.5, df / 2, 1 - alpha) if lower > .5 else 1 - lower
     floor = df * upper / lower
     if scatter == 0 or not math.isfinite(floor):
-        return floor, count
-    log_radial = math.log(scatter) + fractional_log_odds(count, alpha)
-    radial = math.exp(log_radial) if log_radial < math.log(np.finfo(float).max) else math.inf
-    return max(floor, radial), count
+        return floor
+    return max(floor, _radial_allowance(scatter, count, alpha))
 
 
 def _endpoint_intervals(force, acceleration, corr, unit_ratio, allowance):
@@ -100,13 +152,17 @@ def _endpoint_intervals(force, acceleration, corr, unit_ratio, allowance):
     return ((0.0, unit_ratio * low), right_interval)
 
 
-def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_dimensions=None):
+def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_dimensions=None,
+                        precision=None):
     """Return closed mass intervals and costs in squared declared-noise units.
 
     Coordinates may be paired scalar readings or the spatial coordinates of a
     vector reading after removing a common spatial covariance. By default use
     the fixed-dimension Gaussian benchmark. Supplying the ordered dimensions
     of the physical readings selects the zero-neutral count / Student variant.
+    With dimensions, precision="confirmation" selects the intermediate joint
+    quantile, "weighted" selects expected Gaussian rise, and "conditional-rise"
+    also uses calibrated conditional directional information in the radial term.
     """
     force = np.asarray(force, dtype=float)
     acceleration = np.asarray(acceleration, dtype=float)
@@ -119,6 +175,10 @@ def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_
         raise ValueError("covariance must be a finite symmetric 2x2 matrix")
     if not 0 < alpha < 1:
         raise ValueError("alpha must lie in (0, 1)")
+    if precision not in (None, "student", "confirmation", "weighted", "conditional-rise"):
+        raise ValueError("unknown precision comparison")
+    if precision is not None and reading_dimensions is None:
+        raise ValueError("this precision comparison requires reading dimensions")
     try:
         chol = np.linalg.cholesky(cov)
     except np.linalg.LinAlgError as exc:
@@ -141,9 +201,29 @@ def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_
                     min(math.sin(axis)**2, math.sin(end - axis)**2))
     minimum = scatter + gap * min_fraction
     full = ((0.0, math.inf),)
-    count = None
+    count = probability = radial_dimension = None
     if reading_dimensions is not None:
-        allowance, count = _counted_allowance(samples, reading_dimensions, scatter, alpha)
+        probabilities = _reading_probabilities(samples, reading_dimensions)
+        count = math.fsum(k * chance for k, chance in probabilities)
+        if precision in (None, "student"):
+            allowance = _counted_allowance(count, scatter, alpha)
+        else:
+            probability, conditional_count = _confirmation_moments(probabilities)
+            allowance = math.inf
+            if precision in ("weighted", "conditional-rise") and probability > 0:
+                radial_dimension = conditional_count
+                floor = float(ndtri_exp(math.log(alpha) - math.log(2)))**2 / probability
+                if precision == "conditional-rise":
+                    radial = _conditional_rise_allowance(scatter, singular[0]**2, minimum,
+                                                         radial_dimension, alpha)
+                else:
+                    radial = _radial_allowance(scatter, radial_dimension, alpha)
+                allowance = max(floor, radial)
+            elif precision == "confirmation" and count > 1 and probability > 1 - alpha:
+                radial_dimension = count
+                tail = (probability - (1 - alpha)) / probability
+                floor = float(ndtri_exp(math.log(tail) - math.log(2)))**2
+                allowance = max(floor, _radial_allowance(scatter, count, alpha))
     elif force.size == 1:
         return RiseSet(full, minimum, scatter, math.inf)
     else:
@@ -153,12 +233,12 @@ def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_
         radial_allowance = scatter * fraction / (1 - fraction)
         allowance = max(gaussian_rise_cutoff(force.size, alpha), radial_allowance)
     if gap == 0 or allowance >= gap:
-        return RiseSet(full, minimum, scatter, allowance, count)
+        return RiseSet(full, minimum, scatter, allowance, count, probability, radial_dimension)
     if axis > end:
         force_std, accel_std = np.sqrt(np.diag(cov))
         intervals = _endpoint_intervals(force / force_std, acceleration / accel_std,
                                         chol[1, 0] / accel_std, unit_ratio, allowance)
-        return RiseSet(intervals, minimum, scatter, allowance, count)
+        return RiseSet(intervals, minimum, scatter, allowance, count, probability, radial_dimension)
 
     half_angle = math.asin(math.sqrt(allowance / gap))
 
@@ -175,4 +255,4 @@ def transverse_rise_set(force, acceleration, covariance, *, alpha=0.05, reading_
         right = min(end, center + half_angle)
         if left <= right:
             intervals.append((mass(left), mass(right)))
-    return RiseSet(tuple(intervals), minimum, scatter, allowance, count)
+    return RiseSet(tuple(intervals), minimum, scatter, allowance, count, probability, radial_dimension)
