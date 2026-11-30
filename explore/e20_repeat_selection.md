@@ -1,5 +1,15 @@
 # What a near repeat warrants
 
+## How surprising is the raw pattern?
+
+Three fresh readings of $(10,10),(10,10),(10,10)$ reproduce both channels three times. The comparison $(11,10),(10,9),(12,8)$ shows ordinary variation around $(11,9)$. The question concerns how often fresh measurements look this alike. It calls for no extra coverage condition on the selected repeats.
+
+For scale, suppose the three pushes have the same true force and acceleration, and each observed channel has independent Gaussian noise of standard deviation one. Let $T$ sum the squared distances of the measured pairs from their sample mean. Centering removes one degree of freedom in each channel, so $T$ has a chi-squared distribution with four degrees of freedom, regardless of the common true pair. The examples give $T=0$ and $T=4$. The second is exactly the expected scatter. Even allowing the first pattern a tolerance of $T\le .01$, its probability is about $1.25\times10^{-5}$. If the numbers are rounded displays, the probability of displaying three identical pairs depends on the rounding step.
+
+In the original public ours36 probe at 95%, with unit channel noises and its default 361-point grid, the two triples give $[.8541,1.1708]$ and $[.7604,2.0732]$ respectively. Two $(10,10)$ readings give $[.8170,1.2239]$ on that grid. Ours36 therefore narrows on the third identical reading in this example. The earlier [two-to-three widening](e20_three_scalar_padding.md#what-made-the-interval-wider-on-a-third-identical-reading) occurred in a repaired comparison. The rarity of the exact-repeat pattern makes that widening a weak objection by itself. Rarity alone does not determine a mass interval's width.
+
+## A separate question about coverage among repeats
+
 Three readings that support the same mass at different push strengths and three readings that nearly repeat both measured numbers define different events. We tested the second event directly in ours36. **At a shared error radius of ten, its nominal 95% coverage tends to 12.87% among three readings selected to be increasingly close.** Its earlier coverage proof applies to all observations at that radius. Both statements hold in the same experiment. [Original coverage theorem](e20_adaptive_coverage.md).
 
 ## Testing the original equation
