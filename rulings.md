@@ -526,6 +526,18 @@ read. Line numbers refer to the files as they stood that day.
 - **Words:** "We don't need to interpret the weighting as increasing the variance. Am I right about that? If I'm right, we can interpret the weighting as reducing the confidance we have on the information associated." — "i have to tell you this every time. can you please think through this first and confirm its correct. Then if correct, put it somewhere you'll see."
 - **Source:** the conversation of 2026-11-29 (Claude's session), recorded directly; with it he relayed, as an image, a passage from his Antigravity session of the same night that agrees ("reducing confidence is actually the cleaner physical reading — the instrument's σ didn't have to change; this particular series just had a larger realized fluke"). Written as `CLAUDE.md` ("The weighting is confidence"), `GOAL.md` rule 7, T82 (13) and `tests/test_shared_fluke_size.py`. The statement of the one condition and the measurement are Claude's.
 
+### R-2026-11-30-1 — The quoted cut is a separate, lossy reporting layer on top of the un-cut object; exact combination/composition properties belong to the un-cut object
+- **Decides:** The structural properties (exact combination `L25`, exact composition `L5`/`L14`, uniqueness without free reporting knobs) are not demanded of the cut compatibility set. Quoting a cut at a significance level is accepted as a separate, lossy reporting layer on top of the un-cut evidence object, and is not expected to behave nicely under combination or composition. (Recorded by Antigravity; not yet reviewed by Claude.)
+- **Replaces / closes:** Re-scopes `problems/O20.md` and `definition/proof.md` `G27`/`G28`: combination and two-body composition belong on the un-cut Layer-1 object before cutting, rather than on the quoted Layer-2 set.
+- **Words:** "Also... absolutely, we don't expect the cut object to have these properties. We can accept the cutting process totally as a seperate layer ontop. We would quote the cut object, but always understand that quoting it is a lossy process that we wouldn't expect to behave nice."
+- **Source:** the conversation of 2026-11-30 (Antigravity session), recorded directly.
+
+### R-2026-11-30-2 — Changing instruments / arbitrary mixed covariances inside one series is not a primary requirement
+- **Decides:** Safely capturing arbitrary changing instrument geometries / mixed covariances within a single series is not a primary goal for this work; multiple instruments can be handled separately by others. (Recorded by Antigravity; not yet reviewed by Claude.)
+- **Replaces / closes:** Scopes the E21/E22 common-geometry vs. arbitrary heterogeneous-instrument fork (`explore/e21-positive-sublevel`, `explore/e22-ours37-proof`).
+- **Words:** "ye ye we actually aren't super interested in arbitrary sigma and multiple instruments. I wouldn't be bothered much if changing instsruments in the same series isn't safely capturable by us. multiple instruments can be solved by others."
+- **Source:** the conversation of 2026-11-30 (Antigravity session), recorded directly.
+
 ---
 
 ## Open: deductions Claude owes, and questions about the goal
