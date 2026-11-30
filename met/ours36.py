@@ -79,7 +79,7 @@ Zero external dependencies (pure Python 3 stdlib). Accepts `met.full.Reading`, `
 `met.ours35.Reading`, or any duck-typed reading with `.force`, `.acceleration`, `.cov`, and
 optional `.subspace`.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 
 from met.ours34 import (
@@ -193,6 +193,7 @@ class State:
     C: tuple
     E: float
     M_eff: float
+    _exact_terms: tuple = field(default=(), repr=False, compare=False)
 
     @classmethod
     def from_readings(cls, readings, *, grid=361, m_eff_mode="chi2", c_sat=1.0):
@@ -227,11 +228,17 @@ class State:
             Ks.append(k_sum)
             Ss.append(s_sum)
             Cs.append(c_sum)
-        return cls(phi_grid, tuple(Ks), tuple(Ss), tuple(Cs), E, M_eff)
+        exact_terms = tuple((pre, False) for pre in pres if not pre.is_exact_zero)
+        return cls(phi_grid, tuple(Ks), tuple(Ss), tuple(Cs), E, M_eff, exact_terms)
 
     def combine(self, other):
         if self.phi_grid != other.phi_grid:
             raise ValueError("phi_grid mismatch between states")
+        exact_terms = (
+            self._exact_terms + other._exact_terms
+            if (self._exact_terms or self.E == 0.0) and (other._exact_terms or other.E == 0.0)
+            else ()
+        )
         return State(
             self.phi_grid,
             tuple(a + b for a, b in zip(self.K, other.K)),
@@ -239,6 +246,7 @@ class State:
             tuple(a + b for a, b in zip(self.C, other.C)),
             self.E + other.E,
             self.M_eff + other.M_eff,
+            exact_terms,
         )
 
     def __add__(self, other):
@@ -253,6 +261,7 @@ class State:
             tuple(reversed(self.C)),
             self.E,
             self.M_eff,
+            tuple((pre, not sw) for pre, sw in self._exact_terms),
         )
 
     def _hill_split(self, alpha, hill_mode, alpha_hill):
@@ -270,7 +279,22 @@ class State:
         raise ValueError(f"Unknown hill_mode: {hill_mode}")
 
     def eval_phi(self, phi):
-        """Continuous linear interpolation of (K(phi), S(phi), C(phi)) on phi_grid."""
+        """Evaluate (K(phi), S(phi), C(phi)) exactly when backed by readings, else interpolate."""
+        if self._exact_terms:
+            p_sin, q_cos = math.sin(phi), math.cos(phi)
+            k_sum = s_sum = c_sum = 0.0
+            for pre, sw in self._exact_terms:
+                if sw:
+                    ki, si, ci = pre.eval_phi_pq(q_cos, p_sin)
+                    si = -si
+                else:
+                    ki, si, ci = pre.eval_phi_pq(p_sin, q_cos)
+                k_sum += ki
+                s_sum += si
+                c_sum += ci
+            return k_sum, s_sum, c_sum
+        if self.E == 0.0:
+            return 0.0, 0.0, 0.0
         n = len(self.phi_grid)
         pos = max(0.0, min(float(n - 1), phi / (0.5 * math.pi) * (n - 1)))
         i0 = int(math.floor(pos))
@@ -296,24 +320,44 @@ class State:
     def p_at_mass(self, m, *, alpha=0.05, hill_mode="asymptotic", alpha_hill=0.005):
         return self.p_at_phi(_mass_to_phi(m), alpha=alpha, hill_mode=hill_mode, alpha_hill=alpha_hill)
 
+    def _local_minima_phis(self):
+        """Find all stationary local-minimum angles on [0, pi/2] by bisecting S(phi) = 0."""
+        n = len(self.phi_grid)
+        phis = [0.0, 0.5 * math.pi]
+        for i in range(n - 1):
+            sa, sb = self.S[i], self.S[i + 1]
+            if sa >= 0.0 >= sb and (sa - sb) > 1e-15:
+                lo, hi = self.phi_grid[i], self.phi_grid[i + 1]
+                if self._exact_terms:
+                    for _ in range(52):
+                        mid = 0.5 * (lo + hi)
+                        _, sm, _ = self.eval_phi(mid)
+                        if sm >= 0.0:
+                            lo = mid
+                        else:
+                            hi = mid
+                        if hi - lo <= 1e-14:
+                            break
+                    phis.append(0.5 * (lo + hi))
+                else:
+                    t = sa / (sa - sb)
+                    phis.append(lo + t * (hi - lo))
+        return phis
+
     def min_point_and_kmin(self, *, scale=None):
         """Return (point, k_min, point_is_convention) for T81's argmin_{m in [0, inf]} K(m)."""
-        k_min = min(self.K)
         k_max = max(self.K)
-        if k_max - k_min <= 1e-12 * max(1.0, k_max):
+        best_phi = self.phi_grid[self.K.index(min(self.K))]
+        best_k = self.eval_phi(best_phi)[0]
+        for phi in self._local_minima_phis():
+            k_val = self.eval_phi(phi)[0]
+            if k_val < best_k:
+                best_k = k_val
+                best_phi = phi
+        if k_max - best_k <= 1e-12 * max(1.0, k_max):
             pt = 1.0 if scale is None else float(scale)
-            return pt, k_min, True
-        idx = self.K.index(k_min)
-        n = len(self.phi_grid)
-        # Polish interior minimum via linear root of S(phi) = 0 around idx
-        for a, b in ((idx - 1, idx), (idx, idx + 1)):
-            if 0 <= a < b < n:
-                sa, sb = self.S[a], self.S[b]
-                if sa >= 0.0 >= sb and (sa - sb) > 1e-15:
-                    t = sa / (sa - sb)
-                    phi = self.phi_grid[a] + t * (self.phi_grid[b] - self.phi_grid[a])
-                    return _phi_to_mass(phi), k_min, False
-        return _phi_to_mass(self.phi_grid[idx]), k_min, False
+            return pt, best_k, True
+        return _phi_to_mass(best_phi), best_k, False
 
 
 def _extract_intervals(phi_grid, kept_flags):
@@ -332,6 +376,78 @@ def _extract_intervals(phi_grid, kept_flags):
     return intervals
 
 
+def _bisect_edge(pred, lo, hi, lo_kept, *, tol=1e-13, max_iter=52):
+    """Bisect a kept/rejected transition on [lo, hi]; return the outermost kept angle."""
+    for _ in range(max_iter):
+        if hi - lo <= tol:
+            break
+        mid = 0.5 * (lo + hi)
+        if pred(mid) == lo_kept:
+            lo = mid
+        else:
+            hi = mid
+    return lo if lo_kept else hi
+
+
+def _extract_continuous_intervals(state, *, alpha, hill_mode, alpha_hill):
+    """Extract continuous kept mass intervals on [0, inf] with adaptive refinement & bisection."""
+    if state.M_eff <= 1.0:
+        return [(0.0, math.inf)]
+
+    half_pi = 0.5 * math.pi
+    coarse_step = state.phi_grid[1] - state.phi_grid[0] if len(state.phi_grid) > 1 else half_pi
+    phi_set = set(state.phi_grid)
+    for phi_star in state._local_minima_phis():
+        phi_set.add(phi_star)
+        _, _, c_val = state.eval_phi(phi_star)
+        delta0 = min(coarse_step, max(1e-12, 1.0 / math.sqrt(max(c_val, 1.0))))
+        for mult in (0.5, 1.0, 2.0, 4.0, 8.0, 16.0):
+            step = mult * delta0
+            if step >= coarse_step:
+                break
+            if phi_star - step > 0.0:
+                phi_set.add(phi_star - step)
+            if phi_star + step < half_pi:
+                phi_set.add(phi_star + step)
+
+    phis = sorted(phi_set)
+
+    def is_kept(phi):
+        return state.p_at_phi(phi, alpha=alpha, hill_mode=hill_mode, alpha_hill=alpha_hill) > alpha
+
+    kept = [is_kept(phi) for phi in phis]
+    raw_phi_intervals = []
+    n = len(phis)
+    i = 0
+    while i < n:
+        if not kept[i]:
+            i += 1
+            continue
+        start = i
+        while i + 1 < n and kept[i + 1]:
+            i += 1
+        end = i
+        lo_phi = phis[start] if start == 0 else _bisect_edge(is_kept, phis[start - 1], phis[start], False)
+        hi_phi = phis[end] if end == n - 1 else _bisect_edge(is_kept, phis[end], phis[end + 1], True)
+        # Snap pure boundary-switch artifacts (1e-12) at exact endpoints
+        if start == 0 and hi_phi <= 2e-12 and not is_kept(2e-12):
+            hi_phi = 0.0
+        if end == n - 1 and lo_phi >= half_pi - 2e-12 and not is_kept(half_pi - 2e-12):
+            lo_phi = half_pi
+        raw_phi_intervals.append((lo_phi, hi_phi))
+        i += 1
+
+    # Merge any intervals that touch or overlap after bisection
+    merged = []
+    for lo_phi, hi_phi in raw_phi_intervals:
+        if merged and lo_phi <= merged[-1][1] + 1e-12:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], hi_phi))
+        else:
+            merged.append((lo_phi, hi_phi))
+
+    return [(_phi_to_mass(lo_phi), _phi_to_mass(hi_phi)) for lo_phi, hi_phi in merged]
+
+
 # =============================================================================
 # Public single-body entry point: ours36
 # =============================================================================
@@ -344,10 +460,9 @@ def ours36(readings, *, level=0.95, scale=None, hill_mode="asymptotic",
         readings, grid=grid, m_eff_mode=m_eff_mode, c_sat=c_sat
     )
     point, k_min, is_conv = st.min_point_and_kmin(scale=scale)
-    ps = [st.p_at_phi(phi, alpha=alpha, hill_mode=hill_mode, alpha_hill=alpha_hill)
-          for phi in st.phi_grid]
-    kept = [p > alpha for p in ps]
-    intervals = _extract_intervals(st.phi_grid, kept)
+    intervals = _extract_continuous_intervals(
+        st, alpha=alpha, hill_mode=hill_mode, alpha_hill=alpha_hill
+    )
     is_full_ray = len(intervals) == 1 and intervals[0][0] == 0.0 and math.isinf(intervals[0][1])
     return {
         "state": st,

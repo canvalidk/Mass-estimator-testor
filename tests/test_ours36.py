@@ -155,6 +155,46 @@ class TestOurs36(unittest.TestCase):
         rk_c = common_force_known(clean6, 3.0)
         self.assertAlmostEqual(rk_c["point"], 2.0, delta=0.05)
 
+    def test_off_grid_high_snr_adaptive_refinement(self):
+        """T82 (20)-(21): default 361-point grid must not miss narrow off-grid intervals at high SNR."""
+        # Exact midpoint of the 361-point grid (pi/4 + pi/1440) at R = 1e4 and R = 1e8
+        phi0 = math.pi / 4.0 + math.pi / 1440.0
+        truth = math.tan(phi0)
+        for R in (1e4, 1e8):
+            r = isotropic([R * math.sin(phi0), 0.0, 0.0], [R * math.cos(phi0), 0.0, 0.0], 1.0, 1.0)
+            coarse = ours36([r], grid=361)
+            fine = ours36([r], grid=721)
+            self.assertFalse(coarse["is_empty"])
+            self.assertAlmostEqual(coarse["k_min"], 0.0, delta=1e-9)
+            self.assertAlmostEqual(coarse["point"], truth, places=10)
+            self.assertEqual(len(coarse["intervals"]), 1)
+            lo_c, hi_c = coarse["intervals"][0]
+            lo_f, hi_f = fine["intervals"][0]
+            self.assertTrue(lo_c <= truth <= hi_c)
+            self.assertAlmostEqual(lo_c, lo_f, places=9)
+            self.assertAlmostEqual(hi_c, hi_f, places=9)
+
+        # Noisy off-grid 3D strong-signal controls from E20 (L = 100,000)
+        errors = ((0.3, -0.2, 0.6), (-0.4, 0.7, 0.1))
+        for idx in (35, 180, 287):
+            phi = (idx + 0.5) * math.pi / 720.0
+            m_true = math.tan(phi)
+            F = [errors[0][0] + 100_000.0 * math.sin(phi), errors[0][1], errors[0][2]]
+            a = [errors[1][0] + 100_000.0 * math.cos(phi), errors[1][1], errors[1][2]]
+            reading = isotropic(F, a, 1.0, 1.0)
+            res = ours36([reading], grid=361)
+            self.assertFalse(res["is_empty"])
+            self.assertTrue(any(lo <= m_true <= hi for lo, hi in res["intervals"]))
+
+        # Verify exact evaluation survives State addition and L4 swap
+        r_a = isotropic([1e5 * math.sin(phi0), 0.0, 0.0], [1e5 * math.cos(phi0), 0.0, 0.0], 1.0, 1.0)
+        st_sum = State.from_readings([r_a]) + State.from_readings([r_a])
+        res_sum = ours36(st_sum)
+        res_sw = ours36(st_sum.swapped())
+        self.assertFalse(res_sum["is_empty"])
+        self.assertAlmostEqual(res_sum["intervals"][0][0], 1.0 / res_sw["intervals"][0][1], places=10)
+        self.assertAlmostEqual(res_sum["intervals"][0][1], 1.0 / res_sw["intervals"][0][0], places=10)
+
 
 if __name__ == "__main__":
     unittest.main()
