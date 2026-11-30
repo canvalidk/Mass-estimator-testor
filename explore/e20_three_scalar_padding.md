@@ -22,7 +22,9 @@ The remaining budget $(1-\tau)\alpha$ supplies an interior bound on $K$. In its 
 
 **Exact padding.** When row 3 is zero, $F_3=A_{12}(\alpha)$. The other face caps are at least $M_1+M_2\ge A_{12}$, since a pair containing a zero has the full scalar mass ray. The enlarged interior bound is at least $A_{12}$ there. Thus the final absolute cutoff equals the pair's original clipped cutoff. The same holds by permutation, with multiple zero rows and at every relative orientation. As a row fades, the costs converge uniformly on the compact projective line. The finite min/max construction and continuity of the clipped pair thresholds give continuous cutoffs. This implies convergence of interval endpoints at transverse crossings and stable decisions whenever the limiting cost differs strictly from the cutoff. An isolated tangency can change the number of components. [Implementation](e20_padding_transfer.py), [disk and padding checks](../tests/test_e20_padding_transfer.py).
 
-## Why a third strong confirmation initially widened the interval
+## What made the interval wider on a third identical reading
+
+This control repeats both measured numbers. With fresh trials and continuous independent measurement errors, agreement this close in both channels can itself be unusual, depending on the instrument’s reporting resolution. Different push magnitudes can agree on mass without repeating either number. The change of width below diagnoses how the construction pools the resolution allowance. Neither the coverage proof nor the strong-signal limit requires that each identical repeat narrow the interval. Whether unusually small scatter warrants widening remains open.
 
 Three identical unit-instrument rows $(10,10)$ give $K(m)=300(1-m)^2/(1+m^2)$. At $\alpha=.05$, $\tau=.5$, using three already-widened pair thresholds in the half-sum cover gives $10.44060$ units of absolute cost. On the two occupied rows the allowance was $3.84146$. The width can grow because the construction includes the Gaussian resolution allowance separately for each pair and uses each pair's stricter confidence share.
 
