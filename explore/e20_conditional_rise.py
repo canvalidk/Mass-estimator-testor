@@ -6,8 +6,9 @@ at the candidate. This is a research reference; scipy supplies the beta CDF.
 """
 
 import math
+from numbers import Integral
 
-from scipy.special import betainc
+from scipy.special import betainc, ndtri_exp, stdtrit
 
 
 def profile_rise(h, k, cross, theta):
@@ -68,3 +69,33 @@ def conditional_rise_p(h, k, cross, theta, dimension):
         return float(betainc(shape, shape, cdf_arg))
 
     return min(1.0, upper_tail(-lower) + upper_tail(upper))
+
+
+def conditional_rise_with_floor(h, k, cross, theta, dimension):
+    """Angular tail or a normal resolution allowance on the physical rise.
+
+    Common unit channel instrument and the positive mass arc in theta.
+    The inclusive angular test supplies the finite-sample shell guarantee.
+    The normal tail adds a neighborhood of the best mass at every level.
+    """
+    rise = profile_rise(h, k, cross, theta)
+    gaussian = math.erfc(math.sqrt(rise/2))
+    return max(conditional_rise_p(h, k, cross, theta, dimension), gaussian)
+
+
+def strong_signal_half_width(dimension, transverse_cost, *, score_size=.05):
+    """Local angular half-width in units of inverse whitened tangent length.
+
+    Supply the original split's score size to evaluate ideal ours36, or
+    the full alpha for the conditional-rise comparison with a normal floor.
+    """
+    if isinstance(dimension, bool) or not isinstance(dimension, Integral) or dimension < 2:
+        raise ValueError("the residual dimension must be an integer of at least two")
+    if not math.isfinite(transverse_cost) or transverse_cost < 0 or not 0 < score_size < 1:
+        raise ValueError("require a finite nonnegative cost and a score size between zero and one")
+    floor = -ndtri_exp(math.log(score_size)-math.log(2))
+    if transverse_cost == 0:
+        return float(floor)
+    df = dimension-1
+    student = -stdtrit(df, score_size/2)
+    return float(max(floor, student*math.sqrt(transverse_cost/df)))
