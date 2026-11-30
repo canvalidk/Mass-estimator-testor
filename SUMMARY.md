@@ -1,23 +1,18 @@
-# E21: Purely Positive-Domain Smooth Sublevel-Set Probe (Door B2)
+# E22. What can be proved about ours37
 
-Branch: `explore/e21-positive-sublevel` (from `origin/main` `12d1216`). Exploration only; nothing in `definition/`, `problems/`, `rulings.md`, or `met/` modified.
+Ours37 is the E21 positive-mass sublevel rule at `77f4c98`. Its continuous mathematical rule always keeps a neighborhood of every best physical mass. Its single-body 95% confidence promise fails across different instrument geometries.
 
-**Bottom line:** Dropping `ours36`'s whole-line score (`S`, `C`), total-energy hill check (`E`, `p_hill`), Šidák split, and endpoint switch—and working exclusively with a **smooth sublevel set of $K(\phi)$ on the positive physical domain $[0, \infty]$**—fixes `T82 (19)` correlated-3D emptiness, `T82 (15)` opposed-pair `{0, ∞}`, and `T82 (20)–(21)` fixed-grid misses in one stroke, shrinks the carried `L25(b)` state to **2 pieces `(K(φ) on [0, π/2], M_eff)`**, and is strictly sharper than `ours36` on every agreeing/aligned benchmark.
+| Question | Result |
+| --- | --- |
+| Does the original cover at each shared error size? | Two scalar instruments can supply two competing fits when the true mass is 3. A proven rejection event bounds coverage by **92.8474%** at radius 100 and **94.0395%** in a second experiment at radius 4. The limiting rejection probability can approach **10%**. [Construction, finite bounds, and necessary limiting cutoff](explore/e22_heterogeneous_certificate.md) |
+| Does the point respect the swap? | The set and a unique minimizing point do. Twelve symmetric, opposed vector readings have best masses zero and infinity and exclude the reciprocal fixed point 1. No frame-invariant, reciprocal-equivariant scalar can belong to that set. [Tie obstruction and set-valued repair](explore/e22_ours37_proof.md#symmetries-and-a-tied-point) |
+| Where does its calibration work? | On a common whitened rotation, the mathematical calibration covers at every signal and radius for any fixed comparison count from 1 to the physical dimension. This includes the original one-block common-geometry rule at zero signal. The general data-dependent count needs an additional argument. [Coverage proof](explore/e22_common_signal.md) |
+| Which strong-signal result survives? | On any fixed positive-definite design with growing signals in every reading and at least two retained dimensions, the literal mathematical rule contracts to truth. The sharp interior Student width and the distinct one-sided endpoint limits follow by a local projection expansion. [Derivation](explore/e22_ours37_proof.md) |
+| Is there a continuous covered adaptive repair? | Yes on the common geometry. A monotone upper bound for the calibration and a floor that grows as the effective count approaches one give finite-sample coverage, exact zero neutrality, continuous clipped cost and sharp interior width. Two allowed repairs still give opposite answers on mass 0.6. [Rule, code and checks](explore/e22_ours37_proof.md#a-continuous-covered-repair-for-a-common-instrument) |
+| Can one restore coverage on different instruments? | Re-fit every competing mass under a conditional rotation of the residual at each candidate, account for the relative fitted and residual lengths, and take a physical-cost sublevel. This gives finite-sample coverage across all declared covariance blocks and strong-signal contraction for the stated fixed designs. The two-scalar implementation includes outward interval enclosures and recovers the one-row result continuously as a reading fades. [Proof and numerical scope](explore/e22_conditional_repair.md) |
 
-## The rule (`explore/e21_positive_sublevel.py`)
+The finite cutoff, a sufficient compact carried state for the general repair, and equal precision under two-body composition remain open. The confidence promise throughout conditions on one shared spherical error size. Coverage averaged over Gaussian error sizes is a separate claim.
 
-Purely on $[0, \infty]$ ($K_+ = \min_{[0,\infty]} K$, $K_+^{\max} = \max_{[0,\infty]} K$, $\gamma_+ = K_+^{\max}/K_+$, $F_+(m) = (K(m) - K_+)/(K_+/(M_{\rm eff} - 1))$), keep $m$ at level $1-\alpha$ iff $M_{\rm eff} \le 1$, $K_+^{\max} = K_+$, or
-$$K(m) - K_+ \le \chi^2_1(1-\alpha) \quad\text{or}\quad F_+(m) \le F_{1, M_{\rm eff}-1}(1-\alpha) + \frac{A(M_{\rm eff}, \alpha)}{\gamma_+ - 1},$$
-where $A(M, \alpha)$ is the exact 1D closed-form central-Wishart integral (`problems/O13.md` / `T38`) calibrated on $F_{\rm whole} \ge F_+$ at $\mu = 0$ (no Monte Carlo, zero magic numbers).
+[Proof overview and obligations](explore/e22_ours37_proof.md) · [Original E21 rule](explore/e21-positive-sublevel.md) · [E20 proofs used here](https://github.com/canvalidk/Mass-estimator-testor/blob/ca5a26a/SUMMARY.md)
 
-## What broke & what it named
-
-- **Whole-line $\gamma_{\rm line}$ broke on opposite-correlated 3D ($\rho_1 = +0.99, \rho_2 = -0.99$, $\mu = 1, 2$):** coverage dropped to `0.870` because peeking at negative mass $m = -1$ inflated $\gamma_{\rm line}$. Restricting to purely positive $\gamma_+ \le \gamma_{\rm line}$ restored coverage to **`0.987`** and removed negative masses from `State` entirely.
-- **What survives:** 31/31 extreme adversarial cells ($1000\times$ heterogeneous instruments, asymmetric pushes, shared Cauchy flukes, $\rho = \pm 0.99$, opposite-correlated $\pm 0.99$, boundary $\phi_0 = 0$); deterministic $M_{\rm eff} \le M$ nesting; exact `L3`, `L4`, `L16`, `L20`, `L25(b)`, `L5`/`L14` two-body composition; clean 2-segment sets on strong anti-aligned data.
-- **Open walls:** (1) closed-form coverage proof for arbitrary correlated/heterogeneous $\Sigma_i$ at intermediate $\mu$; (2) `F2` uniqueness of the $1/(\gamma_+ - 1)$ transition form; (3) `G27` two-body Fisher projection margin; (4) `T82 (10)` per-reading heavy-tail boundary.
-
-## Files & verification
-
-- Technical report: `explore/e21-positive-sublevel.md`
-- Pure-stdlib probe: `explore/e21_positive_sublevel.py`
-- Executable tests: `python3 -m unittest -v tests/test_e21_positive_sublevel.py`
+Run `python -m pytest -q -k "e22 or e21 or ours36"` from this branch.
