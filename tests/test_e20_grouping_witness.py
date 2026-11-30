@@ -66,6 +66,30 @@ def test_same_trial_mixing_turns_padding_into_two_strong_confirming_pushes():
     assert widths[2] < widths[1] < widths[0]
 
 
+def test_mixing_a_single_noise_reading_into_two_confirmations_misses_the_95_percent_level():
+    # True mass 1, zero push, unit covariance, radius 10. Enforcing the row
+    # symmetry would report the actual pair interval on these artificial rows.
+    radius = 10.
+    factors = np.array([8., 15.])/17
+    r = np.prod(-np.expm1(-.5*(radius*factors)**2))
+    gaussian_floor = chi2.isf(.05, 1)/r
+    half_angle = math.asin(math.sqrt(gaussian_floor)/radius)
+    assert 2*half_angle/math.pi == pytest.approx(0.12558916912554774)
+    assert radius**2/2 > gaussian_floor  # every opposite-sign ratio rejects
+
+    angles = list((np.arange(72)+.5)*2*math.pi/72)
+    for sign in (-1, 1):
+        for offset in (-1e-6, 1e-6):
+            angles.append(math.pi/4 + sign*(half_angle+offset))
+    for theta in angles:
+        force, acceleration = radius*math.cos(theta), radius*math.sin(theta)
+        report = transverse_rise_set(factors*force, factors*acceleration, COVARIANCE,
+                                     reading_dimensions=(1, 1), precision="conditional-rise")
+        kept = any(lo <= 1 <= hi for lo, hi in report.intervals)
+        folded_angle = (theta-math.pi/4+math.pi/2) % math.pi - math.pi/2
+        assert kept == (abs(folded_angle) < half_angle)
+
+
 def test_adding_one_identical_reading_or_grouping_raw_readings_preserves_state_collision():
     continuation = build_state([APPENDED])
     grouped = []
