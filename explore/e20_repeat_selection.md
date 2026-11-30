@@ -53,6 +53,8 @@ At 95% with $b=1/2$, grid-free inversion gives $[0.85138,1.17456]$ for three $(1
 
 Substituting a smaller effective count in both angular tails would need a new proof. For five declared residual coordinates, at fixed fitted vector and residual length the squared cosine has law $\mathrm{Beta}(1/2,2)$. Calibrating the lower 2.5% tail as though only two coordinates were present instead gives cutoff $s^2$ for $s=\sin(\pi/80)$. Its actual probability is $(3s-s^3)/2>5.8\%$. This alone can exceed the entire 5% budget. The dominance argument that works for the original upper tail does not carry over to this proposed lower-tail substitution. This example diagnoses the conditional calibration step; it does not evaluate the complete mass interval after its enlargements.
 
+The [next proof cycle](e20_fading_ordered_angle.md) resolves that fading-reading discontinuity for a scalar comparison, derives the actual endpoint limit and exhibits finite-sample decisions still left open.
+
 ## A separate question about coverage among repeats
 
 Three readings that support the same mass at different push strengths and three readings that nearly repeat both measured numbers define different events. We tested the second event directly in ours36. **At a shared error radius of ten, its nominal 95% coverage tends to 12.87% among three readings selected to be increasingly close.** Its earlier coverage proof applies to all observations at that radius. Both statements hold in the same experiment. [Original coverage theorem](e20_adaptive_coverage.md).

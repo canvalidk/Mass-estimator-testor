@@ -665,6 +665,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-11-30 (Codex, E20). T82 (49)–(50) repair the fading fourth reading on matched unit scalar instruments, prove the sharp interior limit and an endpoint limit, and give a boundary impossibility for purely conditional inference. Two valid allocations reverse their verdict on the same finite mass in two experiments. [Construction and counterexamples](../explore/e20_fading_ordered_angle.md).
+
 - 2026-11-30 (Codex, E20). T82 (48) derives the exact-curve strong-signal width and the sharp local scatter coefficient. A finite-sample unit-scalar construction attains it and exposes a fading fourth-row discontinuity. [Proof and controls](../explore/e20_repeat_selection.md#what-sets-the-width-near-a-strongly-measured-mass).
 
 - 2026-11-30 (Codex, E20). T82 (45)–(47) measure and prove the original ours36 behavior among selected repeats, derive marginal and conditional repairs, and give a two-mass ambiguity for unequal instruments. T83 (7) gives the storage lower bound for exact signed repeat dispersion. [Proof, controls and remaining choice](../explore/e20_repeat_selection.md).
