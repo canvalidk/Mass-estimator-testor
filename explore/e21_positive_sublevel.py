@@ -205,6 +205,7 @@ class State:
     K: tuple
     M_eff: float
     _exact_terms: tuple = field(default=(), repr=False, compare=False)
+    _exact_k_fn: object = field(default=None, repr=False, compare=False)
     _extrema_cache: tuple = field(default=None, repr=False, compare=False)
     _p_table: tuple = field(default=None, repr=False, compare=False)
 
@@ -260,15 +261,20 @@ class State:
 
     def swapped(self):
         """Exact L4 swap dual (F <-> a, m -> 1/m, phi -> pi/2 - phi)."""
+        half_pi = 0.5 * math.pi
+        sw_fn = (lambda phi, fn=self._exact_k_fn: fn(half_pi - phi)) if self._exact_k_fn is not None else None
         return State(
             self.phi_grid,
             tuple(reversed(self.K)),
             self.M_eff,
             tuple((pre, not sw) for pre, sw in self._exact_terms),
+            sw_fn,
         )
 
     def eval_k(self, phi):
-        """Evaluate K(phi) exactly when backed by readings, else interpolate."""
+        """Evaluate K(phi) exactly when backed by readings or composition, else interpolate."""
+        if self._exact_k_fn is not None:
+            return self._exact_k_fn(phi)
         if self._exact_terms:
             p_sin, q_cos = math.sin(phi), math.cos(phi)
             k_sum = 0.0
@@ -557,7 +563,7 @@ def e21_probe(readings, *, level=0.95, scale=None, m_eff_mode="chi2", c_sat=1.0,
 
 
 # =============================================================================
-# Two-body composition (L5 lumping & L14 common force) directly from State
+# Layer-1 Two-body composition (L5 lumping & L14 common force): (K1 □ K2, df_1 + df_2)
 # =============================================================================
 
 def _extract_state(obj, *, grid=361):
@@ -568,100 +574,105 @@ def _extract_state(obj, *, grid=361):
     return State.from_readings(obj, grid=grid)
 
 
-def _combine_two_body_p(p1, p2, u1, u2):
-    """Exact Fisher chi2_4 combination of two independent bodies' p-values (T74 (7))."""
+def _inf_conv_mass(s1, s2, M, m1_star, m2_star, u1, u2):
+    """Exact infimal convolution inf_{m1 + m2 = M} (K1(m1) + K2(m2)) on [0, inf]."""
     if u1 and u2:
-        return 1.0
-    if u1:
-        return p2
-    if u2:
-        return p1
-    if p1 <= 1e-300 or p2 <= 1e-300:
         return 0.0
-    return chi2_sf(-2.0 * (math.log(p1) + math.log(p2)), 4)
+    if M <= 0.0:
+        return (0.0 if u1 else s1.eval_k(0.0)) + (0.0 if u2 else s2.eval_k(0.0))
+    if math.isinf(M):
+        k1_min = 0.0 if u1 else s1.extrema()[1]
+        k2_min = 0.0 if u2 else s2.extrema()[1]
+        k1_inf = 0.0 if u1 else s1.eval_k(0.5 * math.pi)
+        k2_inf = 0.0 if u2 else s2.eval_k(0.5 * math.pi)
+        return min(k1_inf + k2_min, k1_min + k2_inf)
+
+    def f(m1):
+        v1 = 0.0 if u1 else s1.eval_k(_mass_to_phi(m1))
+        v2 = 0.0 if u2 else s2.eval_k(_mass_to_phi(M - m1))
+        return v1 + v2
+
+    # If one body is uninformative (M_eff <= 1), inf_{m1 in [0, M]} K_other(M - m1) = min_{[0, M]} K_other
+    cands = [M * j / 40.0 for j in range(41)]
+    for c in (m1_star, M - m2_star):
+        if math.isfinite(c) and 0.0 <= c <= M:
+            cands.append(c)
+    cands.sort()
+    best_i = min(range(len(cands)), key=lambda i: f(cands[i]))
+    lo = cands[max(0, best_i - 1)]
+    hi = cands[min(len(cands) - 1, best_i + 1)]
+    invphi = 0.5 * (math.sqrt(5.0) - 1.0)
+    invphi2 = 1.0 - invphi
+    a, b = lo, hi
+    c = a + invphi2 * (b - a)
+    d = a + invphi * (b - a)
+    fc, fd = f(c), f(d)
+    for _ in range(32):
+        if b - a <= 1e-11 * max(1.0, M):
+            break
+        if fc < fd:
+            b, d, fd = d, c, fc
+            c = a + invphi2 * (b - a)
+            fc = f(c)
+        else:
+            a, c, fc = c, d, fd
+            d = a + invphi * (b - a)
+            fd = f(d)
+    return min(fc, fd, f(0.5 * (a + b)))
 
 
-def _extract_grid_intervals(phi_grid, kept_flags):
-    intervals = []
-    in_seg = False
-    start = 0
-    for i, flag in enumerate(kept_flags):
-        if flag and not in_seg:
-            start = i
-            in_seg = True
-        elif not flag and in_seg:
-            intervals.append((_phi_to_mass(phi_grid[start]), _phi_to_mass(phi_grid[i - 1])))
-            in_seg = False
-    if in_seg:
-        intervals.append((_phi_to_mass(phi_grid[start]), _phi_to_mass(phi_grid[-1])))
-    return intervals
+def lump_state(first, second, *, grid=361):
+    """Layer-1 two-body lumping (L5: M = m1 + m2) -> composed State (K1 □ K2, df_1 + df_2).
 
-
-def lump(first, second, *, level=0.95, grid=181):
-    """Two-body lumping (L5: M = m1 + m2) directly from carried States."""
-    alpha = 1.0 - level
-    s1 = _extract_state(first)
-    s2 = _extract_state(second)
+    Residual degrees of freedom add: df_res = (M1 - 1) + (M2 - 1), so effective M = M1 + M2 - 1.
+    If one body is uninformative (M_eff <= 1), its residual df is 0 and its curve acts as flat 0.
+    """
+    s1 = _extract_state(first, grid=grid)
+    s2 = _extract_state(second, grid=grid)
     u1 = s1.M_eff <= 1.0 + 1e-9
     u2 = s2.M_eff <= 1.0 + 1e-9
+    m1_star = s1.extrema()[0]
+    m2_star = s2.extrema()[0]
+    phi_grid = tuple(0.5 * math.pi * i / (grid - 1) for i in range(grid))
+
+    if u1 and u2:
+        return State(phi_grid, tuple(0.0 for _ in phi_grid), 0.0)
+    df1 = 0.0 if u1 else max(0.0, s1.M_eff - 1.0)
+    df2 = 0.0 if u2 else max(0.0, s2.M_eff - 1.0)
+    m_eff_comb = 1.0 + df1 + df2
+    exact_fn = lambda phi: _inf_conv_mass(s1, s2, _phi_to_mass(phi), m1_star, m2_star, u1, u2)
+    Ks = tuple(exact_fn(phi) for phi in phi_grid)
+    return State(phi_grid, Ks, m_eff_comb, (), exact_fn)
+
+
+def common_force_state(first, second, *, grid=361):
+    """Layer-1 two-body common-force composition (L14) via exact L4 swap duality."""
+    s1 = _extract_state(first, grid=grid)
+    s2 = _extract_state(second, grid=grid)
+    return lump_state(s1.swapped(), s2.swapped(), grid=grid).swapped()
+
+
+def lump(first, second, *, level=0.95, grid=361):
+    """Two-body lumping (L5: M = m1 + m2): Layer-1 (K1 □ K2, df1+df2) + Layer-2 E21 cut."""
+    s1 = _extract_state(first, grid=grid)
+    s2 = _extract_state(second, grid=grid)
     m1_star, _, _, c1 = s1.extrema()
     m2_star, _, _, c2 = s2.extrema()
-    point = m1_star + m2_star
-
-    phi_set = {0.5 * math.pi * i / (grid - 1) for i in range(grid)}
-    if math.isfinite(point) and point > 0.0:
-        phi_set.add(math.atan(point))
-        for k in range(-40, 41):
-            m_loc = max(0.0, point + 0.025 * k)
-            phi_set.add(math.atan(m_loc))
-    phi_grid = tuple(sorted(phi_set))
-
-    kept = []
-    for phi_M in phi_grid:
-        M = _phi_to_mass(phi_M)
-        if M == 0.0:
-            p_tot = _combine_two_body_p(s1.p_at_phi(0.0), s2.p_at_phi(0.0), u1, u2)
-        elif math.isinf(M):
-            p1_inf = s1.p_at_phi(0.5 * math.pi)
-            p2_inf = s2.p_at_phi(0.5 * math.pi)
-            # Best partner p-value is 1.0 at its own minimum!
-            p_tot = max(_combine_two_body_p(p1_inf, 1.0, u1, u2), _combine_two_body_p(1.0, p2_inf, u1, u2))
-        else:
-            splits = [M * j / 40.0 for j in range(41)]
-            for center in (m1_star, M - m2_star):
-                if math.isfinite(center) and 0.0 <= center <= M:
-                    for k in range(-15, 16):
-                        m1_c = center + 0.02 * k
-                        if 0.0 <= m1_c <= M:
-                            splits.append(m1_c)
-            best_p = 0.0
-            for m1 in splits:
-                m2 = M - m1
-                pc = _combine_two_body_p(s1.p_at_mass(m1), s2.p_at_mass(m2), u1, u2)
-                if pc > best_p:
-                    best_p = pc
-            p_tot = best_p
-        kept.append(p_tot > alpha)
-
-    intervals = _extract_grid_intervals(phi_grid, kept)
-    return {
-        "point": point,
-        "point_is_convention": c1 and c2,
-        "intervals": intervals,
-        "shape": classify_shape(intervals),
-        "is_full_ray": len(intervals) == 1 and intervals[0][0] == 0.0 and math.isinf(intervals[0][1]),
-        "is_empty": len(intervals) == 0,
-        "level": level,
-    }
+    comp = lump_state(s1, s2, grid=grid)
+    res = e21_probe(comp, level=level)
+    res["point"] = m1_star + m2_star
+    res["point_is_convention"] = c1 and c2
+    return res
 
 
-def common_force(first, second, *, level=0.95, grid=181):
+def common_force(first, second, *, level=0.95, grid=361):
     """Two-body common-force composition (L14: 1/M = 1/m1 + 1/m2) via exact L4 swap duality."""
-    s1 = _extract_state(first)
-    s2 = _extract_state(second)
+    s1 = _extract_state(first, grid=grid)
+    s2 = _extract_state(second, grid=grid)
     dual = lump(s1.swapped(), s2.swapped(), level=level, grid=grid)
     inv_intervals = [(_invert_mass(hi), _invert_mass(lo)) for lo, hi in reversed(dual["intervals"])]
     return {
+        "state": dual["state"].swapped(),
         "point": _invert_mass(dual["point"]),
         "point_is_convention": dual["point_is_convention"],
         "intervals": inv_intervals,
@@ -669,6 +680,7 @@ def common_force(first, second, *, level=0.95, grid=181):
         "is_full_ray": dual["is_full_ray"],
         "is_empty": dual["is_empty"],
         "level": level,
+        "m_eff": dual["m_eff"],
     }
 
 

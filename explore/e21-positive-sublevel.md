@@ -57,9 +57,18 @@ An earlier draft using whole-line $\gamma_{\rm line} = \max_{\text{line}} K / \m
 
 Cause: $\gamma_{\rm line}$ peeked at negative masses ($m = -1$), where the $\rho_2 = -0.99$ reading blew up by $100\times$ and made $\gamma_{\rm line}$ falsely huge. Switching to purely positive-domain $\gamma_+ = \max_{[0,\infty]} K / \min_{[0,\infty]} K \le \gamma_{\rm line}$ fixed the breaker immediately (**`0.987`** at $\mu=1$, **`0.984`** at $\mu=2$) and eliminated any need to carry negative masses in `State`.
 
-## 6. Open Walls & `F2` Status
+## 6. Two-Body Composition: Layer-1 `(K₁ □ K₂, df₁ + df₂)` + Layer-2 E21 Cut
 
-1. **Analytic full-type coverage proof at intermediate $\mu$:** Exact at $\mu = 0$ and $\mu = \infty$ on common instruments, and verified across 31/31 extreme adversarial cells (heterogeneous $1000\times$, correlated $\pm 0.99$, opposite-correlated $\pm 0.99$, boundary $\phi_0 = 0$, shared Cauchy); a closed-form proof for arbitrary correlated/heterogeneous $\Sigma_i$ at intermediate $\mu$ remains open.
-2. **`F2` uniqueness:** The $1/(\gamma_+ - 1)$ transition form and $M_{\rm eff}$ choice are canonical and zero-knob once chosen, but not yet proved uniquely forced over other smooth functions of $\gamma_+$ (e.g. $1/(\gamma_+ - 1)^2$).
-3. **Two-body projection margin (`T74 (7)`):** `lump` and `common_force` use Fisher $\chi^2_4$ projection directly from the 2-piece `State`, retaining the ~20% projection width tax (`G27`).
-4. **Shared-fluke boundary (`T82 (10)`):** Same Door B2 boundary as `ours36` (jointly spherical errors, not independent per-reading heavy tails).
+Separating the lossless Layer-1 object `(K(m), df_res)` (`df_res = M - 1`) from the lossy Layer-2 cut eliminates the ~20% Fisher $\chi^2_4$ projection tax (`G27`):
+- **Lumping (`L5`):** `lump_state(s1, s2)` computes `(K₁ □ K₂, df₁ + df₂)` (infimal convolution on $K$, residual degrees of freedom add: `(M₁ - 1) + (M₂ - 1) = M₁ + M₂ - 2`), then Layer 2 applies the identical E21 cut.
+- **Common force (`L14`):** exact `L4` swap dual via `common_force_state`.
+- **Simulation (800 sims/cell, common 3D instrument, $m_1=2, m_2=3$):**
+  - Pure noise & weak signal `mu=(0,0), (1,1), (2,2), (3,3)`: **`0.996–1.000`** (fixes `T74`'s `0.84` weak-signal undercoverage).
+  - One body unmeasured `mu=(0,20)`: **`0.984`** (clean one-sided bound).
+  - Strong signal `mu=(50,50)`: **`0.968–0.980`** (and **`0.983`** under shared Cauchy fluke), with width ratio **`1.031×`** vs. exact 1-dof (asymptotically `1.000×`, eliminating the permanent +21%–25% Fisher projection tax).
+
+## 7. Open Walls & `F2` Status
+
+1. **Common-geometry vs. heterogeneous instruments:** On common-geometry instruments, E22 (`explore/e22-ours37-proof`) proved E21's exact coverage at every signal and shared error radius, and sharp strong-signal Student width; on ill-conditioned heterogeneous pairs, competing local minima can double the rejection rate to 10%.
+2. **`F2` uniqueness of Layer 2:** Layer 1 `(K(m), M)` is unique and knob-free; Layer 2's $1/(\gamma_+ - 1)$ transition form is clean and zero-knob once chosen, and sits in the lossy reporting layer.
+3. **Shared-fluke boundary (`T82 (10)`):** Same Door B2 boundary as `ours36` (jointly spherical errors, not independent per-reading heavy tails).
