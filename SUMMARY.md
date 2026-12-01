@@ -2,6 +2,8 @@
 
 The estimator under study is the E21 positive-mass sublevel rule at `77f4c98`.
 
+The 1 December input clarification requires full 3D readings and stated uncertainty on the transverse components in a nominally one-direction experiment. The [full-vector witness](explore/e22_full_3d_readings.md) proves the repeat-information obstruction on that type. Earlier scalar-only proofs and examples below retain their mathematical scopes.
+
 On instruments whose whitened signal lines rotate together, **the original mathematical ours37 rule covers the true mass at its stated confidence level of 90% or higher**. This includes its measured effective count, every fixed push, every shared spherical error radius, and either physical endpoint. Two scalar instruments with different geometries can still drive original 95% coverage below 93%. [E22 common-instrument proof](explore/e22_effective_count.md) · [E22 heterogeneous counterexample](explore/e22_heterogeneous_certificate.md)
 
 | Question | Finding |

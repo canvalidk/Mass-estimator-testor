@@ -136,3 +136,28 @@ def test_residual_direction_variance_from_its_dirichlet_moments(dimension):
     variance = Fraction(24*(j-1), (j+2)**2*(j+4)*(j+6))
     assert second-mean*mean == variance
     assert 1 <= j*mean <= 3
+
+
+def test_full_3d_vector_block_means_match_on_all_four_pooled_coordinates():
+    from scipy.stats import f, ncf
+
+    def block(variance, squared_pushes):
+        counts = []
+        d = 1+variance
+        for p in squared_pushes:
+            laplace = math.exp(-p/(2*d))/d**3
+            first = 6*variance/d+p/d**2
+            second = 12*variance**2/d**2+4*variance*p/d**3
+            count = 3*(1-laplace*(1+first/2+(first**2+second)/8))
+            # Independent central chi-square compared to the noncentral row energy.
+            ratio = ncf.sf(1/variance, 6, 6, p/variance) if p else f.sf(1/variance, 6, 6)
+            assert count == pytest.approx(3*ratio, abs=1e-12)
+            counts.append(count)
+        k = len(counts)*3*variance
+        return (k+sum(squared_pushes), k, 0), sum(counts)
+
+    gram, a = block(1, [96, 0, 0, 0])
+    gram_lo, lo = block(4/3, [96, 0, 0])
+    gram_hi, hi = block(4/3, [32, 32, 32])
+    assert gram == gram_lo == gram_hi == (108, 12, 0)
+    assert 6.79 < lo < 6.80 < 7.49 < a < 7.50 < 8.98 < hi < 8.99
