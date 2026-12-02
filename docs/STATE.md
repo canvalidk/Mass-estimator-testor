@@ -133,7 +133,17 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   exactly against acceleration the only point both symmetries allow is the worst mass, and the code returns it, marked
   a convention, outside its own kept set. *Two noise shapes:* E22's witness reproduced, 0.901 kept at a stated 0.95; the
   least of the curve is there the smaller of two leftovers and not the size of the fluke.
-- **Next in the order:** (3), E20 by need; then (4), the central pages.
+- **Checked 2 Dec, in part, (3): E20 by need** (T87 (6); T86 (6) to (8); `../tests/test_ours36_breaks.py`, 2 strict
+  xfails; 4 more tests in `../tests/test_cut_limits.py` and 6 more in `../tests/test_what_is_carried.py`). *The two ours36
+  failures* are now tests on main's code. *The sharp width at a strong push:* there the cut is Student's test, the rise at
+  the true mass over the least has the F law at every size of fluke, and the coefficient on the least is forced; the
+  code has exactly it, and ours36 has 10.44 against 9.26. *Why separate pushes matter:* on one instrument every curve is
+  also the curve of a single 3D reading, so a rule that reads only the curve either keeps the true mass in 0.46 of series
+  on one reading or is 5.9 times too wide on six and never narrows. *What a block must retain:* the sets kept after
+  strong later readings give away the old curve's slope, so the curve up to a constant is carried whatever else is. And
+  one result that bears on T86 (6): a comparison whose level is given both lengths keeps infinite mass in 95% of series
+  when the true mass is zero, however hard the body is pushed; the cut keeps it in none. Not taken: the rest of E20.
+- **Next in the order:** (4), the central pages.
 - **R-2026-12-02-1 and R-2026-12-02-2 (Can, 2 Dec):** a result restricted to 3D readings is one the project is happy to
   show; it is a scope the work may take, not a requirement on the input ("we are okay with either version"). In that scope
   a one-direction experiment states its perpendicular components as zero to a stated accuracy. This is the clarification
@@ -741,6 +751,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, later (Claude): exploration E20 harvested by need: T87 (6), T86 (6) third paragraph, (7) and (8);
+  `tests/test_ours36_breaks.py` (2 strict xfails); T86 retitled; the theorem index, the board's E20 row and its
+  left-on-branch row, rows 19 and 20 of `GOAL.md` §5, T85 (4).
 - 2026-12-02, later (Claude): T87 written at the check of the rest of what `met/ours37.py` breaks on: `tools/cut_limits.py`,
   `tests/test_cut_limits.py` (6); the theorem index, T81 and T85 ("what is not shown"), the board's E22 row, row 20 of
   `GOAL.md` §5.

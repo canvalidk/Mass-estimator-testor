@@ -2,8 +2,9 @@
 
 Claude's check, 2 Dec 2026, of four results of exploration E22 (`explore/e22-ours37-proof`, Codex, 30 Nov): the
 free exponent on the first term, the least last coefficient on one fixed instrument, a tied least, and two
-instruments of different noise shapes. Through `tools/cut_limits.py` and `met/ours37.py`; nothing is imported from
-the branch.
+instruments of different noise shapes; and of one of exploration E20 (`explore/e20-ours36-nonemptiness`, Codex,
+30 Nov; its T82 (48)): the coefficient on the least that a strong push forces. Through `tools/cut_limits.py`,
+`met/ours37.py` and `met/ours36.py`; nothing is imported from the branches.
 """
 import math
 import sys
@@ -11,13 +12,15 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy import stats
 
+import met.ours36 as o36
 from met.ours37 import Reading, closed_form_u_b_w, isotropic, ours37, scalar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from cut_limits import (                                   # noqa: E402
-    E22_EVERY_SHAPE, E22_FIXED_INSTRUMENT, Q, TRUE_MASS, fixed_instrument_level, two_shapes, two_shapes_draw,
-    two_shapes_readings,
+    E22_EVERY_SHAPE, E22_FIXED_INSTRUMENT, Q, TRUE_MASS, fixed_instrument_level, ours36_coefficient,
+    strong_push_law, two_shapes, two_shapes_draw, two_shapes_readings,
 )
 
 
@@ -121,3 +124,32 @@ def test_the_code_decides_those_series_as_the_closed_form_does():
         out = ours37(readings)
         assert any(lo <= TRUE_MASS <= hi for lo, hi in out["intervals"]) == bool(kept[i])
     assert 0 < int((~kept).sum()) < 40
+
+
+# --- (6) the coefficient on the least that a strong push forces ---------------------------------------------------
+
+@pytest.mark.parametrize("N", [1, 2, 6])
+def test_at_a_strong_push_the_rise_over_the_least_has_the_f_law_at_every_size_of_fluke(N):
+    """N full 3D readings, each pushed 1e5 noise units: (3N - 1) rise / least is F(1, 3N - 1), so "rise <= x u
+    least" keeps the true mass with the stated level at x = 1 only. The code's coefficient is that u."""
+    M = 3 * N
+    u = closed_form_u_b_w(float(M))[0]
+    assert u == pytest.approx(stats.f.ppf(0.95, 1, M - 1) / (M - 1), rel=1e-6)
+    rng = np.random.default_rng(4800 + N)
+    for R in (1.0, 40.0):
+        (below, below_law), (at, at_law) = strong_push_law(rng, N, (0.8, 1.0), R, 200_000)
+        assert at_law == pytest.approx(0.95, abs=1e-6)
+        assert at == pytest.approx(0.95, abs=0.002)
+        assert below == pytest.approx(below_law, abs=0.002)
+        assert below_law < 0.94                               # 0.9386, 0.9302, 0.9237
+
+
+def test_ours36_has_a_larger_coefficient_than_the_forced_one_and_a_wider_set():
+    """ours36 splits its 5% between two checks; at three leftover directions that is 10.44 against 9.26. On three
+    strong scalar readings its set is 1.062 times as wide as ours37's."""
+    assert ours36_coefficient(3) == pytest.approx(10.4432, abs=1e-4)
+    assert closed_form_u_b_w(3.0)[0] == pytest.approx(9.2564, abs=1e-4)
+    errors = ((0.3, -0.2), (-0.5, 0.4), (0.1, 0.6))
+    (lo36, hi36), = o36.ours36([o36.scalar(1e4 + f, 1e4 + a, 1.0, 1.0) for f, a in errors])["intervals"]
+    (lo37, hi37), = ours37([scalar(1e4 + f, 1e4 + a, 1.0, 1.0) for f, a in errors])["intervals"]
+    assert (hi36 - lo36) / (hi37 - lo37) == pytest.approx(math.sqrt(10.4432 / 9.2564), rel=2e-3)

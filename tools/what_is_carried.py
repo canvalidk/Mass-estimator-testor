@@ -1,9 +1,10 @@
-"""What the curve and the count do not carry (T86): two experiments they cannot tell apart, and a comparison
-that needs each reading's own two lengths.
+"""What has to be carried (T86): two experiments the curve and the count cannot tell apart, a comparison that
+needs each reading's own two lengths, why less than the curve is not enough, and why the curve alone is not.
 
 Reproduction of results in exploration E22 (`explore/e22-ours37-proof`, Codex, 1 Dec;
 `explore/e22_full_3d_readings.md`, `explore/e22_persistent_push.md` and `explore/e22_zero_compatibility_measure.md`
-there), written from their statements and not from the branch's code.
+there) and in exploration E20 (`explore/e20-ours36-nonemptiness`, Codex, 30 Nov; `explore/e20_grouping.md` and
+`explore/e20_boundary_conditioning.md` there), written from their statements and not from the branches' code.
 
     python tools/what_is_carried.py         # the tables quoted in T86 (about four minutes)
 
@@ -31,6 +32,13 @@ length |V_i| the leftover directions are independent and uniform, whatever the s
 for each reading. The summed cross term is then sum_i w_i B_i with w_i = |U_i| |V_i| and B_i uniform on [-1, 1]
 (the cosine of a uniform direction in three dimensions). `conditional_p` ranks the observed excess cost of the
 candidate over the best positive mass against redraws of that sum. A zero reading has w_i = 0 and changes nothing.
+`kept_at_infinity` runs the same comparison at the candidate "infinite mass" when the true mass is small: there
+the fitted vectors are the forces and the leftovers are the accelerations.
+
+**Third part: less than the curve, and the curve alone (E20).** `slope_from_ends` adds two exact readings of
+mass x and size L to a series, takes the ends of the set `met/ours37.py` keeps, and returns the slope of the old
+curve that those ends give away. `one_reading_with_the_same_curve` builds the single 3D reading whose three sums
+are those of a whole series.
 """
 import math
 import sys
@@ -40,7 +48,9 @@ import numpy as np
 from scipy import integrate, optimize, stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cut_level import closed_form                         # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cut_level import closed_form, curve_state, draw      # noqa: E402
+from met.ours37 import isotropic, ours37                  # noqa: E402
 
 Q = float(stats.chi2.ppf(0.95, 1))
 PUSH = 96.0
@@ -147,6 +157,63 @@ def rejection_rate(rng, law, N, push, nsim, level=0.05):
     return float(np.mean(conditional_p(rng, fitted, e[:, 1]) <= level))
 
 
+def excess_at_infinity(H, K, S):
+    """K(infinite mass) minus the least of K over the positive masses, with U = F (the fitted vector there),
+    V = -a, H = |U|^2, K = |V|^2, S = U.V. At angle d from the force axis the curve is
+    H sin^2 d + K cos^2 d + S sin 2d, 0 <= d <= pi/2, so the excess is the max of c - c cos 2d - S sin 2d."""
+    c = 0.5 * (K - H)
+    return np.where(S <= 0, c + np.sqrt(c * c + S * S), c + np.abs(c))
+
+
+def kept_at_infinity(rng, N, push, nsim, true_mass=0.0, redraws=999, block=111):
+    """N full 3D readings on the unit instrument, accelerations pushed by `push` noise units, errors as
+    declared. Returns (how often the comparison given each reading's two lengths keeps infinite mass at 5%,
+    how often the cut of met/ours37.py keeps it, how often infinite mass is kept and is the curve's worst)."""
+    dirs = rng.normal(size=(N, 3))
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+    F = true_mass * push * dirs[None] + rng.normal(size=(nsim, N, 3))
+    a = push * dirs[None] + rng.normal(size=(nsim, N, 3))
+    Hi, Ki, Si = (F * F).sum(-1), (a * a).sum(-1), -(F * a).sum(-1)
+    H, K, S = Hi.sum(1), Ki.sum(1), Si.sum(1)
+    w = np.sqrt(Hi * Ki)
+    observed = excess_at_infinity(H, K, S)
+    count = np.zeros(nsim)
+    done = 0
+    while done < redraws:
+        n = min(block, redraws - done)
+        B = rng.uniform(-1.0, 1.0, size=(n,) + w.shape)
+        count += (excess_at_infinity(H[None], K[None], (w[None] * B).sum(-1)) >= observed[None]).sum(0)
+        done += n
+    kept = (1.0 + count) / (1.0 + redraws) > 0.05
+    _, _, _, least, greatest, readings_count = curve_state(F, a, 3)
+    allowance = ours37_allowance(least, greatest, readings_count)[0]
+    return float(kept.mean()), float(np.mean(K - least <= allowance)), float(np.mean(kept & (S <= 0) & (K >= H)))
+
+
+def unit_curve(F, a):
+    """The curve and its slope, as functions of the mass, of readings (N, 3) on the unit instrument."""
+    A, B, C = float((F * F).sum()), float((a * a).sum()), float((F * a).sum())
+    curve = lambda m: (A - 2.0 * C * m + B * m * m) / (1.0 + m * m)
+    slope = lambda m: ((2.0 * B * m - 2.0 * C) * (1.0 + m * m) - 2.0 * m * (A - 2.0 * C * m + B * m * m)) / (1.0 + m * m) ** 2
+    return curve, slope
+
+
+def slope_from_ends(F, a, x, L):
+    """Add two exact readings (L x e, L e) to the readings (F, a) and read the old curve's slope off the ends of
+    the set met/ours37.py keeps: the summed curve has one height at both ends, and the added part Q is known."""
+    old = [isotropic(list(map(float, f)), list(map(float, acc)), 1.0, 1.0) for f, acc in zip(F, a)]
+    probe = isotropic([L * x, 0.0, 0.0], [L, 0.0, 0.0], 1.0, 1.0)
+    (lo, hi), = ours37(old + [probe, probe])["intervals"]
+    added = lambda m: 2.0 * L * L * (m - x) ** 2 / (1.0 + m * m)
+    return -(added(hi) - added(lo)) / (hi - lo), (lo, hi)
+
+
+def one_reading_with_the_same_curve(F, a):
+    """The single 3D reading (force, acceleration) with the three sums of the readings (F, a): |F|^2, |a|^2, F.a."""
+    A, B, C = float((F * F).sum()), float((a * a).sum()), float((F * a).sum())
+    return [math.sqrt(A), 0.0, 0.0], [C / math.sqrt(A), math.sqrt(max(B - C * C / A, 0.0)), 0.0]
+
+
 def three_uniforms_tail(z):
     """P(|B1 + B2 + B3| >= z) for independent uniforms on [-1, 1], 0 <= z <= 1."""
     return ((3.0 - z) ** 3 - 3.0 * (1.0 - z) ** 3) / 24.0
@@ -178,12 +245,40 @@ def main():
                       f"{np.mean(r['rise'] <= sharp):.4f} (E22's limit: {stats.chi2.cdf(0.75 * Q, 1):.4f})")
 
 
-if __name__ == "__main__":
-    main()
-
     print("the comparison given each reading's two lengths: true mass rejected at 5%, 20,000 series a cell")
     rng = np.random.default_rng(5150)
     print("   readings, push | " + " | ".join(ERROR_LAWS))
     for N, push in ((1, 0.0), (2, 2.0), (4, 0.0), (4, 8.0), (8, 2.0)):
         print(f"   {N}, {push:g} | " + " | ".join(f"{rejection_rate(rng, law, N, push, 20_000):.4f}" for law in ERROR_LAWS))
     print(f"E22's matched pair: p = {three_uniforms_tail(0.98):.4f} in one series and 0.0200 in the other")
+
+    print("true mass small, accelerations pushed: how often infinite mass is kept (20,000 series a cell)")
+    print("   readings, push, true mass | the comparison | the cut of ours37 | kept and the curve's worst mass")
+    rng = np.random.default_rng(50)
+    for N, push, m in ((4, 100.0, 0.0), (4, 1e4, 0.0), (12, 100.0, 0.0), (4, 100.0, 0.002), (4, 100.0, 0.01), (4, 100.0, 0.05)):
+        print(f"   {N}, {push:g}, {m:g} | " + " | ".join(f"{v:.4f}" for v in kept_at_infinity(rng, N, push, 20_000, true_mass=m)))
+
+    print("the old curve's slope read off the ends of the kept set after two exact readings of mass x and size L")
+    F = np.array([[3.0, 1.0, 0.0], [-1.0, 2.0, 1.5]])
+    a = np.array([[1.0, 0.5, 2.0], [0.5, 2.5, 0.0]])
+    _, slope = unit_curve(F, a)
+    for x in (0.5, 1.0, 2.5):
+        print(f"   x = {x:g}: " + ", ".join(f"L = {L:g}: {slope_from_ends(F, a, x, L)[0]:.6f}" for L in (10.0, 200.0, 5000.0))
+              + f"; the slope is {slope(x):.6f}")
+
+    print("six readings and the one reading with their three sums")
+    rng = np.random.default_rng(7)
+    F, a = draw(rng, 1, 6, 3, math.atan(1.7), [30.0] * 6, 6.0)
+    F, a = F[0], a[0]
+    f1, a1 = one_reading_with_the_same_curve(F, a)
+    six = ours37([isotropic(list(map(float, f)), list(map(float, acc)), 1.0, 1.0) for f, acc in zip(F, a)])
+    one = ours37([isotropic(f1, a1, 1.0, 1.0)])
+    print(f"   six: least {six['k_min']:.4f}, kept {six['intervals']}; one: least {one['k_min']:.4f}, kept {one['intervals']}")
+    for n in (2, 6, 30):
+        u = float(closed_form(3.0 * n)[0])
+        print(f"   {n} readings: u = {u:.4f}; given to one reading it keeps the true mass in {math.sqrt(u / (1.0 + u)):.4f}; "
+              f"one reading's u on them is {math.sqrt(float(closed_form(3.0)[0]) / u):.2f} times too wide")
+
+
+if __name__ == "__main__":
+    main()

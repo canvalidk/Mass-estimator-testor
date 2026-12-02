@@ -1,8 +1,9 @@
-"""What the curve and the count do not carry (T86): two experiments they cannot tell apart, and a comparison that
-needs each reading's own two lengths.
+"""What has to be carried (T86): two experiments the curve and the count cannot tell apart, a comparison that
+needs each reading's own two lengths, why less than the curve is not enough, and why the curve alone is not.
 
-Claude's reproduction, 2 Dec 2026, of results in exploration E22 (`explore/e22-ours37-proof`, Codex, 1 Dec),
-through `tools/what_is_carried.py`, which is written from their statements; nothing is imported from the branch.
+Claude's reproduction, 2 Dec 2026, of results in exploration E22 (`explore/e22-ours37-proof`, Codex, 1 Dec) and
+in exploration E20 (`explore/e20-ours36-nonemptiness`, Codex, 30 Nov; its T82 (42), (44) and (50)), through
+`tools/what_is_carried.py`, which is written from their statements; nothing is imported from the branches.
 Small versions of the tables `python tools/what_is_carried.py` prints, with seeds.
 """
 import math
@@ -13,13 +14,15 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from met.ours37 import isotropic, ours37
+from met.ours37 import Evidence, closed_form_u_b_w, isotropic, ours37, scalar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from what_is_carried import (                              # noqa: E402
-    A_BLOCK, B_VARIANCE, ERROR_LAWS, PUSH, Q, conditional_p, excess_cost, expected_count, matched_b_block,
-    ours37_allowance, rejection_rate, simulate, three_uniforms_tail,
+    A_BLOCK, B_VARIANCE, ERROR_LAWS, PUSH, Q, conditional_p, excess_cost, expected_count, kept_at_infinity,
+    matched_b_block, one_reading_with_the_same_curve, ours37_allowance, rejection_rate, simulate, slope_from_ends,
+    three_uniforms_tail, unit_curve,
 )
+from cut_level import draw                                 # noqa: E402
 
 
 def test_the_two_blocks_have_the_same_expected_count():
@@ -151,3 +154,70 @@ def test_a_zero_reading_changes_nothing_in_the_comparison():
     padded = conditional_p(np.random.default_rng(4), np.concatenate([U, zero], 1), np.concatenate([V, zero], 1),
                            redraws=39_999, block=4000)[0]
     assert padded == pytest.approx(p, abs=0.012)
+
+
+# --- (6), its price at the ends of the range (E20's T82 (50)) ------------------------------------------------------
+
+def test_the_comparison_keeps_infinite_mass_when_the_force_is_within_its_noise():
+    """True mass zero, four readings, accelerations pushed 100 noise units. At the candidate "infinite mass" the
+    fitted vectors are the forces, whose directions are uniform whatever the accelerations are: the observed
+    cross term has the law of its redraws and infinite mass is kept in 95% of series. The cut keeps it in none."""
+    comparison, cut, kept_and_worst = kept_at_infinity(np.random.default_rng(50), 4, 100.0, 6000)
+    assert comparison == pytest.approx(0.95, abs=0.012)
+    assert cut == 0.0
+    assert kept_and_worst == pytest.approx(0.45, abs=0.03)    # E20's bound for a set that keeps every cheaper mass
+    with_a_push_in_the_force = kept_at_infinity(np.random.default_rng(51), 4, 100.0, 3000, true_mass=0.05)
+    assert with_a_push_in_the_force[0] == 0.0                 # five noise units of push in the force
+
+
+# --- (7) less than the curve is not enough (E20's T82 (42)) --------------------------------------------------------
+
+@pytest.mark.parametrize("x", [0.5, 1.0, 2.5])
+def test_the_ends_of_the_kept_set_give_away_the_old_curves_slope(x):
+    """Two old readings; add two exact readings of mass x and size L. The summed curve has one height at both ends
+    of the kept set, so the ends give a chord of the old curve, and its slope at x as L grows."""
+    F = np.array([[3.0, 1.0, 0.0], [-1.0, 2.0, 1.5]])
+    a = np.array([[1.0, 0.5, 2.0], [0.5, 2.5, 0.0]])
+    curve, slope = unit_curve(F, a)
+    for L, tolerance in ((200.0, 3e-3), (5000.0, 1e-5)):
+        from_ends, (lo, hi) = slope_from_ends(F, a, x, L)
+        assert lo < x < hi
+        assert from_ends == pytest.approx((curve(hi) - curve(lo)) / (hi - lo), rel=1e-4)
+        assert from_ends == pytest.approx(slope(x), abs=tolerance)
+    assert slope(0.5) == pytest.approx(-11.2)
+
+
+# --- (8) the curve alone is not enough (E20's T82 (44); the 3D form is Claude's) -----------------------------------
+
+def test_six_readings_and_one_reading_can_have_one_curve_and_need_different_allowances():
+    rng = np.random.default_rng(7)
+    F, a = draw(rng, 1, 6, 3, math.atan(1.7), [30.0] * 6, 6.0)
+    F, a = F[0], a[0]
+    six = [isotropic(list(map(float, f)), list(map(float, acc)), 1.0, 1.0) for f, acc in zip(F, a)]
+    one = [isotropic(*one_reading_with_the_same_curve(F, a), 1.0, 1.0)]
+    carried_six, carried_one = Evidence.from_readings(six), Evidence.from_readings(one)
+    for m in (0.0, 0.3, 1.0, 1.7, 2.5, 40.0):
+        assert carried_one.k_at_mass(m) == pytest.approx(carried_six.k_at_mass(m), rel=1e-10, abs=1e-9)
+    assert (carried_six.M_eff, carried_one.M_eff) == pytest.approx((18.0, 3.0), abs=1e-6)
+    (lo6, hi6), = ours37(six)["intervals"]
+    (lo1, hi1), = ours37(one)["intervals"]
+    assert (lo6, hi6) == pytest.approx((1.6088, 1.8574), abs=1e-4)
+    assert (lo1, hi1) == pytest.approx((0.8263, 5.8331), abs=1e-4)
+    u1, u6 = closed_form_u_b_w(3.0)[0], closed_form_u_b_w(18.0)[0]
+    assert (u1, u6) == pytest.approx((9.2564, 0.2618), abs=1e-4)
+    assert math.sqrt(u6 / (1.0 + u6)) == pytest.approx(stats.f.cdf(2.0 * u6, 1, 2))      # six's allowance on one reading
+    assert math.sqrt(u6 / (1.0 + u6)) == pytest.approx(0.4555, abs=1e-4)
+    assert math.sqrt(u1 / u6) == pytest.approx(5.95, abs=0.01)
+
+
+def test_one_scalar_reading_beside_a_zero_reading_and_two_agreeing_readings_have_one_curve():
+    """E20's witness: (170, 170) with a zero reading, and (80, 80), (150, 150): 80^2 + 150^2 = 170^2."""
+    single = [scalar(170.0, 170.0, 1.0, 1.0), scalar(0.0, 0.0, 1.0, 1.0)]
+    pair = [scalar(80.0, 80.0, 1.0, 1.0), scalar(150.0, 150.0, 1.0, 1.0)]
+    carried_single, carried_pair = Evidence.from_readings(single), Evidence.from_readings(pair)
+    for m in (0.0, 0.3, 1.0, 1.7, 40.0):
+        assert carried_single.k_at_mass(m) == pytest.approx(carried_pair.k_at_mass(m), rel=1e-10, abs=1e-8)
+    assert (carried_single.M_eff, carried_pair.M_eff) == pytest.approx((1.0, 2.0))
+    assert ours37(single)["is_full_ray"]
+    (lo, hi), = ours37(pair)["intervals"]
+    assert (lo, hi) == pytest.approx((0.98383, 1.01644), abs=1e-5)

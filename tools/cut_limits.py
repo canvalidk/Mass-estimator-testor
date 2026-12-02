@@ -1,9 +1,10 @@
 """What the cut of the curve leaves open and where it fails (T87): the least last coefficient on one fixed
-instrument, and two instruments of different noise shapes.
+instrument, two instruments of different noise shapes, and the one coefficient that is forced.
 
 Reproduction of two results of exploration E22 (`explore/e22-ours37-proof`, Codex, 30 Nov;
-`explore/e22_fixed_arc_forcing.md` and `explore/e22_heterogeneous_certificate.md` there), written from their
-statements and not from the branch's code.
+`explore/e22_fixed_arc_forcing.md` and `explore/e22_heterogeneous_certificate.md` there) and one of exploration
+E20 (`explore/e20-ours36-nonemptiness`, Codex, 30 Nov; `explore/e20_repeat_selection.md`, "What sets the width
+near a strongly measured mass"), written from their statements and not from the branches' code.
 
     python tools/cut_limits.py              # the tables quoted in T87 (about three minutes)
 
@@ -18,6 +19,11 @@ L = 1e4; the stacked whitened error has length R = 100 and a uniform direction. 
 m is the line through (m - t_j, eps) on instrument j, so a mass within about eps of t_j can fit any reading of
 instrument j exactly. `two_shapes` computes the curve's least and greatest over the positive masses and applies
 the rule of `met/ours37.py`.
+
+**The forced coefficient.** N full 3D readings on the unit instrument, every one pushed hard, an interior true
+mass, a stacked error of length R and uniform direction. `strong_push_law` measures how often the rise of the
+curve at the true mass is at most a given multiple of the curve's least, beside the F law with 1 and 3N - 1
+degrees that the limit gives.
 """
 import math
 import sys
@@ -27,7 +33,7 @@ import numpy as np
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cut_level import closed_form, level_calibrated      # noqa: E402
+from cut_level import closed_form, curve_state, draw, level_calibrated      # noqa: E402
 
 Q = float(stats.chi2.ppf(0.95, 1))
 E22_FIXED_INSTRUMENT = 299.104                            # E22's least coefficient, three pairs, unit instrument
@@ -98,7 +104,39 @@ def two_shapes_readings(Y_row):
     return out
 
 
+STRONG_FACTORS = (0.5, 0.8, 1.0, 1.25)
+STRONG_TRUE_ANGLE = math.atan(1.7)
+
+
+def strong_push_law(rng, N, factors, R, nsim, push=1e5):
+    """[(measured, limit)] for each factor x: P(rise at the true mass <= x u(3N) least), every reading pushed by
+    `push` noise units; the limit is P(F(1, 3N - 1) <= (3N - 1) x u(3N))."""
+    M = 3 * N
+    u = float(closed_form(float(M))[0])
+    F, a = draw(rng, nsim, N, 3, STRONG_TRUE_ANGLE, [push] * N, R)
+    A, B, C, least, _, _ = curve_state(F, a, 3)
+    s0, c0 = math.sin(STRONG_TRUE_ANGLE), math.cos(STRONG_TRUE_ANGLE)
+    rise = A * c0 * c0 - 2.0 * C * s0 * c0 + B * s0 * s0 - least
+    return [(float(np.mean(rise <= x * u * least)), float(stats.f.cdf((M - 1) * x * u, 1, M - 1))) for x in factors]
+
+
+def ours36_coefficient(M, alpha=0.05):
+    """The coefficient on the least that met/ours36.py's split of its level gives at a strong push."""
+    h = min(alpha / 2.0, alpha / M ** 2)
+    w = (alpha - h) / (1.0 - h)
+    return float(stats.t.ppf(1.0 - w / 2.0, M - 1)) ** 2 / (M - 1)
+
+
 def main():
+    rng = np.random.default_rng(20261202)
+    print("0. Every reading pushed hard (1e5 noise units): P(rise at the true mass <= x u least), measured / the F law; 400,000 series a cell")
+    print("   readings, u at their count, size of the fluke | x = " + ", ".join(f"{x:g}" for x in STRONG_FACTORS))
+    for N in (1, 2, 6):
+        for R in (1.0, 40.0):
+            row = strong_push_law(rng, N, STRONG_FACTORS, R, 400_000)
+            print(f"   {N}, {float(closed_form(3.0 * N)[0]):.4f}, {R:g} | " + " ".join(f"{m:.4f}/{e:.4f}" for m, e in row))
+    print(f"   ours36 at three leftover directions: {ours36_coefficient(3):.4f} against {float(closed_form(3.0)[0]):.4f}; "
+          f"widths in the ratio {math.sqrt(ours36_coefficient(3) / float(closed_form(3.0)[0])):.4f}")
     rng = np.random.default_rng(299104)
     print("1. One fixed instrument, three pairs: the level over the positive masses by last coefficient (2,000,000 series a cell)")
     print("   cells: truth at mass 0 with push/size 0, 0.3, 1; truth at angle pi/32, pi/8, pi/4 with no push; pi/4 with 0.7; truth at infinite mass, no push")
