@@ -106,7 +106,9 @@ line is kept struck, as a premise would be.
   as a change to σ is the mistake: "changing sigma vs weighting sigma are the same… We are allowed to
   weight it" (R-2026-11-24-2; Claude made that mistake twice on 24 Nov). "Extreme
   answers are what we are trying to handle" (R-2026-11-17-1): handling them is the job.
-- **What the quoted set is for (R-2026-12-02-3, R-2026-12-02-4):** "The goal was never to make a range that would have
+- **What the quoted set is for, a change of what success is (R-2026-12-02-3, R-2026-12-02-4, R-2026-12-02-5):** "i thought
+  that we changed what success is. i thought we made it so the true mass needs to stay inside instead of the measured
+  masses?" In full: "The goal was never to make a range that would have
   all readings inside it. The goal was to have the true mass and only the true mass inside it 95% of the time." The test
   of a method is one count per series: pick a true mass, simulate, add errors dictated by the σ's, ask whether the
   true mass is in the set; readings outside the set count for nothing; and it has to hold at low push and high push
@@ -203,6 +205,12 @@ line is kept struck, as a premise would be.
   joined with the bell" is a switch and exceeds the level (T75 (6)). Without the join the second answer gives an
   agreeing pair ± 0.64, a set narrower than the declared σ's allow on readings that agree better than expected, and
   one mass alone on readings that agree exactly (T88 (4)). Still open, and now the one question the discount rests on.
+- Does the requirement of 17 Nov, that a pair that disagrees is believed less than a pair that agrees
+  (R-2026-11-17-3), stand beside the success condition of 2 Dec, or was it the old idea, the range answering to its
+  readings (R-2026-12-02-5)? The success test cannot see it: it counts series by their true mass, and under the
+  declared σ's a pair like 5 and 6, each ± 0.1, turns up in about one series in a million million. If it stands it is
+  a second requirement, and it is what would choose between the two rules that meet the success condition (T88 (2)).
+  It may be one question with "at every size of fluke" above. (2 Dec.)
 - At no push at all, which gives way: "the stated level and not more", or "the readings say nothing about the mass,
   so every mass is kept"? A rule at the level leaves every mass out of one series in twenty there (T88 (5)); ours37
   keeps every mass and is over the level by doing so. R-2026-09-29-4's words point to the second ("we become sure

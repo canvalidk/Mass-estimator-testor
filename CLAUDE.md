@@ -46,11 +46,15 @@ how misaligned the readings are. The definition computes that amount of fluke fr
 the least fluke beyond it, and uses the amount to weight how reliable the result is. How the amount enters is what is being
 looked for (`problems/O14.md`, 24 Nov).
 
-**What success means** (R-2026-12-02-3, R-2026-12-02-4). Pick a true mass and the pushes, draw the errors from the declared
-σ's, and ask once of the series whether the true mass is in the kept set: one count per series, however many readings it
-has. That share is the stated level, neither under nor over, at every true mass, every push and every alignment, by one rule
-with no step that takes the larger of two cuts. The set keeps as little else as possible. Readings falling outside the set
-count for nothing. A probe's report carries its score on this test (`python tools/success_test.py`; T88).
+**What success is (changed 2 Dec; R-2026-12-02-3, R-2026-12-02-4, R-2026-12-02-5).** **Success is the true mass inside the
+quoted range. It is not the measured masses inside it.** A method is judged by the mass the readings came from. Pick a true
+mass, simulate readings from it with errors at the declared σ's, and ask one thing of the series: is the true mass in the
+range? The share of series that say yes is the stated level (95% at the 95% level), not less and not more, at every push.
+Where the readings fall beside the range counts for nothing: of a hundred readings most lie outside a correct range. An
+example on given readings (a scene, such as 5 and 6, each ± 0.1) has no true mass in it; it shows what a rule does and
+scores nothing. Text that judges a rule by a scene is read as illustration. One rule, with no step that takes the larger of
+two cuts, and as little else kept as possible. A probe's report carries its score on this test (`python
+tools/success_test.py`; T88).
 
 **Then `docs/STATE.md`**, then run `python tools/audit.py`. Do not reconstruct
 the state from the records; the living layer is the state.

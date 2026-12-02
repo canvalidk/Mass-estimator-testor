@@ -1,5 +1,9 @@
 # Mass estimator tester
 
+> **What success is (changed 2 Dec 2026).** Success is the true mass inside the quoted range, in the stated share of
+> simulated series, not less and not more. It is not the measured masses inside it, and where the readings fall beside
+> the range counts for nothing. [GOAL.md](GOAL.md) §0; scored by `python tools/success_test.py`.
+
 One program for every mass-estimator test. You choose a test by choosing
 settings; a recorded study is a preset file; tests that share a stage share
 its code. The design and its reasons are in [DESIGN.md](DESIGN.md).
