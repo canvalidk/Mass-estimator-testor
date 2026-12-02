@@ -43,6 +43,11 @@ def _scalar(force, acceleration, force_sd=0.1, acceleration_sd=0.02):
     return Reading([force], [acceleration], np.diag([force_sd ** 2, acceleration_sd ** 2]))
 
 
+def _mass_reading(force, acceleration=1.0):
+    """A direct reading of the mass, +- 0.1: the force to 0.1 at an acceleration known to one part in a million."""
+    return _scalar(force, acceleration, 0.1, 1e-6)
+
+
 def _ends(result):
     return [e for pair in result["intervals"] for e in pair]
 
@@ -69,23 +74,32 @@ def test_readings_of_one_body_add_and_a_zero_reading_adds_nothing():
         assert joined.M_eff == pytest.approx(whole.M_eff, abs=1e-12)
         for phi in np.linspace(0.0, 0.5 * math.pi, 23):
             assert joined.eval_k(phi) == pytest.approx(whole.eval_k(phi), rel=1e-12, abs=1e-12)
-    pair = [_scalar(5.5, 1.0), _scalar(5.6, 1.0)]
-    zero = _scalar(0.0, 0.0)
+    pair = [_mass_reading(5.5), _mass_reading(5.6)]
+    zero = _mass_reading(0.0, acceleration=0.0)
     before, after = ours37(pair), ours37(pair + [zero])
     assert after["m_eff"] == before["m_eff"] == pytest.approx(2.0, abs=1e-9)
     assert after["intervals"] == before["intervals"]
-    assert before["intervals"][0] == pytest.approx((4.80988, 6.41848), abs=1e-4)
+    assert before["intervals"][0] == pytest.approx((4.91469, 6.18531), abs=1e-4)
+    far = ours37([_mass_reading(5.0), _mass_reading(6.0)])
+    assert far["point"] == pytest.approx(5.5, abs=1e-4)
+    assert far["intervals"][0] == pytest.approx((0.0, 11.8531), abs=1e-3)
+    six = ours37([_mass_reading(5.5 + 0.02 * (i - 2.5)) for i in range(6)])["intervals"][0]
+    assert six[1] - six[0] == pytest.approx(2.0 * 1.959964 * 0.1 / math.sqrt(6.0), abs=1e-3)      # the Gaussian width
 
 
 def test_counting_every_reading_entered_lets_a_zero_reading_narrow_the_set():
-    """`count_mode="exact"` counts each reading entered. The curve is unchanged by a zero reading; the count goes
-    from 2 to 3 and the pair's set from [4.810, 6.418] to [5.347, 5.762]: a quarter of the width."""
-    pair = [_scalar(5.5, 1.0), _scalar(5.6, 1.0)]
-    zero = _scalar(0.0, 0.0)
+    """`count_mode="exact"` counts each reading entered. A zero reading leaves the curve alone and adds one to
+    that count. 5.5 and 5.6, each +- 0.1: [4.915, 6.185] becomes [5.398, 5.702], a quarter of the width. 5 and 6:
+    [0, 11.85] becomes [3.98, 7.02] with one zero reading and [5.17, 5.83] with ten."""
+    pair = [_mass_reading(5.5), _mass_reading(5.6)]
+    far = [_mass_reading(5.0), _mass_reading(6.0)]
+    zero = _mass_reading(0.0, acceleration=0.0)
+    assert ours37(pair, count_mode="exact")["intervals"][0] == pytest.approx((4.91469, 6.18531), abs=1e-4)
     out = ours37(pair + [zero], count_mode="exact")
     assert out["m_eff"] == pytest.approx(3.0)
-    assert out["intervals"][0] == pytest.approx((5.34733, 5.76171), abs=1e-4)
-    assert ours37(pair, count_mode="exact")["intervals"][0] == pytest.approx((4.80988, 6.41848), abs=1e-4)
+    assert out["intervals"][0] == pytest.approx((5.39788, 5.70212), abs=1e-4)
+    assert ours37(far + [zero], count_mode="exact")["intervals"][0] == pytest.approx((3.9788, 7.0212), abs=1e-3)
+    assert ours37(far + [zero] * 10, count_mode="exact")["intervals"][0] == pytest.approx((5.1682, 5.8318), abs=1e-3)
 
 
 def test_two_bodies_composed_before_the_cut_agree_with_main():

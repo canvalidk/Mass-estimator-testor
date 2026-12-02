@@ -100,8 +100,18 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   one; the kept set follows moderate changes of units, rotations and the swap. **Found:** a part whose count is at most
   one is left out of the composite (one scalar reading of the first body: 286.31 by T74 against 0.92), so the rule for one
   scalar reading acts on what is carried, where R-2026-11-30-1 asks for exact composition. With every reading entered
-  counted (`count_mode="exact"`), a zero reading narrows the pair's set to a quarter of its width. Not checked yet: the
-  level of the kept set.
+  counted (`count_mode="exact"`), a zero reading narrows the pair's set to a quarter of its width.
+- **Checked 2 Dec, in part, the second part of (1): the level** (T85; `../tools/cut_level.py`, `../tests/test_cut_level.py`,
+  29). With readings that share one noise shape and one size of fluke for the series, E22's theorem says the cut keeps
+  the true mass at its level at every push and every size. Derived on main: why the measured count and the closed-form
+  coefficient may stand in for the calibrated rule. Of the proof's five steps, four re-derived and one read and measured.
+  Measured with code written from the rule's statement, unit noise shape only: the lowest of 3,920 cells keeps 0.9516;
+  where the push is strong it keeps 0.9500 ± 0.0001, so the level is met with equality there and Student's coefficient
+  has no slack where every reading is strong; the last part of the allowance has (the code's coefficient is 1.8 to 4.3
+  times the calibrated one).
+  Not checked: two bodies; other shared noise shapes; mixed instruments (E22's 92.85%).
+- **Next in the order:** the code's search for the ends of the set (the two strict xfails in
+  `../tests/test_ours37_units.py`), then what ours37 breaks on.
 - **Owed:** Can's words for the 1 December clarification of the input (full 3D readings, with uncertainty stated on the
   transverse components), which E22 cites and `../rulings.md` does not hold. **Parked** (Can, 2 Dec: "we can think about
   forks later"): whether R-2026-11-30-1 also gives up uniqueness for the quoted set, as its "Decides" line says and his
@@ -705,6 +715,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, later still (Claude): T85 written at the check of E22's coverage theorem and of the rule in `met/ours37.py`:
+  `tools/cut_level.py`, `tests/test_cut_level.py` (29); the theorem index, the board's E22 row, row 20 of `GOAL.md` §5.
+  `tests/test_ours37_against_main.py` moved to the scene where each mass reading is exactly ± 0.1.
 - 2026-12-02, later (Claude): what ours37 carries checked against main's code: `tests/test_ours37_against_main.py` (7, and 1
   strict xfail: a part whose count is at most one is not composed); `problems/O18.md` (2 Dec section); row 20 of `GOAL.md` §5.
 - 2026-12-02 (Claude, at Can's word): bookkeeping after two days in which two probes and two rulings reached main by pull
