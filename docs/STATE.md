@@ -94,6 +94,14 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   matter and what a block must retain. (4) The central pages; naming another equation to follow is Can's. (5) E22 read again
   from its pin. A part counts as checked when Claude has followed the proof or computed the number independently and a test
   on main names it; the branches' own tests are evidence.
+- **Checked 2 Dec, the first part of (1): what ours37 carries** (`../tests/test_ours37_against_main.py`, 7 and 1 strict
+  xfail; `../problems/O18.md`, 2 Dec). Its curve, least and point are main's (T73, T81) on the full type; the readings of one
+  body add and a zero reading adds nothing; two bodies composed before the cut are T74's where each part's count is above
+  one; the kept set follows moderate changes of units, rotations and the swap. **Found:** a part whose count is at most
+  one is left out of the composite (one scalar reading of the first body: 286.31 by T74 against 0.92), so the rule for one
+  scalar reading acts on what is carried, where R-2026-11-30-1 asks for exact composition. With every reading entered
+  counted (`count_mode="exact"`), a zero reading narrows the pair's set to a quarter of its width. Not checked yet: the
+  level of the kept set.
 - **Owed:** Can's words for the 1 December clarification of the input (full 3D readings, with uncertainty stated on the
   transverse components), which E22 cites and `../rulings.md` does not hold. **Parked** (Can, 2 Dec: "we can think about
   forks later"): whether R-2026-11-30-1 also gives up uniqueness for the quoted set, as its "Decides" line says and his
@@ -697,6 +705,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, later (Claude): what ours37 carries checked against main's code: `tests/test_ours37_against_main.py` (7, and 1
+  strict xfail: a part whose count is at most one is not composed); `problems/O18.md` (2 Dec section); row 20 of `GOAL.md` §5.
 - 2026-12-02 (Claude, at Can's word): bookkeeping after two days in which two probes and two rulings reached main by pull
   request and three exploration branches (E20, E21, E22) went unread. The three pinned and put on the board; E20's item
   numbers listed as left on its branch; rows 19 and 20 in `GOAL.md` §5; `tests/test_ours37_units.py` (6, and 2 strict xfails).
