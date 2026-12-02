@@ -4,6 +4,7 @@ This file is **ours37c** (named 2 Dec 2026; `problems/O18.md`, `tests/test_ours3
 gone under the name ours37: `met/ours37a.py` (exploration E21's first commit), `met/ours37b.py` (its second: two
 bodies composed before the cut) and this one (the floor and the last coefficient replaced by E22's closed form).
 E22's theorems are about the one-body rule of a and b; T85, T86 and T87 are about this file's.
+`met/ours37d.py` (2 Dec, R-2026-12-02-4) is this rule without the larger-of-two step in the cut; T88.
 
 NOT the definition. Built from `explore/e21-positive-sublevel` and `explore/e22-ours37-proof`
 under `R-2026-11-30-1` (lossless un-cut object vs. lossy quoted cut) and `R-2026-11-30-2`

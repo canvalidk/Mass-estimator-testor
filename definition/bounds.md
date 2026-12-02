@@ -106,6 +106,14 @@ line is kept struck, as a premise would be.
   as a change to σ is the mistake: "changing sigma vs weighting sigma are the same… We are allowed to
   weight it" (R-2026-11-24-2; Claude made that mistake twice on 24 Nov). "Extreme
   answers are what we are trying to handle" (R-2026-11-17-1): handling them is the job.
+- **What the quoted set is for (R-2026-12-02-3, R-2026-12-02-4):** "The goal was never to make a range that would have
+  all readings inside it. The goal was to have the true mass and only the true mass inside it 95% of the time." The test
+  of a method is one count per series: pick a true mass, simulate, add errors dictated by the σ's, ask whether the
+  true mass is in the set; readings outside the set count for nothing; and it has to hold at low push and high push
+  alike ("cut 1 not working for low signal means it doesn't work"). The share is the stated one and not more ("it
+  shouldn't be over 95% either"), and a step that takes the larger of two cuts goes ("we definitely remove the
+  switch"). Claude's reading: it is asked of the quoted set, the reporting layer of R-2026-11-30-1; "only the true
+  mass" is "as little else as possible among rules at the level", which need not pick one rule (T88 (6)).
 - **Two-layer split — lossless un-cut object vs. lossy quoted cut (R-2026-11-30-1, recorded by Antigravity):**
   Exact combination (`L25`) and composition (`L5`, `L14`) belong to the un-cut evidence object (`(K(m), df)`).
   Quoting a compatibility set at a significance level is a separate, lossy reporting layer on top and is not
@@ -147,11 +155,16 @@ line is kept struck, as a premise would be.
   of π fixed by the instruments alone (L3′), or is any centre an input (O11)?
 - May the point price a null reading in (his 27 Sept position) or must it leave the point alone as
   it leaves the law (O7, Z's scope at the point)?
-- On identifying series, is the quoted width asked to cover exactly at its level in the limit, or at least at
+- ~~On identifying series, is the quoted width asked to cover exactly at its level in the limit, or at least at
   its level? The first rules out a persistent widening when readings disagree; the second allows it
   (T78 (6); `../problems/O20.md`). **23 Nov, deduced, provisional (Claude; `../problems/O14.md`):** at least. A discount is
   asked for (R-2026-11-17-3) and none can be exact at every level of disagreement. (24 Nov: at a fixed number of
-  readings. The joined test of T82 tends to the stated level as readings are added.)
+  readings. The joined test of T82 tends to the stated level as readings are added.)~~
+  Answered 2 Dec (R-2026-12-02-4): exactly, and at every push, not only in the limit: "it shouldn't be over 95%
+  either." Claude's "at least" of 23 Nov is withdrawn. Its reason ran two things together. *At the level within each
+  level of disagreement:* only a rule that does not widen is (T75 (2), (5)). *At the level over all series,* which is
+  what his test counts: a rule that widens when the readings disagree can be, if it narrows below the declared σ's
+  when they agree (T88 (2)); a rule that only widens exceeds it (T78 (6)).
 - ~~Is a result that is right at every level of disagreement and wider than the declared Gaussian calls for
   "believing the σ", or a change to σ in the sense of 17 Nov (`../problems/O20.md`; T75 (5), (6))?~~
   Answered 24 Nov (R-2026-11-24-2): it is believing the σ and weighting the result; the weighting is allowed.
@@ -182,6 +195,19 @@ line is kept struck, as a premise would be.
   ($k = 3$), a single vector reading already has $k - 1 = 2$ alignment directions ($M_{\rm eff} = 3$) and returns
   a finite set when aligned (`(4.56, 5.53)`) and widens when misaligned; `[0, ∞]` occurs only for 1D scalar
   readings ($k = 1$), which Can accepts for a 3D universe (`../problems/O14.md`, 29 Nov item 12).
+  **2 Dec (R-2026-12-02-3, R-2026-12-02-4; T88):** his test of success draws the errors from the declared σ's ("add
+  errors to those that will be dictated by the sigmas") and counts once per series. As worded that is the first
+  answer, on average over series. Claude does not take it as the answer to this question: it was said of what the
+  set is for, and both kinds of rule meet it with equality (the conditional cut, which does not widen; the
+  scale-free score, which does: T88 (2)). What it closes is the form the second answer had here: "Student's test
+  joined with the bell" is a switch and exceeds the level (T75 (6)). Without the join the second answer gives an
+  agreeing pair ± 0.64, a set narrower than the declared σ's allow on readings that agree better than expected, and
+  one mass alone on readings that agree exactly (T88 (4)). Still open, and now the one question the discount rests on.
+- At no push at all, which gives way: "the stated level and not more", or "the readings say nothing about the mass,
+  so every mass is kept"? A rule at the level leaves every mass out of one series in twenty there (T88 (5)); ours37
+  keeps every mass and is over the level by doing so. R-2026-09-29-4's words point to the second ("we become sure
+  that we don't know anything about the actual mass of the thing"); R-2026-12-02-4's to the first, said on seeing
+  ours37 over the level at every push. (2 Dec.)
 - Is a returned zero or infinite mass "a mass"? If the computed lump's point is the sum of the parts'
   points, the point of a body that did not move is infinite, and no positive value can stand in for it
   (T81 (5)). On one instrument this happens whenever the summed $\mathbf F\!\cdot\mathbf a$ is not positive: half of

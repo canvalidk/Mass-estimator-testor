@@ -46,6 +46,12 @@ how misaligned the readings are. The definition computes that amount of fluke fr
 the least fluke beyond it, and uses the amount to weight how reliable the result is. How the amount enters is what is being
 looked for (`problems/O14.md`, 24 Nov).
 
+**What success means** (R-2026-12-02-3, R-2026-12-02-4). Pick a true mass and the pushes, draw the errors from the declared
+σ's, and ask once of the series whether the true mass is in the kept set: one count per series, however many readings it
+has. That share is the stated level, neither under nor over, at every true mass, every push and every alignment, by one rule
+with no step that takes the larger of two cuts. The set keeps as little else as possible. Readings falling outside the set
+count for nothing. A probe's report carries its score on this test (`python tools/success_test.py`; T88).
+
 **Then `docs/STATE.md`**, then run `python tools/audit.py`. Do not reconstruct
 the state from the records; the living layer is the state.
 
