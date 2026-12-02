@@ -152,6 +152,14 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   only. Nothing names another equation to follow; that is Can's.
 - **Done 2 Dec, (5): the branches read again from their pins.** E20 `ca5a26a`, E21 `e7f2c37` and E22 `186066f` had not
   moved at the end of the harvest. main was at `61d0de8` throughout.
+- **The three rules under the name ours37 (2 Dec, later; at Can's word; `../problems/O18.md`; `../tests/test_ours37_versions.py`,
+  14 and 6 strict xfails).** ours37a (`../met/ours37a.py`, E21's first commit) and ours37b (`../met/ours37b.py`, its second) are
+  on main unchanged, with the branch's own tests; `../met/ours37.py` is ours37c. A letter is a rule; a repair of the code does
+  not get one. a to b: two bodies are composed before the cut. b to c: the floor grows as the count falls to one, and the last
+  coefficient is E22's closed form (5927 against a stored 1666 at one 3D reading). The three agree on the standing scenes and
+  c keeps every mass a keeps. E22's theorems are about a and b; T85 to T87 and O20's table are about c. Found in c: on
+  exactly agreeing readings at a count between 1.04 and 1.18 the code keeps every mass where the rule keeps a finite set (a
+  strict xfail, not repaired).
 - **Left by this harvest, each in its file's "What is not shown":** the likelihood-ratio step of T85's proof (measured,
   not re-derived); the limiting step of T86 (3); the sets the per-reading comparison keeps; the level for two bodies and for
   other shared noise shapes; in the code, the composite with a part whose count is at most one and sizes whose squares
@@ -763,6 +771,10 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, later (Claude, at Can's word): `met/ours37a.py` and `met/ours37b.py` taken across unchanged from exploration
+  E21's two commits, with its tests; `met/ours37.py` named ours37c in its head; `tests/test_ours37_versions.py`; `problems/O18.md`
+  (2 Dec, later), row 20 of `GOAL.md` §5, the board's E21 and E22 rows, T85 and T87 (tags only). On branch
+  `claude/ours37-versions-2026-12-02`.
 - 2026-12-02, 14:24 (Claude, at Can's word, "merge please"): `claude/intake-2026-12-02` merged into main, eleven commits,
   fast-forward from `61d0de8`.
 - 2026-12-02, later (Claude): the central pages: `problems/O20.md` (the E13 output as one body, against the rows),

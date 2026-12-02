@@ -1,5 +1,10 @@
 """ours37: two-layer purely positive-domain Door B2 probe (E21 + E22 common-geometry proof).
 
+This file is **ours37c** (named 2 Dec 2026; `problems/O18.md`, `tests/test_ours37_versions.py`). Three rules have
+gone under the name ours37: `met/ours37a.py` (exploration E21's first commit), `met/ours37b.py` (its second: two
+bodies composed before the cut) and this one (the floor and the last coefficient replaced by E22's closed form).
+E22's theorems are about the one-body rule of a and b; T85, T86 and T87 are about this file's.
+
 NOT the definition. Built from `explore/e21-positive-sublevel` and `explore/e22-ours37-proof`
 under `R-2026-11-30-1` (lossless un-cut object vs. lossy quoted cut) and `R-2026-11-30-2`
 (single/common-instrument scope). Nothing in `definition/equation.md` is changed.
