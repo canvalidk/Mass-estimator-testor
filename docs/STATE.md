@@ -112,11 +112,12 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   Not checked: two bodies; other shared noise shapes; mixed instruments (E22's 92.85%).
 - **Next in the order:** the code's search for the ends of the set (the two strict xfails in
   `../tests/test_ours37_units.py`), then what ours37 breaks on.
-- **R-2026-12-02-1 (Can, 2 Dec):** every reading is 3D, and a one-direction experiment states its perpendicular
-  components as zero to a stated accuracy. This is the clarification E22 cites. Owed by Claude: L8, L18, `definition/type.md`
-  and G11 restated on it; until then the pages still carry a declared subspace. What it moves today: one scalar reading
-  (every mass kept; the part left out of a composite) is outside the input type, and the composite's switch at a count of
-  one is left for weak 3D readings. **Parked** (Can, 2 Dec: "we can think about
+- **R-2026-12-02-1 and R-2026-12-02-2 (Can, 2 Dec):** a result restricted to 3D readings is one the project is happy to
+  show; it is a scope the work may take, not a requirement on the input ("we are okay with either version"). In that scope
+  a one-direction experiment states its perpendicular components as zero to a stated accuracy. This is the clarification
+  E22 cites. The declared subspace stays in the type and no premise is restated. What it moves: a claim (the level, the
+  composite) may be stated for 3D readings only; on one scalar reading the rule still returns every mass and a point, and
+  nothing more is owed there. The composite's switch at a count of one remains for weak 3D readings. **Parked** (Can, 2 Dec: "we can think about
   forks later"): whether R-2026-11-30-1 also gives up uniqueness for the quoted set, as its "Decides" line says and his
   quoted words do not.
 
@@ -718,8 +719,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
-- 2026-12-02, noon (Claude, at Can's word): R-2026-12-02-1 recorded: every reading is 3D; `definition/bounds.md`; the open
-  table's L18 row. The premises and the type are not yet restated on it.
+- 2026-12-02, noon (Claude, at Can's word): R-2026-12-02-1 and, minutes later, R-2026-12-02-2, which qualifies it: 3D-only is
+  a restriction granted, not a requirement; the first entry's "Replaces" line was Claude's over-reading. `definition/bounds.md`;
+  the open table's L18 row. No premise restated.
 - 2026-12-02, later still (Claude): T85 written at the check of E22's coverage theorem and of the rule in `met/ours37.py`:
   `tools/cut_level.py`, `tests/test_cut_level.py` (29); the theorem index, the board's E22 row, row 20 of `GOAL.md` §5.
   `tests/test_ours37_against_main.py` moved to the scene where each mass reading is exactly ± 0.1.
