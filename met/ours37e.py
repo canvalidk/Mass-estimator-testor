@@ -29,8 +29,8 @@ Exact deterministic evaluation:
     any correlation `rho in (-1, 1)`), `K(m) - k_min` given `(T, z)` reduces to an exact piecewise-
     quadratic threshold `w*(z)` on `chi2_{n-1}` integrated deterministically in 1D (closed-form
     `norm_cdf` for `n = 1`; active boundary-layer Gauss-Legendre quadrature for `n >= 2`). Zero Monte
-    Carlo noise, ~12-digit accuracy, pure Python 3 stdlib.
-  - On genuinely heterogeneous mixed-instrument covariances, falls back automatically to the exact
+    Carlo draws. NumPy/SciPy can integrate the quadrature nodes together.
+  - On genuinely heterogeneous mixed-instrument covariances, estimates the tail by seeded simulation using the
     per-reading orthogonal conditional split `(U_i(m), V_i(m))` (`V_i ~ N(0, I_{k_i})`), matching
     `met/conditional_lr.py` (`null="gaussian"`, `domain="positive"`).
 
@@ -40,30 +40,28 @@ What follows from the rule as written (honest trade-offs; see T88 and `definitio
     extra-mass arc among the exact rules measured in `T88 (6)`.
   - Never collapses to a single point `{m*}` on exact agreement (`k = 0`), and works down to a single
     1D scalar reading (`n = 1`).
-  - Does NOT widen when strong-push readings disagree (`5` and `6`, each ± 0.1, come out `5.5 ± 0.14`,
-    same width as `5.5` and `5.6`); whether R-2026-11-17-3 still stands beside R-2026-12-02-5 is open.
+  - Disagreement widening was dropped as a requirement in the exploration request.
   - At `push = 0`, exact `0.95` leaves each mass out of 1 in 20 series (`T88 (5)`; open against
     R-2026-09-29-4), while remaining never empty (`m*` always has `p = 1`).
   - Exact `(0, 0)` readings are excluded from `n` so exact `L20` (`0/0`) neutrality holds; a tiny
     non-zero reading `(1e-9, 1e-9)` increments `n` (`T83 (2)` discontinuity at exact zero).
 
-Zero external dependencies (pure Python 3 stdlib).
+NumPy and SciPy accelerate the numerical work when installed. Single-case calls also run with the standard library.
 """
 import math
 import random
+from functools import lru_cache
 
 from met.ours34 import (
     Reading,
     _SpanPre,
     _dot,
-    _gauss_legendre_01,
     _orthonormal_basis,
     _solve_spd_small,
     adapt_reading,
     chi2_sf,
     classify_shape,
     isotropic,
-    norm_cdf,
     scalar,
 )
 from met.ours37 import (
@@ -73,193 +71,11 @@ from met.ours37 import (
     declared_scale,
 )
 
-_GL_X, _GL_W = _gauss_legendre_01(24)
-_INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
+from met.ours37e_evidence import accelerate_evidence, prepare_evidence
+from met.ours37e_clr import chi2_tail, clr_keeps_arc, exact_clr_p_arc, exact_clr_p_arc_many
+
 _HALF_PI = 0.5 * math.pi
 _QUARTER_PI = 0.25 * math.pi
-
-
-# =============================================================================
-# Exact Deterministic 1D Gaussian CLR Null (Common 2x2 Noise Geometry)
-# =============================================================================
-
-def _integrate_parabola_chi2(a, b, r_lo, r_hi, q_scale, df):
-    """Integrate phi(z) * P(chi2_df >= q_scale * (r_hi - z) * (z - r_lo)) over [a, b].
-
-    Uses exact active boundary-layer clipping where `w(z) <= w_cut(df)` so accuracy holds
-    uniformly from `tau = 0` up to `tau = 1e30` without quadrature degradation.
-    """
-    aa = max(a, -12.0)
-    bb = min(b, 12.0)
-    if bb <= aa + 1e-15:
-        return 0.0
-
-    # Above w_cut, chi2_sf(w, df) < 1e-15
-    w_cut = df + 12.0 * math.sqrt(2.0 * df) + 80.0
-    half_len = 0.5 * (r_hi - r_lo)
-    ratio = w_cut / q_scale
-    rem = half_len * half_len - ratio
-
-    sub_intervals = []
-    if rem <= 0.0:
-        sub_intervals.append((aa, bb))
-    else:
-        delta = math.sqrt(rem)
-        # Cancellation-free width of each active boundary layer from r_lo and r_hi
-        h = ratio / (half_len + delta)
-        left_hi = min(bb, r_lo + h)
-        right_lo = max(aa, r_hi - h)
-        if left_hi > aa + 1e-15:
-            sub_intervals.append((aa, left_hi))
-        if right_lo < bb - 1e-15:
-            sub_intervals.append((right_lo, bb))
-
-    # Split wide subintervals at Gaussian landmarks {-4, 0, 4} and near endpoint cusps
-    refined = []
-    for lo, hi in sub_intervals:
-        cuts = [x for x in (-4.0, 0.0, 4.0) if lo < x < hi]
-        # Extra near-cusp split if interval touches r_lo or r_hi (handles w^(df/2) derivative for odd df)
-        span = hi - lo
-        if abs(lo - r_lo) <= 1e-12 * max(1.0, abs(r_lo)) and span > 1e-9:
-            cuts.append(lo + 0.15 * span)
-        if abs(hi - r_hi) <= 1e-12 * max(1.0, abs(r_hi)) and span > 1e-9:
-            cuts.append(hi - 0.15 * span)
-        pts = sorted({lo, hi, *cuts})
-        for i in range(len(pts) - 1):
-            if pts[i + 1] > pts[i] + 1e-15:
-                refined.append((pts[i], pts[i + 1]))
-
-    total = 0.0
-    for lo, hi in refined:
-        span = hi - lo
-        acc = 0.0
-        for gx, gw in zip(_GL_X, _GL_W):
-            z = lo + span * gx
-            w_val = q_scale * (r_hi - z) * (z - r_lo)
-            sf = 1.0 if w_val <= 0.0 else chi2_sf(w_val, df)
-            acc += gw * math.exp(-0.5 * z * z) * sf
-        total += span * _INV_SQRT_2PI * acc
-    return total
-
-
-def exact_clr_p_arc(obs, tau, theta0, theta_arc, n):
-    """Exact Gaussian CLR p-value on a common-geometry physical arc of length `theta_arc` in (0, pi].
-
-    Parameters
-    ----------
-    obs : float
-        Observed likelihood-ratio rise `K(theta0) - k_min >= 0`.
-    tau : float
-        Along-line signal energy `|T(theta0)|^2 >= 0`.
-    theta0 : float
-        Candidate angle inside `[0, theta_arc]`.
-    theta_arc : float
-        Angular length of the physical mass cone `[0, inf]` in whitened space (`pi/2` for
-        uncorrelated `(F, a)` noise; `arccos(-rho)` for correlation `rho`).
-    n : int
-        Total non-zero component count (`sum k_i >= 1`).
-
-    Returns
-    -------
-    float
-        Exact conditional p-value `P(D_null >= obs | T)` in `[0, 1]`.
-    """
-    if obs <= 0.0 or n <= 0:
-        return 1.0
-    if not math.isfinite(obs):
-        return 0.0
-
-    c = float(obs)
-    tau = max(0.0, float(tau))
-    sqrt_tau = math.sqrt(tau)
-    eps = 1e-14
-
-    theta_arc = max(eps, min(math.pi, float(theta_arc)))
-    alpha = max(0.0, min(theta_arc, float(theta0)))
-    beta = math.pi - theta_arc + alpha  # in [pi - theta_arc, pi]
-
-    at_alpha_zero = alpha <= eps
-    at_beta_pi = (math.pi - beta) <= eps
-
-    def bound_roots(ang):
-        """Cancellation-free roots (r_lo, r_hi) of Q(cot(ang)) = -(z - r_lo)*(z - r_hi) = 0."""
-        s = math.sin(ang)
-        cs = math.cos(ang)
-        rad = math.sqrt(c + tau)
-        if cs >= 0.0:
-            r_hi = (sqrt_tau * cs + rad) / s
-            r_lo = -(c / s + tau * s) / (rad + sqrt_tau * cs)
-        else:
-            r_lo = (sqrt_tau * cs - rad) / s
-            r_hi = (c / s + tau * s) / (rad - sqrt_tau * cs)
-        return r_lo, r_hi
-
-    q_vert = (c + tau) / c
-    r_v = math.sqrt(c)
-
-    # Each active piece is (a, b, r_lo, r_hi, q_scale) where w*(z) = q_scale*(r_hi - z)*(z - r_lo) > 0
-    if at_alpha_zero and at_beta_pi:
-        segs = [(-r_v, r_v, -r_v, r_v, q_vert)]
-    elif at_alpha_zero:
-        r_lo, r_hi = bound_roots(beta)
-        if tau <= 1e-30:
-            segs = [(r_lo, r_hi, r_lo, r_hi, 1.0)]
-        else:
-            u_lo = math.cos(beta) / math.sin(beta)
-            z2 = -c * u_lo / sqrt_tau
-            raw = [
-                (r_lo, min(r_hi, z2), r_lo, r_hi, 1.0),
-                (max(-r_v, z2), r_v, -r_v, r_v, q_vert),
-            ]
-            segs = [s for s in raw if s[1] > s[0] + 1e-15]
-    elif at_beta_pi:
-        r_lo, r_hi = bound_roots(alpha)
-        if tau <= 1e-30:
-            segs = [(r_lo, r_hi, r_lo, r_hi, 1.0)]
-        else:
-            u_hi = math.cos(alpha) / math.sin(alpha)
-            z1 = -c * u_hi / sqrt_tau
-            raw = [
-                (-r_v, min(r_v, z1), -r_v, r_v, q_vert),
-                (max(r_lo, z1), r_hi, r_lo, r_hi, 1.0),
-            ]
-            segs = [s for s in raw if s[1] > s[0] + 1e-15]
-    else:
-        r_hi_lo, r_hi_hi = bound_roots(alpha)
-        r_lo_lo, r_lo_hi = bound_roots(beta)
-        if tau <= 1e-30:
-            if math.sin(alpha) >= math.sin(beta):
-                segs = [(r_hi_lo, r_hi_hi, r_hi_lo, r_hi_hi, 1.0)]
-            else:
-                segs = [(r_lo_lo, r_lo_hi, r_lo_lo, r_lo_hi, 1.0)]
-        else:
-            u_hi = math.cos(alpha) / math.sin(alpha)
-            u_lo = math.cos(beta) / math.sin(beta)
-            z1 = -c * u_hi / sqrt_tau
-            z2 = -c * u_lo / sqrt_tau
-            zmid = 0.5 * (z1 + z2)
-            raw = [
-                (-r_v, min(r_v, z1), -r_v, r_v, q_vert),
-                (max(r_hi_lo, z1), min(r_hi_hi, zmid), r_hi_lo, r_hi_hi, 1.0),
-                (max(r_lo_lo, zmid), min(r_lo_hi, z2), r_lo_lo, r_lo_hi, 1.0),
-                (max(-r_v, z2), r_v, -r_v, r_v, q_vert),
-            ]
-            segs = [s for s in raw if s[1] > s[0] + 1e-15]
-
-    if not segs:
-        return 1.0
-
-    z_lo = segs[0][0]
-    z_hi = segs[-1][1]
-    # Regions z <= z_lo and z >= z_hi have w*(z) <= 0, so P(chi2_{n-1} >= w*(z)) = 1
-    p = norm_cdf(z_lo) + norm_cdf(-z_hi)
-    if n <= 1:
-        return min(1.0, max(0.0, p))
-
-    df = n - 1
-    for a, b, r_lo, r_hi, q_scale in segs:
-        p += _integrate_parabola_chi2(a, b, r_lo, r_hi, q_scale, df)
-    return min(1.0, max(0.0, p))
 
 
 # =============================================================================
@@ -284,6 +100,8 @@ def _analyze_common_geometry(ev):
       - `e_tot`: total whitened reading energy `sum |zW|^2`
       - `r_f`, `theta_arc`: whitened arc parameters (only if `is_common`)
     """
+    if hasattr(ev, "clr_geometry"):
+        return ev.clr_geometry()
     if getattr(ev, "_composite_parts", None) is not None:
         p1, p2 = ev._composite_parts
         return {
@@ -350,6 +168,8 @@ def _analyze_common_geometry(ev):
 
 
 def _component_count(ev):
+    if hasattr(ev, "clr_geometry"):
+        return ev.n
     if getattr(ev, "_composite_parts", None) is not None:
         p1, p2 = ev._composite_parts
         return _component_count(p1) + _component_count(p2)
@@ -381,6 +201,7 @@ def _ensure_het_cache(ev, geom, scan_grid=37):
     grid_phis = tuple(_HALF_PI * i / (scan_grid - 1) for i in range(scan_grid))
     grid_pq = tuple((math.sin(ph), math.cos(ph)) for ph in grid_phis)
     terms_info = []
+    bases = {}
     for pre, sw in ev._exact_terms:
         k = pre.k
         m2k = 2 * k
@@ -388,18 +209,21 @@ def _ensure_het_cache(ev, geom, scan_grid=37):
         ba = pre.bf if sw else pre.ba
         gff, gaa, gfa, _ = _term_blocks(pre, sw)
         gsym = tuple(tuple(gfa[i][j] + gfa[j][i] for j in range(k)) for i in range(k))
-        q_grid = []
-        for ps, qc in grid_pq:
-            cols = [tuple(ps * bf[j][t] + qc * ba[j][t] for t in range(m2k)) for j in range(k)]
-            q_grid.append(tuple(_orthonormal_basis(cols)))
-        terms_info.append((pre, k, m2k, bf, ba, gff, gaa, gsym, tuple(q_grid)))
+        design = (bf, ba)
+        if design not in bases:
+            q_grid = []
+            for ps, qc in grid_pq:
+                cols = [tuple(ps * bf[j][t] + qc * ba[j][t] for t in range(m2k)) for j in range(k)]
+                q_grid.append(tuple(_orthonormal_basis(cols)))
+            bases[design] = tuple(q_grid)
+        terms_info.append((pre, k, m2k, bf, ba, gff, gaa, gsym, bases[design]))
     cache = {"scan_grid": scan_grid, "grid_phis": grid_phis, "terms": tuple(terms_info)}
     geom["_het_cache"] = cache
     return cache
 
 
 def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=2026120237, scan_grid=37):
-    """Exact Gaussian conditional LR p-value for general mixed-covariance readings.
+    """Seeded finite-draw evaluation of the Gaussian conditional LR tail for mixed instruments.
 
     Matches `met/conditional_lr.py` (`null="gaussian"`, `domain="positive"`): at candidate angle
     `phi0`, splits each non-zero reading's whitened vector `zW` into its along-line projection
@@ -416,6 +240,8 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
     cache = _ensure_het_cache(ev, geom, scan_grid=scan_grid)
     grid_phis = cache["grid_phis"]
     p0, q0 = math.sin(phi0), math.cos(phi0)
+    curvature = sum(pre.eval_phi_pq(q0, p0)[2] if sw else pre.eval_phi_pq(p0, q0)[2]
+                    for pre, sw in ev._exact_terms)
 
     term_prep = []
     for pre, k, m2k, bf, ba, gff, gaa, gsym, q_grid in cache["terms"]:
@@ -442,6 +268,15 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
 
         term_prep.append((k, m2k, tuple(base), tuple(Q_perp), bf, ba, gff, gaa, gsym, q_grid))
 
+    # Both paths use the same conditional draws and local/coarse fit searches.
+    if draws > 0:
+        try:
+            from met.ours37e_mixed import batched_tail
+        except ImportError:
+            pass
+        else:
+            return batched_tail(cache, term_prep, obs, draws, seed, phi0, curvature)
+
     def eval_draw_exact(z_draws, ph):
         ps, qc = math.sin(ph), math.cos(ph)
         pp, pq, qq = ps * ps, ps * qc, qc * qc
@@ -450,9 +285,26 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
             G = [[pp * gff[i][j] + pq * gsym[i][j] + qq * gaa[i][j] for j in range(k)] for i in range(k)]
             bvec = [math.fsum((ps * bf[j][t] + qc * ba[j][t]) * zd[t] for t in range(m2k)) for j in range(k)]
             alpha = _solve_spd_small(G, bvec)
-            quad = math.fsum(bvec[j] * alpha[j] for j in range(k))
-            tot += max(0.0, en - quad)
+            # Direct residual remains resolved at a strong push.
+            tot += math.fsum((zd[t] - math.fsum((ps * bf[j][t] + qc * ba[j][t]) * alpha[j]
+                                                 for j in range(k))) ** 2 for t in range(m2k))
         return tot
+
+    def polish(z_draws, lo, hi):
+        c_pt = hi - invphi * (hi - lo)
+        d_pt = lo + invphi * (hi - lo)
+        fc = eval_draw_exact(z_draws, c_pt)
+        fd = eval_draw_exact(z_draws, d_pt)
+        for _ in range(14):
+            if fc < fd:
+                hi, d_pt, fd = d_pt, c_pt, fc
+                c_pt = hi - invphi * (hi - lo)
+                fc = eval_draw_exact(z_draws, c_pt)
+            else:
+                lo, c_pt, fc = c_pt, d_pt, fd
+                d_pt = lo + invphi * (hi - lo)
+                fd = eval_draw_exact(z_draws, d_pt)
+        return min(fc, fd, eval_draw_exact(z_draws, 0.5 * (lo + hi)))
 
     rng = random.Random(seed)
     step = grid_phis[1] - grid_phis[0]
@@ -476,7 +328,7 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
 
         # Fast grid scan using orthonormal bases Q_grid (k dot products per reading per grid point)
         best_i = 0
-        best_k = k0_draw
+        best_k = math.inf
         for gi in range(scan_grid):
             ktot = 0.0
             for (*_, q_grid), (zd, en) in zip(term_prep, z_draws):
@@ -484,7 +336,13 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
                 for qvec in q_grid[gi]:
                     proj = _dot(qvec, zd)
                     quad += proj * proj
-                ktot += max(0.0, en - quad)
+                residual = max(0.0, en - quad)
+                if en > 1e8 and residual < 1e-6 * en:
+                    basis = q_grid[gi]
+                    projs = [_dot(qvec, zd) for qvec in basis]
+                    residual = math.fsum((z - math.fsum(c * q[t] for c, q in zip(projs, basis))) ** 2
+                                         for t, z in enumerate(zd))
+                ktot += residual
             if ktot < best_k:
                 best_k = ktot
                 best_i = gi
@@ -497,20 +355,14 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
         # Local golden-section polish around best grid bracket
         lo = max(0.0, grid_phis[best_i] - step)
         hi = min(_HALF_PI, grid_phis[best_i] + step)
-        c_pt = hi - invphi * (hi - lo)
-        d_pt = lo + invphi * (hi - lo)
-        fc = eval_draw_exact(z_draws, c_pt)
-        fd = eval_draw_exact(z_draws, d_pt)
-        for _ in range(14):
-            if fc < fd:
-                hi, d_pt, fd = d_pt, c_pt, fc
-                c_pt = hi - invphi * (hi - lo)
-                fc = eval_draw_exact(z_draws, c_pt)
-            else:
-                lo, c_pt, fc = c_pt, d_pt, fd
-                d_pt = lo + invphi * (hi - lo)
-                fd = eval_draw_exact(z_draws, d_pt)
-        k_least = min(best_k, fc, fd, eval_draw_exact(z_draws, 0.5 * (lo + hi)))
+        # The conditional generating angle is a feasible fit even when the
+        # entire coarse grid misses its basin. Search both sides of it on the
+        # local angular scale, which shrinks with the fitted signal.
+        radius = min(step, 2 * math.sqrt(k0_draw / curvature)) if curvature > 0 else step
+        k_least = min(best_k, polish(z_draws, max(0., phi0 - radius),
+                                     min(_HALF_PI, phi0 + radius)))
+        if k0_draw - k_least < threshold:
+            k_least = min(k_least, polish(z_draws, lo, hi))
         if (k0_draw - k_least) >= threshold:
             ge += 1
 
@@ -523,12 +375,12 @@ def _heterogeneous_clr_p(ev, phi0, k_min, geom=None, *, draws=399, seed=20261202
 
 def _extract_evidence(obj, *, grid=361):
     if isinstance(obj, Evidence):
-        return obj
+        return accelerate_evidence(obj)
     if isinstance(obj, dict) and "state" in obj and isinstance(obj["state"], Evidence):
-        return obj["state"]
+        return accelerate_evidence(obj["state"])
     if isinstance(obj, dict) and "evidence" in obj and isinstance(obj["evidence"], Evidence):
-        return obj["evidence"]
-    return Evidence.from_readings(obj, grid=grid, count_mode="exact")
+        return accelerate_evidence(obj["evidence"])
+    return prepare_evidence(obj, grid=grid)
 
 
 def _inf_conv_mass_with_split(e1, e2, M, m1_cands, m2_cands, empty1, empty2):
@@ -606,33 +458,41 @@ def lump_evidence(first, second, *, grid=361):
     empty2 = n2 == 0
     phi_grid = tuple(_HALF_PI * i / (grid - 1) for i in range(grid))
 
-    def _chart_mass(e):
+    def _chart_mass(e, empty):
+        if empty:
+            return e.scale
         pt = e.extrema()[0]
         return pt if 0.0 < pt < math.inf else e.scale
 
-    chart = _chart_mass(e1) + _chart_mass(e2)
+    chart = _chart_mass(e1, empty1) + _chart_mass(e2, empty2)
     if empty1 or empty2:
         # Either body having zero information leaves M = m1 + m2 completely unconstrained (K1 □ 0 = k_min_other, flat)
         k_const = 0.0 if (empty1 and empty2) else (e2.extrema()[1] if empty1 else e1.extrema()[1])
         ev = Evidence(phi_grid, tuple(k_const for _ in phi_grid), float(n1 + n2), scale=chart)
+        ev._extrema_cache = (chart, k_const, k_const, True, (0.0, math.inf))
         ev._composite_parts = (e1, e2)
         return ev
 
     m1_mins = e1.extrema()[4]
     m2_mins = e2.extrema()[4]
 
-    def exact_k(phi, _e1=e1, _e2=e2, _m1=m1_mins, _m2=m2_mins, _chart=chart):
+    @lru_cache(maxsize=1024)
+    def split_at_mass(mass):
+        return _inf_conv_mass_with_split(e1, e2, mass, m1_mins, m2_mins, False, False)
+
+    def exact_k(phi):
         if phi <= 0.0:
             M = 0.0
         elif phi >= _HALF_PI - 1e-15:
             M = math.inf
         else:
-            M = _chart * math.tan(phi)
-        return _inf_conv_mass_with_split(_e1, _e2, M, _m1, _m2, False, False)[0]
+            M = chart * math.tan(phi)
+        return split_at_mass(M)[0]
 
     K_comp = tuple(exact_k(phi) for phi in phi_grid)
     ev = Evidence(phi_grid, K_comp, float(n1 + n2), (), exact_k, scale=chart)
     ev._composite_parts = (e1, e2)
+    ev._split_at_mass = split_at_mass
     return ev
 
 
@@ -644,16 +504,39 @@ def common_force_evidence(first, second, *, grid=361):
     ev = comp_sw.swapped()
     ev._composite_parts = None  # Use explicit L4 dual path via `common_force`
     ev._common_force_parts = (e1, e2)
+    ev._common_force_dual = comp_sw
     return ev
 
 
-def _draw_common_body_null(rng, theta0, theta_arc, tau, n):
-    """Draw `(A, B, C, k_min)` of a common-geometry body in its whitened arc frame."""
-    z = rng.gauss(0.0, 1.0)
-    w = math.fsum(rng.gauss(0.0, 1.0) ** 2 for _ in range(n - 1)) if n > 1 else 0.0
+def _force_dual(evidence):
+    """Return the total-mass evidence in reciprocal units, including for older states."""
+    dual = getattr(evidence, "_common_force_dual", None)
+    if dual is None:
+        left, right = evidence._common_force_parts
+        dual = lump_evidence(left.swapped(), right.swapped(), grid=len(evidence.phi_grid))
+        evidence._common_force_dual = dual
+    return dual
+
+
+def _draw_two_body_noise(n1, n2, draws, seed):
+    """Reuse the original interleaved Gaussian draw stream at every candidate mass."""
+    rng = random.Random(seed)
+
+    def draw(n):
+        z = rng.gauss(0.0, 1.0)
+        w = math.fsum(rng.gauss(0.0, 1.0) ** 2 for _ in range(n - 1))
+        return z, w
+
+    return tuple((draw(n1), draw(n2)) for _ in range(draws))
+
+
+_two_body_noise = lru_cache(maxsize=8)(_draw_two_body_noise)
+
+
+def _common_body_null(z, w, sn, cs, theta_arc, tau):
+    """Transform a standard normal and residual energy into the drawn body's curve."""
     SS = z * z + w
     ST = z * math.sqrt(max(0.0, tau))
-    sn, cs = math.sin(theta0), math.cos(theta0)
     A = cs * cs * SS + 2.0 * cs * sn * ST + sn * sn * tau
     B = sn * sn * SS - 2.0 * sn * cs * ST + cs * cs * tau
     C = -cs * sn * SS + (cs * cs - sn * sn) * ST + sn * cs * tau
@@ -674,20 +557,8 @@ def _draw_common_body_null(rng, theta0, theta_arc, tau, n):
     return A, B, C, k_min
 
 
-def _k_draw_at_mass(A, B, C, m, scale, r_f, theta_arc):
-    """Evaluate drawn body's curve at physical mass `m`."""
-    if m <= 0.0:
-        return A
-    if math.isinf(m):
-        sn, cs = math.sin(theta_arc), math.cos(theta_arc)
-        return A * cs * cs + B * sn * sn - 2.0 * C * sn * cs
-    phi = math.atan(m / scale)
-    th = _theta_of_phi(phi, r_f, theta_arc)
-    sn, cs = math.sin(th), math.cos(th)
-    return max(0.0, A * cs * cs + B * sn * sn - 2.0 * C * sn * cs)
-
-
-def _two_body_lump_p(e1, e2, M, k1_min, k2_min, g1, g2, *, draws=299, seed=2026120299):
+def _two_body_lump_p(e1, e2, M, k1_min, k2_min, g1, g2, *, draws=299, seed=2026120299,
+                     split_at_mass=None):
     """Two-body conditional LR p-value for total mass `M = m1 + m2` (T74 (6) plug-in optimal split).
 
     At candidate total `M`, finds the optimal split `(m1*, M - m1*)` achieving `(K1 □ K2)(M)`.
@@ -695,9 +566,10 @@ def _two_body_lump_p(e1, e2, M, k1_min, k2_min, g1, g2, *, draws=299, seed=20261
     and compares `(K1_draw □ K2_draw)(M) - k1_draw_min - k2_draw_min` against the observed rise
     `(K1 □ K2)(M) - k1_min - k2_min`.
     """
-    m1_mins = e1.extrema()[4]
-    m2_mins = e2.extrema()[4]
-    k_M, m1s = _inf_conv_mass_with_split(e1, e2, M, m1_mins, m2_mins, False, False)
+    if split_at_mass is None:
+        k_M, m1s = _inf_conv_mass_with_split(e1, e2, M, e1.extrema()[4], e2.extrema()[4], False, False)
+    else:
+        k_M, m1s = split_at_mass(M)
     obs = max(0.0, k_M - (k1_min + k2_min))
     if obs <= 1e-13 * max(1.0, k_M):
         return 1.0
@@ -737,7 +609,6 @@ def _two_body_lump_p(e1, e2, M, k1_min, k2_min, g1, g2, *, draws=299, seed=20261
                 and k2_0 > 100.0 and k2_inf > 100.0):
             return chi2_sf(obs, 1)
 
-        rng = random.Random(seed)
         tol = 1e-9 * max(1.0, obs)
         invphi = 0.5 * (math.sqrt(5.0) - 1.0)
         ge = 0
@@ -745,23 +616,44 @@ def _two_body_lump_p(e1, e2, M, k1_min, k2_min, g1, g2, *, draws=299, seed=20261
         ratio1 = M / s1
         ratio2 = M / s2
 
-        for _ in range(draws):
-            A1, B1, C1, d1_min = _draw_common_body_null(rng, th1, arc1, tau1, n1)
-            A2, B2, C2, d2_min = _draw_common_body_null(rng, th2, arc2, tau2, n2)
+        noise = (_draw_two_body_noise(n1, n2, draws, seed) if seed is None else
+                 _two_body_noise(n1, n2, draws, bytes(seed) if isinstance(seed, bytearray) else seed))
+        sn1, cs1, sn2, cs2 = math.sin(th1), math.cos(th1), math.sin(th2), math.cos(th2)
+        first = [_common_body_null(z, w, sn1, cs1, arc1, tau1) for (z, w), _ in noise]
+        second = [_common_body_null(z, w, sn2, cs2, arc2, tau2) for _, (z, w) in noise]
+        u_cands = [j / 24.0 for j in range(25)]
+        if M > 0.0 and 0.0 < m1s / M < 1.0:
+            u_cands.append(m1s / M)
+            u_cands.sort()
+
+        if M > 0.0 and draws >= 32 and math.isfinite(ratio1) and math.isfinite(ratio2):
+            try:
+                import numpy as np
+            except ImportError:
+                pass
+            else:
+                from met._ours37e_lump import count_exceedances
+                ge = count_exceedances(np, first, second, ratio1, ratio2, rf1, rf2,
+                                       arc1, arc2, u_cands, obs - tol)
+                return (1.0 + ge) / (draws + 1.0)
+
+        @lru_cache(maxsize=1024)
+        def axes(u):
+            theta1 = _theta_of_phi(math.atan(u * ratio1), rf1, arc1)
+            theta2 = _theta_of_phi(math.atan((1.0 - u) * ratio2), rf2, arc2)
+            return math.sin(theta1), math.cos(theta1), math.sin(theta2), math.cos(theta2)
+
+        for (A1, B1, C1, d1_min), (A2, B2, C2, d2_min) in zip(first, second):
             if M <= 0.0:
                 dk_M = A1 + A2
             else:
                 def f_u(u):
-                    v1 = _k_draw_at_mass(A1, B1, C1, u * ratio1, 1.0, rf1, arc1)
-                    v2 = _k_draw_at_mass(A2, B2, C2, (1.0 - u) * ratio2, 1.0, rf2, arc2)
+                    sn1, cs1, sn2, cs2 = axes(u)
+                    v1 = max(0.0, A1 * cs1 * cs1 + B1 * sn1 * sn1 - 2.0 * C1 * sn1 * cs1)
+                    v2 = max(0.0, A2 * cs2 * cs2 + B2 * sn2 * sn2 - 2.0 * C2 * sn2 * cs2)
                     return v1 + v2
 
                 # Coarse 24-pt scan + candidate best points + golden section
-                u_cands = [j / 24.0 for j in range(25)]
-                u_opt_obs = m1s / M
-                if 0.0 < u_opt_obs < 1.0:
-                    u_cands.append(u_opt_obs)
-                u_cands.sort()
                 best_i = 0
                 best_v = math.inf
                 for i, uc in enumerate(u_cands):
@@ -798,6 +690,12 @@ def _two_body_lump_p(e1, e2, M, k1_min, k2_min, g1, g2, *, draws=299, seed=20261
 # Core p-value Evaluator & Adaptive Unit-Free Interval Extractor
 # =============================================================================
 
+def _along_energy(ev, phi, geom, k_val):
+    if hasattr(ev, "along_energy"):
+        return ev.along_energy(phi)
+    return max(0.0, geom["e_tot"] - k_val)
+
+
 def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237):
     """Exact Gaussian CLR p-value at chart angle `phi in [0, pi/2]` for a single body."""
     n = geom["n"]
@@ -808,7 +706,7 @@ def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237):
     if obs <= 1e-13 * max(1.0, k_val):
         return 1.0
     if geom["is_common"]:
-        tau = max(0.0, geom["e_tot"] - k_val)
+        tau = _along_energy(ev, phi, geom, k_val)
         th0 = _theta_of_phi(phi, geom["r_f"], geom["theta_arc"])
         return exact_clr_p_arc(obs, tau, th0, geom["theta_arc"], n)
     return _heterogeneous_clr_p(ev, phi, k_min, geom=geom, draws=draws, seed=seed)
@@ -816,6 +714,8 @@ def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237):
 
 def _curv_at_phi(ev, phi):
     """Estimate local curvature `C(phi) = K''(phi)/2` around a local minimum for adaptive bracketing."""
+    if hasattr(ev, "curvature"):
+        return max(1e-30, ev.curvature(phi))
     if ev._exact_terms:
         p_s, q_c = math.sin(phi), math.cos(phi)
         c_sum = 0.0
@@ -926,37 +826,65 @@ def _kept_angle_intervals_half(ev, is_kept, alpha, *, scan_points=91, rel_tol=1e
 # Public Layer-2 Reporting API
 # =============================================================================
 
-def p_value(readings, mass, *, scale=None, grid=361, draws=799, seed=2026120237):
-    """Exact Gaussian CLR p-value of candidate `mass in [0, inf]`."""
-    ev = readings if isinstance(readings, Evidence) else Evidence.from_readings(
-        readings, grid=grid, count_mode="exact", scale=scale
-    )
+def prepare_p_value(readings, *, scale=None, grid=361, draws=799, seed=2026120237):
+    """Prepare a candidate-mass evaluator without the cost of finding interval edges.
+
+    Reuse the returned function for an entire mass sweep on the same evidence.
+    The mixed-instrument calculation reuses the conditional-refit geometry.
+    """
+    if isinstance(readings, Evidence):
+        ev = accelerate_evidence(readings)
+    else:
+        ev = prepare_evidence(readings, scale=scale, grid=grid, point_only=True)
+    dual_parts = getattr(ev, "_common_force_parts", None)
+    if dual_parts is not None:
+        total = _force_dual(ev)
+        evaluate = prepare_p_value(total, draws=draws, seed=seed)
+        return lambda mass: evaluate(_invert_mass(float(mass)))
     geom = _analyze_common_geometry(ev)
     if geom.get("is_composite"):
-        e1, e2 = geom["parts"]
-        g1 = _analyze_common_geometry(e1)
-        g2 = _analyze_common_geometry(e2)
-        if g1["n"] == 0 or g2["n"] == 0:
-            return 1.0
-        return _two_body_lump_p(e1, e2, float(mass), e1.extrema()[1], e2.extrema()[1], g1, g2,
-                                draws=min(draws, 299), seed=seed)
-    k_min = ev.extrema(scale=scale)[1]
-    phi = ev.angle_of(float(mass))
-    return _single_body_p_at_phi(ev, phi, k_min, geom, draws=draws, seed=seed)
+        left, right = geom["parts"]
+        gl, gr = _analyze_common_geometry(left), _analyze_common_geometry(right)
+        if gl["n"] == 0 or gr["n"] == 0:
+            return lambda mass: 1.0
+        kl, kr = left.extrema()[1], right.extrema()[1]
+        split = getattr(ev, "_split_at_mass", None)
+        return lambda mass: _two_body_lump_p(left, right, float(mass), kl, kr, gl, gr,
+                                             draws=min(draws, 299), seed=seed, split_at_mass=split)
+    least = ev.extrema(scale=scale)[1]
+    mirror = None
+
+    def evaluate(mass):
+        nonlocal mirror
+        mass = float(mass)
+        if mass <= ev.scale:
+            return _single_body_p_at_phi(ev, ev.angle_of(mass), least, geom, draws=draws, seed=seed)
+        if mirror is None:
+            swapped = ev.swapped()
+            mirror = swapped, swapped.extrema()[1], _analyze_common_geometry(swapped)
+        swapped, least_swapped, geometry = mirror
+        return _single_body_p_at_phi(swapped, math.atan(ev.scale / mass), least_swapped, geometry,
+                                     draws=draws, seed=seed)
+
+    return evaluate
+
+
+def p_value(readings, mass, *, scale=None, grid=361, draws=799, seed=2026120237):
+    """Conditional p-value at one mass; use prepare_p_value for repeated queries."""
+    return prepare_p_value(readings, scale=scale, grid=grid, draws=draws, seed=seed)(mass)
 
 
 def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
     """Layer-2 exact Gaussian CLR cut of a Layer-1 `Evidence` object at confidence `level`."""
+    evidence = accelerate_evidence(evidence)
+    if getattr(evidence, "_common_force_parts", None) is not None:
+        dual = quote(_force_dual(evidence), level=level, draws=draws, seed=seed)
+        return _reciprocal_report(evidence, dual)
     alpha = 1.0 - float(level)
     point, k_min, k_max, is_conv, minimizers = evidence.extrema(scale=scale)
     geom = _analyze_common_geometry(evidence)
     n = geom["n"]
     is_flat = (k_max - k_min) <= 1e-12 * max(1.0, k_max)
-
-    # Check if this is a common-force dual composite -> delegate to exact L4 swap dual
-    cf_parts = getattr(evidence, "_common_force_parts", None)
-    if cf_parts is not None:
-        return common_force(cf_parts[0], cf_parts[1], level=level, draws=draws, seed=seed)
 
     if geom.get("is_composite"):
         e1, e2 = geom["parts"]
@@ -972,7 +900,8 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
             n_tot = g1["n"] + g2["n"]
 
             def p_fn(m):
-                return _two_body_lump_p(e1, e2, float(m), k1_min, k2_min, g1, g2, draws=c_draws, seed=seed)
+                return _two_body_lump_p(e1, e2, float(m), k1_min, k2_min, g1, g2, draws=c_draws, seed=seed,
+                                        split_at_mass=getattr(evidence, "_split_at_mass", None))
 
             def kept_direct_comp(ph):
                 k_val = evidence.eval_k(ph)
@@ -980,7 +909,7 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
                 if obs <= 1e-13 * max(1.0, k_val):
                     return True
                 # Exact mathematical upper bound: D_null <= K1_null + K2_null ~ chi2_{n1+n2}
-                if chi2_sf(obs, n_tot) <= alpha:
+                if chi2_tail(obs, n_tot) <= alpha:
                     return False
                 return p_fn(evidence.mass_at(ph)) > alpha
 
@@ -989,7 +918,7 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
                 obs = max(0.0, k_val - (k1_min + k2_min))
                 if obs <= 1e-13 * max(1.0, k_val):
                     return True
-                if chi2_sf(obs, n_tot) <= alpha:
+                if chi2_tail(obs, n_tot) <= alpha:
                     return False
                 return p_fn(evidence._mass_above(psi)) > alpha
 
@@ -1040,24 +969,25 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
         def p_swapped(psi):
             return _single_body_p_at_phi(ev_sw, psi, k_min_sw, geom_sw, draws=draws, seed=seed)
 
-        def kept_direct(ph):
-            k_val = evidence.eval_k(ph)
-            obs = max(0.0, k_val - k_min)
+        def kept(ev, ph, least, geometry):
+            k_val = ev.eval_k(ph)
+            obs = max(0.0, k_val - least)
             if obs <= 1e-13 * max(1.0, k_val):
                 return True
-            # Exact mathematical upper bound: D_null <= K_null ~ chi2_n => p_CLR <= chi2_sf(obs, n)
-            if chi2_sf(obs, n) <= alpha:
+            # The LR rise cannot exceed the candidate residual energy.
+            if chi2_tail(obs, n) <= alpha:
                 return False
-            return p_direct(ph) > alpha
+            if geometry["is_common"]:
+                theta = _theta_of_phi(ph, geometry["r_f"], geometry["theta_arc"])
+                tau = _along_energy(ev, ph, geometry, k_val)
+                return clr_keeps_arc(obs, tau, theta, geometry["theta_arc"], n, alpha)
+            return _heterogeneous_clr_p(ev, ph, least, geom=geometry, draws=draws, seed=seed) > alpha
 
-        def kept_swapped(psi):
-            k_val = ev_sw.eval_k(psi)
-            obs = max(0.0, k_val - k_min_sw)
-            if obs <= 1e-13 * max(1.0, k_val):
-                return True
-            if chi2_sf(obs, n) <= alpha:
-                return False
-            return p_swapped(psi) > alpha
+        def kept_direct(ph):
+            return kept(evidence, ph, k_min, geom)
+
+        def kept_swapped(ph):
+            return kept(ev_sw, ph, k_min_sw, geom_sw)
 
         def p_fn(m):
             m = float(m)
@@ -1103,8 +1033,8 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
 
 def ours37e(readings, *, level=0.95, scale=None, grid=361, draws=799, seed=2026120237):
     """Evaluate the `ours37e` probe (Layer-1 curve + exact Gaussian CLR cut) on readings or `Evidence`."""
-    ev = readings if isinstance(readings, Evidence) else Evidence.from_readings(
-        readings, grid=grid, count_mode="exact", scale=scale
+    ev = accelerate_evidence(readings) if isinstance(readings, Evidence) else prepare_evidence(
+        readings, grid=grid, scale=scale
     )
     return quote(ev, level=level, scale=scale, draws=draws, seed=seed)
 
@@ -1119,12 +1049,11 @@ def lump(first, second, *, level=0.95, grid=361, draws=299, seed=2026120299):
 
 def common_force(first, second, *, level=0.95, grid=361, draws=299, seed=2026120299):
     """Two bodies under one force (L14: 1/M = 1/m1 + 1/m2): exact L4 swap dual of `lump`."""
-    e1 = _extract_evidence(first, grid=grid)
-    e2 = _extract_evidence(second, grid=grid)
-    dual = lump(e1.swapped(), e2.swapped(), level=level, grid=grid, draws=draws, seed=seed)
-    ev = dual["evidence"].swapped()
-    ev._composite_parts = None
-    ev._common_force_parts = (e1, e2)
+    ev = common_force_evidence(first, second, grid=grid)
+    return quote(ev, level=level, draws=draws, seed=seed)
+
+
+def _reciprocal_report(ev, dual):
     inv_intervals = [(_invert_mass(hi), _invert_mass(lo)) for lo, hi in reversed(dual["intervals"])]
     is_full_ray = len(inv_intervals) == 1 and inv_intervals[0][0] == 0.0 and math.isinf(inv_intervals[0][1])
     return {
@@ -1139,7 +1068,7 @@ def common_force(first, second, *, level=0.95, grid=361, draws=299, seed=2026120
         "shape": classify_shape(inv_intervals),
         "is_full_ray": is_full_ray,
         "is_empty": len(inv_intervals) == 0,
-        "level": float(level),
+        "level": dual["level"],
         "n": dual["n"],
         "m_eff": dual["m_eff"],
         "df_res": dual["df_res"],

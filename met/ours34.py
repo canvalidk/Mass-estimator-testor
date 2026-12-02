@@ -196,7 +196,7 @@ def t_sf_two_sided(t_abs, df):
     return reg_inc_beta(0.5 * df, 0.5, x)
 
 
-def chi2_sf(x, df):
+def chi2_sf(x, df, *, max_iter=300):
     """Exact upper tail P(chi2_df >= x) via regularized upper incomplete gamma Q(df/2, x/2)."""
     if x <= 0.0:
         return 1.0
@@ -211,7 +211,7 @@ def chi2_sf(x, df):
         ap = a
         term = 1.0 / a
         total = term
-        for _ in range(300):
+        for _ in range(max_iter):
             ap += 1.0
             term *= z / ap
             total += term
@@ -225,7 +225,7 @@ def chi2_sf(x, df):
     c = 1.0 / fpmin
     d = 1.0 / b
     h = d
-    for i in range(1, 300):
+    for i in range(1, max_iter):
         an = -i * (i - a)
         b += 2.0
         d = an * d + b
