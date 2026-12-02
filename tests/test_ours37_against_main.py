@@ -214,3 +214,21 @@ def test_the_kept_set_is_a_cut_of_the_curve_and_holds_its_least():
             inside = any(lo <= m <= hi for lo, hi in out["intervals"])
             if abs(height - cut) > 1e-6 * max(1.0, cut):
                 assert inside == (height <= cut)
+
+
+def test_as_the_declared_noise_shrinks_on_readings_no_mass_explains_the_set_stops_moving():
+    """T30's row: bounded confidence that does not vanish. The least, the greatest and the allowance all scale as
+    one over the noise variance, so the kept set, in units of mass, no longer depends on the declared noise."""
+    far = [ours37([_scalar(5.0, 1.0, s, 1e-5 * s), _scalar(6.0, 1.0, s, 1e-5 * s)]) for s in (0.1, 1e-3, 1e-5)]
+    for result in far:
+        assert result["point"] == pytest.approx(5.5, rel=1e-9)
+        assert _ends(result) == pytest.approx([0.0, 11.8531], abs=1e-4)
+    two = []
+    for s in (0.1, 1e-3, 1e-6):
+        cov = s * s * np.eye(6)
+        two.append(ours37([Reading([5.0, 0.3, 0.0], [1.0, 0.0, 0.0], cov), Reading([6.0, 0.0, -0.2], [1.0, 0.0, 0.1], cov)]))
+    for result in two:
+        assert result["point"] == pytest.approx(5.56406, rel=1e-6)
+        assert _ends(result) == pytest.approx([4.78134, 6.64002], abs=1e-5)
+    assert two[2]["k_min"] == pytest.approx(1e10 * two[0]["k_min"], rel=1e-6)
+
