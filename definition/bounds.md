@@ -113,6 +113,9 @@ line is kept struck, as a premise would be.
 - **Single/common-instrument scope (R-2026-11-30-2, recorded by Antigravity):** Arbitrary changing instrument
   geometries / mixed covariances inside one series are not a primary requirement for this work ("multiple
   instruments can be solved by others").
+- **Every reading is 3D (R-2026-12-02-1):** a one-direction experiment is a 3D reading whose perpendicular components are
+  stated as zero to a stated accuracy ("to claim that a 1D example is being read implies the perpendicular directions are
+  zero to some accuracy. that needs to be explicit"). One scalar reading is not an input the definition owes an answer on.
 
 ## How the deductions are made
 
