@@ -7,7 +7,7 @@ from scipy.integrate import quad
 from scipy.special import gammaincc
 
 from met import ours37e_clr as clr
-from met.ours37e import ours37e, prepare_p_value, scalar
+from met.ours37e import isotropic, ours37e, prepare_p_value, scalar
 
 
 def test_batch_broadcasts_through_block_boundaries():
@@ -49,3 +49,23 @@ def test_prepared_candidate_evaluator_agrees_with_interval_report():
     for m in (0, 0.01, 0.5, 1, 2, 3, 10, 1e12, math.inf):
         assert probe(m) == pytest.approx(report["p_at"](m), abs=1e-12)
         assert (probe(m) > 0.05) == any(lo <= m <= hi for lo, hi in report["intervals"])
+
+
+def test_exact_aligned_mass_survives_when_angular_roundtrip_exceeds_interval_width():
+    readings = [isotropic((3e16, 3e16, 0), (1e16, 1e16, 0), 1, 1)]
+    report = ours37e(readings)
+    assert report["p_at"](3) == prepare_p_value(readings)(3) == 1.0
+    assert report["intervals"] == [(3.0, 3.0)]
+    assert report["unresolved_float_edges"]
+
+
+def test_sub_float_interval_retains_enclosure_when_no_float_mass_is_kept():
+    from fractions import Fraction
+    a = 1e25
+    f = 3 * a
+    truth = Fraction(f) / Fraction(a)  # exact ratio of the two stored measurements
+    report = ours37e([isotropic((f, f, 0), (a, a, 0), 1, 1)])
+    [(lo, hi)] = report["intervals"]
+    assert Fraction(lo) < truth < Fraction(hi)
+    assert hi - lo <= 3 * math.ulp(float(truth))
+    assert report["unresolved_float_edges"]

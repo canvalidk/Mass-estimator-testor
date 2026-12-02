@@ -12,9 +12,11 @@ Branch `explore/e24-ours37e-speed` starts at pull request #8, commit `611e7ee`. 
 
 A common instrument's evidence curve, fitted extrema, curvature and along-line energy can be evaluated from two whitened columns reduced once per series. Accumulating the orthogonal residual directly retains precision at high push. Mixed-instrument calculations batch the seeded conditional draws and reuse projection bases. Two-body calculations cache splits and batch the refits. Both still use numerical searches. Two-body calibration uses the fitted mass split and its finite-sample coverage remains open.
 
-Two numerical findings affect comparisons with the original implementation.
+Numerical findings that matter when using the implementation for proofs:
 
 - Two scalar readings of (2000, 1000), with channel standard deviations (1, 1) and (2, 1), give a mixed-instrument example. At mass 2.001 with 99 draws and seed 7341, the original yielded 0.01. Trial fits at 2.000 and 2.002 establish a lower bound of 0.58 on those draws. Refining near the candidate recovers 0.58. The regression runs both numerical backends.
 - With many components the conditional chi-square tail can change across a very narrow part of the quadrature interval. At 30,000 components, rise 3.84, energy 33,000, candidate angle 0.785 and arc 1.57, the previous quadrature gave about 0.55186. Adaptive integration gives 0.55478. Splitting panels at the chi-square transition resolves the discrepancy.
+
+- At extremely high push, converting a mass to an angle and back can move it outside its interval. Candidate queries on the compact common-instrument curve now evaluate the residual directly in mass units. The code tests individual representable masses when a residual bound confines an interior fit to a handful of floating-point neighbours. A singleton at this resolution, or an enclosure of a continuous interval between representable masses, sets `unresolved_float_edges` on the one-body report.
 
 Regression checks are in `tests/test_ours37e*.py`, including raw-vector, symmetry, endpoint, seeded-refit and quadrature comparisons.

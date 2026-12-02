@@ -696,12 +696,13 @@ def _along_energy(ev, phi, geom, k_val):
     return max(0.0, geom["e_tot"] - k_val)
 
 
-def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237):
+def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237, k_val=None):
     """Exact Gaussian CLR p-value at chart angle `phi in [0, pi/2]` for a single body."""
     n = geom["n"]
     if n <= 0:
         return 1.0
-    k_val = ev.eval_k(phi)
+    if k_val is None:
+        k_val = ev.eval_k(phi)
     obs = max(0.0, k_val - k_min)
     if obs <= 1e-13 * max(1.0, k_val):
         return 1.0
@@ -710,6 +711,58 @@ def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237):
         th0 = _theta_of_phi(phi, geom["r_f"], geom["theta_arc"])
         return exact_clr_p_arc(obs, tau, th0, geom["theta_arc"], n)
     return _heterogeneous_clr_p(ev, phi, k_min, geom=geom, draws=draws, seed=seed)
+
+
+def _common_p_at_mass(ev, mass, least, geom):
+    # An atan/sin/cos round trip can move a candidate by more than the entire
+    # interval at very high signal. Evaluate its residual in physical mass.
+    return _single_body_p_at_phi(ev, ev.angle_of(mass), least, geom, k_val=ev.k_at_mass(mass))
+
+
+def _narrow_mass_interval(ev, point, least, geom, alpha, evaluate):
+    """Resolve a narrow interior fit directly on the binary64 mass grid.
+
+    The common curve has at most one interior minimum. Once both physical
+    endpoints and both sides of the fitted basin exceed the residual-energy
+    bound, every surviving mass must lie within that basin.
+    """
+    if not 0 < point < math.inf or not hasattr(ev, "clr_geometry"):
+        return None
+    lo = point - 64 * math.ulp(point)
+    hi = point + 64 * math.ulp(point)
+    if lo <= 0 or not math.isfinite(hi):
+        return None
+
+    def outside(m):
+        rise = max(0.0, ev.k_at_mass(m) - least)
+        return chi2_tail(rise, geom["n"]) <= alpha
+
+    if not all(outside(m) for m in (lo, hi, 0.0, math.inf)):
+        return None
+    # All representable masses in this small bracket can be tested directly.
+    runs, costs = [], []
+    first = None
+    previous = lo
+    m = lo
+    while m <= hi:
+        cost = ev.k_at_mass(m)
+        costs.append((cost, m))
+        if evaluate(m) > alpha:
+            if first is None:
+                first = m
+        elif first is not None:
+            runs.append((first, previous))
+            first = None
+        previous, m = m, math.nextafter(m, math.inf)
+    if runs:
+        return runs, any(lo == hi for lo, hi in runs)
+    # With no representable hit, enclose the continuous set using the upper
+    # bound. If the bound also excludes every float, the minimum must lie
+    # beside the least-cost sample on the locally unimodal curve.
+    allowed = [m for cost, m in costs if chi2_tail(max(0., cost - least), geom["n"]) > alpha]
+    if not allowed:
+        allowed = [min(costs)[1]]
+    return [(math.nextafter(allowed[0], 0.), math.nextafter(allowed[-1], math.inf))], True
 
 
 def _curv_at_phi(ev, phi):
@@ -852,6 +905,8 @@ def prepare_p_value(readings, *, scale=None, grid=361, draws=799, seed=202612023
         return lambda mass: _two_body_lump_p(left, right, float(mass), kl, kr, gl, gr,
                                              draws=min(draws, 299), seed=seed, split_at_mass=split)
     least = ev.extrema(scale=scale)[1]
+    if hasattr(ev, "clr_geometry"):
+        return lambda mass: _common_p_at_mass(ev, float(mass), least, geom)
     mirror = None
 
     def evaluate(mass):
@@ -955,6 +1010,7 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
         }
 
     # Single body
+    unresolved_edges = False
     if n <= 0 or is_flat or alpha <= 0.0:
         intervals = [(0.0, math.inf)]
         p_fn = lambda m: 1.0
@@ -991,23 +1047,29 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
 
         def p_fn(m):
             m = float(m)
+            if hasattr(evidence, "clr_geometry"):
+                return _common_p_at_mass(evidence, m, k_min, geom)
             if m <= evidence.scale:
                 return p_direct(evidence.angle_of(m))
             psi = 0.0 if math.isinf(m) else math.atan(evidence.scale / m)
             return p_swapped(psi)
 
-        scan_pts = 91 if geom["is_common"] else 45
-        rtol = 1e-13 if geom["is_common"] else 1e-6
-        lower_ang = _kept_angle_intervals_half(evidence, kept_direct, alpha, scan_points=scan_pts, rel_tol=rtol)
-        upper_ang = _kept_angle_intervals_half(ev_sw, kept_swapped, alpha, scan_points=scan_pts, rel_tol=rtol)
+        narrow = _narrow_mass_interval(evidence, point, k_min, geom, alpha, p_fn) if not is_conv else None
+        if narrow is not None:
+            intervals, unresolved_edges = narrow
+        else:
+            scan_pts = 91 if geom["is_common"] else 45
+            rtol = 1e-13 if geom["is_common"] else 1e-6
+            lower_ang = _kept_angle_intervals_half(evidence, kept_direct, alpha, scan_points=scan_pts, rel_tol=rtol)
+            upper_ang = _kept_angle_intervals_half(ev_sw, kept_swapped, alpha, scan_points=scan_pts, rel_tol=rtol)
 
-        lower = [(evidence.mass_at(lo), evidence.mass_at(hi)) for lo, hi in lower_ang]
-        upper = sorted((evidence._mass_above(hi), evidence._mass_above(lo)) for lo, hi in upper_ang)
-        s = evidence.scale
-        if lower and upper and lower[-1][1] >= s * (1.0 - 1e-9) and upper[0][0] <= s * (1.0 + 1e-9):
-            lower[-1] = (lower[-1][0], upper[0][1])
-            upper = upper[1:]
-        intervals = lower + upper
+            lower = [(evidence.mass_at(lo), evidence.mass_at(hi)) for lo, hi in lower_ang]
+            upper = sorted((evidence._mass_above(hi), evidence._mass_above(lo)) for lo, hi in upper_ang)
+            s = evidence.scale
+            if lower and upper and lower[-1][1] >= s * (1.0 - 1e-9) and upper[0][0] <= s * (1.0 + 1e-9):
+                lower[-1] = (lower[-1][0], upper[0][1])
+                upper = upper[1:]
+            intervals = lower + upper
 
     is_full_ray = len(intervals) == 1 and intervals[0][0] == 0.0 and math.isinf(intervals[0][1])
     return {
@@ -1026,6 +1088,7 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
         "n": n,
         "m_eff": float(n),
         "df_res": max(0.0, float(n) - 1.0),
+        "unresolved_float_edges": unresolved_edges,
         "exact_geometry": bool(geom["is_common"]),
         "p_at": p_fn,
     }

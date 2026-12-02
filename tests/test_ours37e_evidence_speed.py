@@ -35,14 +35,26 @@ def test_common_curve_and_projection_match_whitened_readings(chart, limited):
         assert reduced.extrema()[:3] == pytest.approx(original.extrema()[:3], rel=5e-8)
 
 
-def test_small_leftover_survives_large_signals():
+@pytest.mark.parametrize("push", [1e10, 1e14])
+def test_small_leftover_survives_large_signals(push):
     # Reference from the physical residual at mass 2. A subtraction of Gram
     # energies would lose both halves of the squared scatter at this size.
-    readings = [scalar(2e10 + 1, 1e10, 1, 1), scalar(2e10 - 1, 1e10, 1, 1)]
+    readings = [scalar(2*push + 1, push, 1, 1), scalar(2*push - 1, push, 1, 1)]
     ev = prepare_evidence(readings)
-    assert ev.k_at_mass(2.0) == pytest.approx(0.4, rel=2e-5)
+    assert ev.k_at_mass(2.0) == pytest.approx(0.4, rel=1e-13)
+    assert ev.extrema()[1] == pytest.approx(0.4, rel=1e-13)
     assert ev.extrema()[0] == pytest.approx(2.0, rel=1e-12)
     assert ev.swapped().k_at_mass(0.5) == ev.k_at_mass(2.0)
+
+
+@pytest.mark.parametrize("mass", [1, 2, 3])
+def test_exact_fit_at_extreme_push(mass):
+    a = (1e16, 1e16, 0)
+    r = isotropic(tuple(mass*x for x in a), a, 1, 1)
+    ev = prepare_evidence([r])
+    assert ev.extrema()[0] == mass
+    assert ev.k_at_mass(mass) < 1e-25
+    assert ev.extrema()[1] < 1e-25
 
 
 def test_zero_count_and_heterogeneous_pool_after_reduction():

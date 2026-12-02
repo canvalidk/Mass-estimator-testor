@@ -7,7 +7,21 @@ from met.ours37 import Evidence, declared_scale
 
 
 _HALF_PI = math.pi / 2
-_fma = getattr(math, "fma", lambda a, b, c: a * b + c)
+if hasattr(math, "fma"):
+    _fma = math.fma
+elif hasattr(math, "sumprod"):
+    def _fma(a, b, c):
+        return math.sumprod((a, c), (b, 1.0))
+else:
+    def _fma(a, b, c):
+        # Python <3.12. Keep product roundoff when cancellation exposes it.
+        z = a*b + c
+        if abs(z) > 1e-6*abs(c) or c == 0.0:
+            return z
+        x, dx = a.as_integer_ratio()
+        y, dy = b.as_integer_ratio()
+        h, dh = c.as_integer_ratio()
+        return (x*y*dh + h*dx*dy) / (dx*dy*dh)
 
 
 @lru_cache(maxsize=128)
@@ -70,6 +84,18 @@ class _Scatter:
         c = _fma(self.beta, b, a) + self.correction * b
         return c*c * self.norm2 + b*b * self.remainder2
 
+    def least_eigenvalue(self, rho):
+        # det(scatter) comes directly from QR, even for almost parallel
+        # channels. Recover the smaller generalized eigenvalue by dividing
+        # the product of the eigenvalues by the larger one.
+        s2 = (1-rho)*(1+rho)
+        trace = self.C + self.norm(1.0, -rho) / s2
+        if not trace:
+            return 0.0
+        det_over_trace = (self.norm2 / trace) * (self.remainder2 / s2)
+        large = trace * (0.5 + 0.5*math.sqrt(max(0.0, 1.0 - 4*(det_over_trace / trace))))
+        return (self.norm2 / large) * (self.remainder2 / s2)
+
 
 class _CommonEvidence(Evidence):
     """Evidence with the original exact terms and a constant-time K evaluation."""
@@ -127,9 +153,15 @@ class _CommonEvidence(Evidence):
     def k_at_mass(self, m):
         if m <= 0:
             return self.eval_k(0.0)
-        if m > self.scale:
+        ratio = m / self.scale
+        if not math.isfinite(ratio):
             return self._cost(1.0, self.scale / m)
-        return self._cost(m / self.scale, 1.0)
+        if ratio > 1:
+            # Normalize by a power of two. Rounding the reciprocal of 3
+            # before evaluating its residual can destroy an exact 3:1 fit.
+            p, exponent = math.frexp(ratio)
+            return self._cost(p, math.ldexp(1.0, -exponent))
+        return self._cost(ratio, 1.0)
 
     def swapped(self):
         return _CommonEvidence(super().swapped(), self.scatter, 1.0 / self.ratio,
@@ -157,6 +189,15 @@ class _CommonEvidence(Evidence):
             # Rationalize the root's numerator whenever its terms cancel.
             t = -2*c / (b + root) if b*root > 0 else (-b + root) / (2*a)
             if t > 0:
+                if minimum:
+                    k = self.scatter.least_eigenvalue(self.rho) / mag
+                    if k < 0.25:
+                        # In an almost rank-one series roundoff in A,B,C
+                        # can move the best mass several ulps. Use the
+                        # reorthogonalized regression coefficient B/mag.
+                        cross = (self.scatter.beta + self.scatter.correction) - self.rho*k
+                        if cross > 0:
+                            return (1-k)/cross if A >= C else cross/(1-k)
                 return t
         return None
 
@@ -185,7 +226,7 @@ class _CommonEvidence(Evidence):
                     k = self._cost(1.0, inv_ratio)
                     m = self.scale / inv_ratio if inv_ratio else math.inf
                 if minimum:
-                    candidates.append((m, k))
+                    candidates.append((m, self.scatter.least_eigenvalue(self.rho)))
                 else:
                     max_k = max(max_k, k)
             least = min(k for m, k in candidates)
