@@ -15,6 +15,26 @@ The resulting stack \(Z\) lives in \(2n\) Euclidean dimensions with identity cov
 \]
 The minimum exists by continuity on the compact arc. At the tested candidate put \(U=P_\theta Z\) and \(V=(I-P_\theta)Z\). Define the ideal decision through \(p_\theta=P(D_\theta^*\ge D_\theta\mid U)\), where the replicate holds \(U\) fixed and redraws the entire orthogonal residual under that candidate. Keep the mass if \(p_\theta>\alpha\). A minimizer always has \(D=0\) and \(p=1\), so the mathematical set is nonempty on every dataset.
 
+## Which mass do the readings support according to Newton?
+
+Take Newton's second law as given. At each finite candidate mass the true force and acceleration on every reading must satisfy $F_i=m a_i$. A complete Newtonian explanation specifies the common mass and all the true pushes. We want to know how much better these same readings could be explained by changing the mass while continuing to obey that law.
+
+**Premise for ranking the evidence.** For any relative likelihood threshold $0<r\le1$, a mass qualifies exactly when at least one admissible push history at that mass explains the readings at least $r$ times as well as the best complete Newtonian explanation. The fraction $r$ has the same meaning for every dataset. This is a choice about how to report evidence for a mass when the pushes are unknown. It lets the pushes vary freely and requires no probability distribution over them.
+
+**Derivation.** For observed whitened data $z$, a complete explanation at angle $\theta$ has a mean $\mu\in L_\theta$ and Gaussian likelihood proportional to $\exp(-\|z-\mu\|^2/2)$. The proportionality factor is common to all explanations of these readings. The best push history at that mass attains $\mu=P_\theta z$, so its squared residual is $K(\theta)$. The best explanation across the whole Newtonian family attains $k=\min_\psi K(\psi)$. The premise therefore gives
+
+$$
+\theta\text{ qualifies at }r
+\quad\Longleftrightarrow\quad
+\frac{\max_{\mu\in L_\theta}\mathcal L_z(\mu)}
+     {\max_{\psi}\max_{\nu\in L_\psi}\mathcal L_z(\nu)}
+=\exp\!\left[-\frac{K(\theta)-k}{2}\right]\ \ge r .
+$$
+
+Knowing which fractions a mass meets determines its relative support and hence its ordering, up to a strictly monotone change of scale. On one dataset, subtracting $k$ leaves the order of the masses unchanged. Its importance appears when testing the *same* mass across datasets. A cost of 20 against a best cost of 19 is stronger relative support than a cost of 4 against a best cost of 0. Changing the mass buys only one unit of fit in the first experiment and four in the second.
+
+**From ranking to the 95% decision.** The fractions above define the ordering. For the confidence set we reject the least-supported observations at each fixed candidate and along-line observation $U$. The proof below shows why exact coverage at every push forces the conditional rejection probability to be 5%, and why the resulting cutoff is unique up to probability-zero differences. Thus the stated premise selects the rise $D_\theta$ and exact coverage selects its conditional cutoff. The coverage theorem itself holds independently of the rationale for choosing $D_\theta$. Other orderings can attain that same coverage under the same Newtonian Gaussian model. [Explicit competing ordering](e24_concentration.md)
+
 ## What conditioning removes
 
 When the candidate is true, \(U\sim N(\mu,I_n)\) in \(L_\theta\) for some fixed push mean \(\mu\), and \(V\sim N(0,I_n)\) in its orthogonal complement. Their cross-covariance vanishes and the joint law is Gaussian, so they are independent. This determines the conditional reference experiment exactly at every push. To obtain equality at 95% we need the conditional law of \(D_\theta\) to have no tie at the rejection cutoff.
