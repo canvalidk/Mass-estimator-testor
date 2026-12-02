@@ -1,0 +1,121 @@
+"""What the cut of the curve leaves open and where it fails (T87): the least last coefficient on one fixed
+instrument, and two instruments of different noise shapes.
+
+Reproduction of two results of exploration E22 (`explore/e22-ours37-proof`, Codex, 30 Nov;
+`explore/e22_fixed_arc_forcing.md` and `explore/e22_heterogeneous_certificate.md` there), written from their
+statements and not from the branch's code.
+
+    python tools/cut_limits.py              # the tables quoted in T87 (about three minutes)
+
+**The last coefficient.** T85's calibrated coefficient a(M) protects every shared noise shape. On the one
+instrument whose two channels have uncorrelated unit noise, the positive masses are a quarter of the circle of
+lines, and a smaller coefficient is enough. `fixed_instrument_table` measures the level of the rule
+"rise <= u k + a k^2 / (l - k)" over the positive masses, three pairs, at coefficients round E22's 299.104.
+
+**Two noise shapes.** Two scalar instruments j = 1, 2 with whitening B_j (F, a) = (F - t_j a, eps a), t = (1, 2),
+eps = 1e-6; declared covariance B_j^-1 B_j^-T. A body of mass 3; both readings have true (F, a) = (3 L, L),
+L = 1e4; the stacked whitened error has length R = 100 and a uniform direction. In whitened coordinates the mass
+m is the line through (m - t_j, eps) on instrument j, so a mass within about eps of t_j can fit any reading of
+instrument j exactly. `two_shapes` computes the curve's least and greatest over the positive masses and applies
+the rule of `met/ours37.py`.
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy import stats
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cut_level import closed_form, level_calibrated      # noqa: E402
+
+Q = float(stats.chi2.ppf(0.95, 1))
+E22_FIXED_INSTRUMENT = 299.104                            # E22's least coefficient, three pairs, unit instrument
+E22_EVERY_SHAPE = 1692.1327                               # T85's calibrated a(3) = A(3) / 2
+
+# cells: (true angle, push over the size of the fluke)
+FIXED_CELLS = ((0.0, 0.0), (0.0, 0.3), (0.0, 1.0), (math.pi / 32, 0.0), (math.pi / 8, 0.0), (math.pi / 4, 0.0),
+               (math.pi / 4, 0.7), (math.pi / 2, 0.0))
+
+
+def fixed_instrument_level(rng, coefficient, phi0, ratio, nsim, size=1e4):
+    """Level over the positive masses with last coefficient `coefficient`, three pairs; the fluke is large enough
+    (size 1e4 noise units) for the first term of the allowance to play no part."""
+    q3 = float(stats.f.ppf(0.95, 1, 2))
+    return level_calibrated(rng, 3, phi0, ratio * size, size, nsim, True, coefficient=(2.0 * coefficient, q3))
+
+
+def fixed_instrument_table(rng, coefficients, nsim):
+    return {a: [fixed_instrument_level(rng, a, phi0, ratio, nsim) for phi0, ratio in FIXED_CELLS] for a in coefficients}
+
+
+T = np.array([1.0, 2.0])
+EPS, LENGTH, TRUE_MASS = 1e-6, 1e4, 3.0
+
+
+def two_shapes_draw(rng, n, size=100.0):
+    """Whitened readings Y: (n, 2 instruments, 2 coordinates)."""
+    e = rng.normal(size=(n, 4))
+    e *= size / np.linalg.norm(e, axis=1, keepdims=True)
+    Y = np.empty((n, 2, 2))
+    Y[:, :, 0] = (TRUE_MASS - T)[None] * LENGTH + e[:, [0, 2]]
+    Y[:, :, 1] = LENGTH * EPS + e[:, [1, 3]]
+    return Y
+
+
+def two_shapes_curve(Y, m):
+    """K(m): the summed squared distance from each Y_j to the line through (m - t_j, eps). m: (n,)."""
+    dx = np.asarray(m, dtype=float)[:, None] - T
+    return ((Y[..., 0] * EPS - Y[..., 1] * dx) ** 2 / (dx * dx + EPS * EPS)).sum(-1)
+
+
+def two_shapes(Y):
+    """The rule of met/ours37.py on these readings. Returns kept (the true mass), least, greatest, cost at truth."""
+    n = Y.shape[0]
+    own_fit = T[None] + EPS * Y[..., 0] / Y[..., 1]                 # the mass that fits reading j exactly
+    grid = np.concatenate([[0.0, TRUE_MASS], np.geomspace(1e-3, 1e3, 121), T])
+    values = np.stack([two_shapes_curve(Y, np.full(n, g)) for g in grid] + [(Y[..., 1] ** 2).sum(-1)], 0)   # last: infinite mass
+    least, greatest = values.min(0), values.max(0)
+    for j in range(2):                                              # the narrow dip round each reading's own fit
+        centre = np.where(own_fit[:, j] > 0, own_fit[:, j], 0.0)
+        width = 50.0 * np.abs(EPS * Y[:, j, 0] / Y[:, j, 1] ** 2) + 1e-12
+        for step in np.linspace(-1.0, 1.0, 41):
+            least = np.minimum(least, two_shapes_curve(Y, np.maximum(centre + step * width, 0.0)))
+    count = (1.0 - np.exp(-0.5 * (Y ** 2).sum(-1))).sum(-1)        # 2 * P(chi2_2 <= E) summed: one pair each
+    u, b, w = closed_form(count)
+    allowance = np.maximum(Q / w, u * least + b * least * least / (greatest - least))
+    at_truth = two_shapes_curve(Y, np.full(n, TRUE_MASS))
+    return at_truth <= np.minimum(greatest, least + allowance), least, greatest, at_truth
+
+
+def two_shapes_readings(Y_row):
+    """One series as (force, acceleration, covariance) in the declared units, for met/ours37.py."""
+    out = []
+    for j in range(2):
+        inverse = np.array([[1.0, T[j] / EPS], [0.0, 1.0 / EPS]])
+        Fa = inverse @ Y_row[j]
+        out.append((float(Fa[0]), float(Fa[1]), inverse @ inverse.T))
+    return out
+
+
+def main():
+    rng = np.random.default_rng(299104)
+    print("1. One fixed instrument, three pairs: the level over the positive masses by last coefficient (2,000,000 series a cell)")
+    print("   cells: truth at mass 0 with push/size 0, 0.3, 1; truth at angle pi/32, pi/8, pi/4 with no push; pi/4 with 0.7; truth at infinite mass, no push")
+    for a, row in fixed_instrument_table(rng, (150.0, 250.0, E22_FIXED_INSTRUMENT, 350.0, E22_EVERY_SHAPE), 2_000_000).items():
+        print(f"   a = {a:9.3f}: " + " ".join(f"{c:.4f}" for c in row))
+    rng = np.random.default_rng(92847)
+    Y = two_shapes_draw(rng, 400_000)
+    kept, least, greatest, at_truth = two_shapes(Y)
+    leftover = np.abs(Y[:, :, 1] - LENGTH * EPS)
+    larger, smaller = leftover.max(1), leftover.min(1)
+    event = ((leftover ** 2).sum(1) >= 1000.0) & (larger > 16.0 * smaller)
+    u2 = float(closed_form(2.0)[0])
+    print(f"2. Two noise shapes: the true mass is kept in {kept.mean():.4f} of 400,000 series at a stated 0.95")
+    print(f"   E22's event has frequency {event.mean():.4f} (exact 0.0715) and the true mass is rejected on {1 - kept[event].mean():.4f} of it")
+    print(f"   rejected {1 - kept.mean():.4f}; (4 / pi) atan(1 / sqrt(u)) = {(4 / math.pi) * math.atan(1 / math.sqrt(u2)):.4f}: one leftover more than {math.sqrt(u2):.1f} times the other")
+    print(f"   median of least / (smaller leftover)^2: {np.median(least / smaller ** 2):.3f}; of cost at the true mass / (sum of squared leftovers): {np.median(at_truth / (leftover ** 2).sum(1)):.3f}")
+
+
+if __name__ == "__main__":
+    main()

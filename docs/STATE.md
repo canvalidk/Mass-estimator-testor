@@ -125,7 +125,15 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   to 1.7 times, and its Student's part then tracks the size of the fluke. E22's last comparison, given each reading's
   fitted vector and leftover length: a zero reading changes nothing in it, no count is needed, and its level holds also
   with a size of fluke for each reading (Claude; measured). What it keeps is not computed.
-- **Next in the order:** the rest of (2): what in the allowance is forced; the tied point; two noise shapes (witness only).
+- **Checked 2 Dec, in part, the rest of (2)** (T87; `../tools/cut_limits.py`, `../tests/test_cut_limits.py`, 6). *What in
+  the allowance is forced:* not the exponent on its first term (two exponents decide mass 0.6 oppositely on one agreeing
+  pair); its last coefficient depends on which instruments the level is promised for (299 for the one instrument with
+  uncorrelated channels, measured at 0.9502 in its least favourable cell; 1692 for every shared shape; 5927 in the code);
+  the power in its last part is free between 0 and 1 (E22, read only). *The tied point:* at thirty readings with force
+  exactly against acceleration the only point both symmetries allow is the worst mass, and the code returns it, marked
+  a convention, outside its own kept set. *Two noise shapes:* E22's witness reproduced, 0.901 kept at a stated 0.95; the
+  least of the curve is there the smaller of two leftovers and not the size of the fluke.
+- **Next in the order:** (3), E20 by need; then (4), the central pages.
 - **R-2026-12-02-1 and R-2026-12-02-2 (Can, 2 Dec):** a result restricted to 3D readings is one the project is happy to
   show; it is a scope the work may take, not a requirement on the input ("we are okay with either version"). In that scope
   a one-direction experiment states its perpendicular components as zero to a stated accuracy. This is the clarification
@@ -733,6 +741,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, later (Claude): T87 written at the check of the rest of what `met/ours37.py` breaks on: `tools/cut_limits.py`,
+  `tests/test_cut_limits.py` (6); the theorem index, T81 and T85 ("what is not shown"), the board's E22 row, row 20 of
+  `GOAL.md` §5.
 - 2026-12-02, later (Claude): T86 written at the check of E22's 1 December results on what is carried:
   `tools/what_is_carried.py`, `tests/test_what_is_carried.py` (21); the theorem index, the board's E22 row, row 20 of
   `GOAL.md` §5, `problems/O14.md` and `problems/O20.md` (one log line each).
