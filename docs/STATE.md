@@ -116,7 +116,16 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   same under changes of units over 300 orders of magnitude and agrees with an 80-digit reference to ten digits at sizes
   up to 2 × 10²² noise units. Left: sizes whose squares overflow (the strict xfail), and the composite with a part whose
   count is at most one (the strict xfail in `../tests/test_ours37_against_main.py`).
-- **Next in the order:** what ours37 breaks on, first what has to be carried.
+- **Checked 2 Dec, in part, the first of (2): what has to be carried** (T86; `../tools/what_is_carried.py`,
+  `../tests/test_what_is_carried.py`, 21). E22's two experiments reproduced: four readings a block with one pushed and
+  errors as declared, against three readings a block with a fluke of 4/3 in variance; the same fitted energy, leftover and
+  count in the mean; 12 pairs against 9. A cut as tight as repeats warrant in the first keeps the true mass in 0.91 of the
+  second, and the curve with the count cannot tell them apart (E22's limiting step read, not checked). `met/ours37.py`
+  keeps its level in both by a set 2.0 to 2.3 times as wide as repeats warrant in the first; with every pair counted, 1.5
+  to 1.7 times, and its Student's part then tracks the size of the fluke. E22's last comparison, given each reading's
+  fitted vector and leftover length: a zero reading changes nothing in it, no count is needed, and its level holds also
+  with a size of fluke for each reading (Claude; measured). What it keeps is not computed.
+- **Next in the order:** the rest of (2): what in the allowance is forced; the tied point; two noise shapes (witness only).
 - **R-2026-12-02-1 and R-2026-12-02-2 (Can, 2 Dec):** a result restricted to 3D readings is one the project is happy to
   show; it is a scope the work may take, not a requirement on the input ("we are okay with either version"). In that scope
   a one-direction experiment states its perpendicular components as zero to a stated accuracy. This is the clarification
@@ -724,6 +733,9 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, later (Claude): T86 written at the check of E22's 1 December results on what is carried:
+  `tools/what_is_carried.py`, `tests/test_what_is_carried.py` (21); the theorem index, the board's E22 row, row 20 of
+  `GOAL.md` §5, `problems/O14.md` and `problems/O20.md` (one log line each).
 - 2026-12-02, afternoon (Claude): `met/ours37.py` repaired under a change of units and at masses far from one in the units
   used: a chart in noise units, each half of the arc searched next to zero, relative tolerances, the tie tolerance.
   `tests/test_ours37_units.py` rewritten (30, and 1 strict xfail), with an 80-digit reference. `definition/bounds.md`: his
