@@ -83,9 +83,9 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
 - **Reproduced on main's code (2 Dec):** ours36 keeps no mass on one correlated 3D reading and only the two end points on
   the opposed pair; ours37 keeps the whole ray on both. ours37 on the standing scenes: 5.5 and 5.6, each ± 0.1, give 5.55 and
   [4.91, 6.19]; 5 and 6 give 5.5 and [0, 11.85]; six agreeing readings give the Gaussian width. ours37's code under a change
-  of units: with the force unit multiplied by 2⁻⁴⁷, three readings that agree exactly return one point that is not their own
-  fit (`../tests/test_ours37_units.py`: 6 pass, 2 strict xfails). The rule on the exact curve is not at fault there; the
-  code's search for the ends of the set is.
+  of units: with the force unit multiplied by 2⁻⁴⁷, three readings that agree exactly returned one point that was not their
+  own fit. The rule on the exact curve was not at fault; the code's search for the ends of the set was, and it is
+  repaired (below).
 - **How this harvest goes** (the plan Can said "go" to, 2 Dec): by question, the newest statement first, tracing back only
   what it rests on. (1) The spine of ours37: what is carried and how it adds and composes; the stated level with readings
   that share one noise shape; the code's search for the ends of the set. (2) What ours37 breaks on, each with its witness:
@@ -110,8 +110,13 @@ size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
   has no slack where every reading is strong; the last part of the allowance has (the code's coefficient is 1.8 to 4.3
   times the calibrated one).
   Not checked: two bodies; other shared noise shapes; mixed instruments (E22's 92.85%).
-- **Next in the order:** the code's search for the ends of the set (the two strict xfails in
-  `../tests/test_ours37_units.py`), then what ours37 breaks on.
+- **Repaired 2 Dec, the third part of (1): the code's search** (`../met/ours37.py`; `../tests/test_ours37_units.py`, 30 and
+  1 strict xfail; `../problems/O18.md`, 2 Dec). The chart is in noise units (the declared scale times tan φ), each half of
+  the arc is searched next to zero, tolerances are relative, and a tie is judged against the least. The kept set is the
+  same under changes of units over 300 orders of magnitude and agrees with an 80-digit reference to ten digits at sizes
+  up to 2 × 10²² noise units. Left: sizes whose squares overflow (the strict xfail), and the composite with a part whose
+  count is at most one (the strict xfail in `../tests/test_ours37_against_main.py`).
+- **Next in the order:** what ours37 breaks on, first what has to be carried.
 - **R-2026-12-02-1 and R-2026-12-02-2 (Can, 2 Dec):** a result restricted to 3D readings is one the project is happy to
   show; it is a scope the work may take, not a requirement on the input ("we are okay with either version"). In that scope
   a one-direction experiment states its perpendicular components as zero to a stated accuracy. This is the clarification
@@ -719,6 +724,10 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-02, afternoon (Claude): `met/ours37.py` repaired under a change of units and at masses far from one in the units
+  used: a chart in noise units, each half of the arc searched next to zero, relative tolerances, the tie tolerance.
+  `tests/test_ours37_units.py` rewritten (30, and 1 strict xfail), with an 80-digit reference. `definition/bounds.md`: his
+  words on 3D readings as the floor.
 - 2026-12-02, noon (Claude, at Can's word): R-2026-12-02-1 and, minutes later, R-2026-12-02-2, which qualifies it: 3D-only is
   a restriction granted, not a requirement; the first entry's "Replaces" line was Claude's over-reading. `definition/bounds.md`;
   the open table's L18 row. No premise restated.

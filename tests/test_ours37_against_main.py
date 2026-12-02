@@ -17,7 +17,6 @@ from met.evidence import Curve, common_force as main_common_force, leftover, lum
 from met.full import Reading
 from met.ours37 import (
     Evidence,
-    _mass_to_phi,
     common_force_evidence,
     lump,
     lump_evidence,
@@ -58,7 +57,7 @@ def test_curve_least_and_point_agree_with_main_on_the_full_type():
         readings = _series(rng)
         carried, curve = Evidence.from_readings(readings), Curve(readings, scale=1.0)
         for m in (0.0, 0.05, 0.3, 1.0, 2.0, 6.0, 80.0, math.inf):
-            assert carried.eval_k(_mass_to_phi(m)) == pytest.approx(float(curve(m)), rel=1e-10, abs=1e-10)
+            assert carried.k_at_mass(m) == pytest.approx(float(curve(m)), rel=1e-10, abs=1e-10)
         out, ref = ours37(readings), leftover(readings, scale=1.0)
         assert out["k_min"] == pytest.approx(ref["least"], rel=1e-9, abs=1e-9)
         assert not out["point_is_convention"]
@@ -72,8 +71,8 @@ def test_readings_of_one_body_add_and_a_zero_reading_adds_nothing():
         joined = Evidence.from_readings(first) + Evidence.from_readings(second)
         whole = Evidence.from_readings(first + second)
         assert joined.M_eff == pytest.approx(whole.M_eff, abs=1e-12)
-        for phi in np.linspace(0.0, 0.5 * math.pi, 23):
-            assert joined.eval_k(phi) == pytest.approx(whole.eval_k(phi), rel=1e-12, abs=1e-12)
+        for m in (0.0, 0.05, 0.3, 1.0, 2.0, 6.0, 80.0, math.inf):      # by mass: the two charts need not be the same
+            assert joined.k_at_mass(m) == pytest.approx(whole.k_at_mass(m), rel=1e-10, abs=1e-10)
     pair = [_mass_reading(5.5), _mass_reading(5.6)]
     zero = _mass_reading(0.0, acceleration=0.0)
     before, after = ours37(pair), ours37(pair + [zero])
@@ -112,9 +111,9 @@ def test_two_bodies_composed_before_the_cut_agree_with_main():
         counts = Evidence.from_readings(first).M_eff + Evidence.from_readings(second).M_eff
         assert joined.M_eff == pytest.approx(counts - 1.0, abs=1e-12)        # the two leftover counts add
         for total in (0.0, 2.0, 5.0, 6.5, 60.0, math.inf):
-            assert joined.eval_k(_mass_to_phi(total)) == pytest.approx(float(main_lump(c1, c2, total)[0]), rel=1e-7, abs=1e-7)
+            assert joined.k_at_mass(total) == pytest.approx(float(main_lump(c1, c2, total)[0]), rel=1e-7, abs=1e-7)
         for total in (0.0, 0.9, 1.2, 3.0, math.inf):
-            assert shared.eval_k(_mass_to_phi(total)) == pytest.approx(
+            assert shared.k_at_mass(total) == pytest.approx(
                 float(main_common_force(c1, c2, total)[0]), rel=1e-7, abs=1e-7)
 
 
@@ -127,7 +126,7 @@ def test_a_part_with_two_scalar_readings_is_composed():
     joined = lump_evidence(first, second)
     c1, c2 = Curve(first, scale=1.0), Curve(second, scale=1.0)
     for total in (3.0, 4.0, 5.0, 6.0, 8.0):
-        assert joined.eval_k(_mass_to_phi(total)) == pytest.approx(float(main_lump(c1, c2, total)[0]), rel=1e-7)
+        assert joined.k_at_mass(total) == pytest.approx(float(main_lump(c1, c2, total)[0]), rel=1e-7)
     out = lump(first, second)
     assert out["intervals"][0] == pytest.approx((4.8440, 5.2432), abs=1e-3)
 
@@ -144,7 +143,7 @@ def test_a_part_with_one_scalar_reading_is_composed_too():
     joined = lump_evidence(first, second)
     c1, c2 = Curve(first, scale=1.0), Curve(second, scale=1.0)
     for total in (3.0, 4.0, 5.0, 6.0, 8.0):
-        assert joined.eval_k(_mass_to_phi(total)) == pytest.approx(float(main_lump(c1, c2, total)[0]), rel=1e-6)
+        assert joined.k_at_mass(total) == pytest.approx(float(main_lump(c1, c2, total)[0]), rel=1e-6)
 
 
 def _units(readings, s, t):
@@ -211,7 +210,7 @@ def test_the_kept_set_is_a_cut_of_the_curve_and_holds_its_least():
             assert any(lo <= out["point"] <= hi for lo, hi in out["intervals"])
         carried, cut = out["evidence"], out["k_cut"]
         for m in masses:
-            height = carried.eval_k(_mass_to_phi(m))
+            height = carried.k_at_mass(m)
             inside = any(lo <= m <= hi for lo, hi in out["intervals"])
             if abs(height - cut) > 1e-6 * max(1.0, cut):
                 assert inside == (height <= cut)

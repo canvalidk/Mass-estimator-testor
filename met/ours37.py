@@ -47,6 +47,19 @@ At declared level `1 - alpha` (`alpha in (0, 1)`):
   5. Exact continuous adaptive refinement & bisection (immune to T82 (20)-(21) fixed-grid misses).
   6. Exact Layer-1 two-body composition `(K_1 □ K_2, df_1 + df_2)` eliminates the ~20% Fisher tax.
 
+## Changed 2 Dec 2026 (Claude; `tests/test_ours37_units.py`, `problems/O18.md`)
+
+The rule is unchanged. The searches for the least, the greatest and the ends of the kept set were made in an
+angle measured in the units in use, to fixed tolerances; under a change of units (the force unit by 2^-47) three
+readings that agree exactly returned one point that was not their own fit (found by E22 in E21's code). Now:
+  - the chart is in noise units, m = scale * tan(phi), `scale` being `declared_scale` of the readings (exact
+    zero readings left out, so appending one moves nothing);
+  - each half of the arc is searched on the chart where it lies next to zero (masses above the scale on the
+    swapped chart), with tolerances relative to the angle;
+  - a tie between two least values is judged against the least itself;
+  - where every mass is kept, the convention for the point is the declared scale (it was the number 1).
+An `Evidence` carries its chart's `scale`; `k_at_mass`, `mass_at` and `angle_of` go between masses and angles.
+
 Zero external dependencies (pure Python 3 stdlib).
 """
 from dataclasses import dataclass, field
@@ -181,6 +194,22 @@ def _mass_to_phi(m):
     return math.atan(m)
 
 
+def declared_scale(readings):
+    """A mass scale from the declared covariances: the geometric mean over the readings of
+    sqrt(trace(cov_FF) / trace(cov_aa)). It carries the units of mass, so a chart m = scale * tan(phi)
+    built on it gives the same angles in every choice of units. Exact zero readings are left out when
+    any other reading is present, so that appending one cannot move the chart (L20); nothing else of the
+    data enters."""
+    used = [r for r in readings if not r.is_exact_zero] or list(readings)
+    logs = []
+    for r in used:
+        d = r.dimension
+        tr_f = math.fsum(r.cov[i][i] for i in range(d))
+        tr_a = math.fsum(r.cov[d + i][d + i] for i in range(d))
+        logs.append(0.5 * (math.log(tr_f) - math.log(tr_a)))
+    return math.exp(math.fsum(logs) / len(logs)) if logs else 1.0
+
+
 def _invert_mass(m):
     if m <= 0.0:
         return math.inf
@@ -208,15 +237,68 @@ class Evidence:
     _exact_terms: tuple = field(default=(), repr=False, compare=False)
     _exact_k_fn: object = field(default=None, repr=False, compare=False)
     _extrema_cache: tuple = field(default=None, repr=False, compare=False)
+    # The chart: the mass at angle phi is scale * tan(phi). `from_readings` sets it to the declared
+    # scale and works in those units, so every search below runs on unit-free angles (L3; 2 Dec 2026).
+    scale: float = 1.0
 
     @property
     def df_res(self):
         return max(0.0, self.M_eff - 1.0)
 
+    def mass_at(self, phi):
+        """The mass at chart angle phi (0 at 0, inf at pi/2)."""
+        m = _phi_to_mass(phi)
+        return m if (m == 0.0 or math.isinf(m)) else self.scale * m
+
+    def angle_of(self, m):
+        """The chart angle of a mass in [0, inf]."""
+        if m <= 0.0:
+            return 0.0
+        if math.isinf(m):
+            return 0.5 * math.pi
+        return math.atan(m / self.scale)
+
+    def k_at_mass(self, m):
+        return self.eval_k(self.angle_of(m))
+
+    def _mass_above(self, psi):
+        """The mass at angle psi of the swapped chart: inf at 0, the scale at pi/4."""
+        return math.inf if psi <= 0.0 else self.scale / math.tan(psi)
+
+    def on_scale(self, scale):
+        """The same evidence on a chart with another scale (the curve as a function of mass is unchanged)."""
+        if scale == self.scale:
+            return self
+        if self._exact_k_fn is None and all(x == 0.0 for x in self.K) and not self._exact_terms:
+            return Evidence(self.phi_grid, self.K, self.M_eff, (), None, scale=scale)       # nothing but zero readings
+        if self._exact_k_fn is None and self._exact_terms:
+            # backed by readings: put the readings themselves in the new units, so the curve stays exact
+            terms = tuple((_SpanPre(pre.reading.scaled((scale / self.scale) if sw else (self.scale / scale))), sw)
+                          for pre, sw in self._exact_terms)
+            moved = Evidence(self.phi_grid, self.K, self.M_eff, terms, None, scale=scale)
+            return Evidence(self.phi_grid, tuple(moved.eval_k(phi) for phi in self.phi_grid), self.M_eff, terms, None,
+                            scale=scale)
+        ratio = scale / self.scale
+        half_pi = 0.5 * math.pi
+
+        def fn(phi, src=self, ratio=ratio):
+            if phi <= 0.0:
+                return src.eval_k(0.0)
+            if phi >= half_pi - 1e-15:
+                return src.eval_k(half_pi)
+            return src.eval_k(math.atan(ratio * math.tan(phi)))
+
+        return Evidence(self.phi_grid, tuple(fn(phi) for phi in self.phi_grid), self.M_eff, (), fn, scale=scale)
+
     @classmethod
-    def from_readings(cls, readings, *, grid=361, count_mode="chi2"):
+    def from_readings(cls, readings, *, grid=361, count_mode="chi2", scale=None):
         phi_grid = tuple(0.5 * math.pi * i / (grid - 1) for i in range(grid))
-        pres = [_SpanPre(adapt_reading(r)) for r in readings]
+        adapted = [adapt_reading(r) for r in readings]
+        chart = declared_scale(adapted) if scale is None else float(scale)
+        if not (chart > 0.0 and math.isfinite(chart)):
+            raise ValueError("scale must be finite and positive")
+        # forces in units of `chart` times the acceleration unit: the mass in these units is tan(phi)
+        pres = [_SpanPre(r if chart == 1.0 else r.scaled(1.0 / chart)) for r in adapted]
         M_eff = 0.0
         for pre in pres:
             if count_mode == "exact":
@@ -240,11 +322,12 @@ class Evidence:
                     k_sum += ki
             Ks.append(k_sum)
         exact_terms = tuple((pre, False) for pre in pres if not pre.is_exact_zero)
-        return cls(phi_grid, tuple(Ks), M_eff, exact_terms)
+        return cls(phi_grid, tuple(Ks), M_eff, exact_terms, scale=chart)
 
     def combine(self, other):
         if self.phi_grid != other.phi_grid:
             raise ValueError("phi_grid mismatch between Evidence objects")
+        other = other.on_scale(self.scale)
         self_zero = all(x == 0.0 for x in self.K)
         other_zero = all(x == 0.0 for x in other.K)
         if self._exact_k_fn is not None or other._exact_k_fn is not None:
@@ -263,6 +346,7 @@ class Evidence:
             self.M_eff + other.M_eff,
             exact_terms,
             fn,
+            scale=self.scale,
         )
 
     def __add__(self, other):
@@ -278,6 +362,7 @@ class Evidence:
             self.M_eff,
             tuple((pre, not sw) for pre, sw in self._exact_terms),
             sw_fn,
+            scale=1.0 / self.scale,
         )
 
     def eval_k(self, phi):
@@ -322,8 +407,8 @@ class Evidence:
         c = a + invphi2 * (b - a)
         d = a + invphi * (b - a)
         fc, fd = self.eval_k(c), self.eval_k(d)
-        for _ in range(56):
-            if b - a <= 1e-14:
+        for _ in range(120):
+            if b - a <= 1e-14 * b:
                 break
             if (fc < fd) if find_min else (fc > fd):
                 b, d, fd = d, c, fc
@@ -349,13 +434,15 @@ class Evidence:
                 s_next = self._eval_s(self.phi_grid[i + 1])
                 if s_prev >= 0.0 >= s_next and (s_prev - s_next) > 1e-15:
                     lo, hi = self.phi_grid[i], self.phi_grid[i + 1]
-                    for _ in range(52):
+                    for _ in range(200):
                         mid = 0.5 * (lo + hi)
+                        if not (lo < mid < hi):
+                            break
                         if self._eval_s(mid) >= 0.0:
                             lo = mid
                         else:
                             hi = mid
-                        if hi - lo <= 1e-14:
+                        if hi - lo <= 1e-15 * hi:
                             break
                     phis.append(0.5 * (lo + hi))
                 s_prev = s_next
@@ -366,13 +453,20 @@ class Evidence:
 
         On a unique global minimum, `point` is that mass (`point_is_convention=False`) and
         `minimizers` is `(point,)`. On an exact tie (e.g. symmetric anti-aligned `{0, inf}`) or
-        flat curve, `point_is_convention=True`, `point` is `scale` (default `1.0`, the exact L4
-        reciprocal fixed point), and `minimizers` carries all distinct minimizing masses.
+        flat curve, `point_is_convention=True`, `point` is `scale` (default: the chart's scale, the
+        declared scale of the readings, which is the L4 reciprocal fixed point in noise units and
+        follows a change of units), and `minimizers` carries all distinct minimizing masses.
         """
         if scale is None and self._extrema_cache is not None:
             return self._extrema_cache
 
-        cands = [(phi, self.eval_k(phi)) for phi in self._local_minima_phis()]
+        # Each half of the arc is searched on the chart in which it lies next to zero: masses up to the
+        # scale on this chart, masses above it on the swapped one (angle psi, mass = scale / tan psi).
+        # A minimum at a very large mass is then placed to as many digits as one at a very small mass.
+        quarter = 0.25 * math.pi + 1e-9
+        mirror = self.swapped()
+        cands = [(self.mass_at(phi), self.eval_k(phi)) for phi in self._local_minima_phis() if phi <= quarter]
+        cands += [(self._mass_above(psi), mirror.eval_k(psi)) for psi in mirror._local_minima_phis() if psi <= quarter]
         best_k = min(kv for _, kv in cands)
 
         n = len(self.phi_grid)
@@ -383,25 +477,30 @@ class Evidence:
         best_max = max(best_max, self.K[max_idx], self.eval_k(0.0), self.eval_k(0.5 * math.pi))
 
         if best_max - best_k <= 1e-12 * max(1.0, best_max):
-            pt = 1.0 if scale is None else float(scale)
+            pt = self.scale if scale is None else float(scale)
             res = (pt, best_k, best_max, True, (0.0, math.inf))
             if scale is None:
                 self._extrema_cache = res
             return res
 
         # Collect all distinct global minimizer angles (handles symmetric ties like {0, inf})
-        tol_k = 1e-10 * max(1.0, best_max)
-        min_phis = sorted(phi for phi, kv in cands if kv <= best_k + tol_k)
-        dedup_phis = []
-        for phi in min_phis:
-            if not dedup_phis or phi - dedup_phis[-1] > 1e-6:
-                dedup_phis.append(phi)
-        minimizers = tuple(_phi_to_mass(phi) for phi in dedup_phis)
+        # A tie is two least values equal to rounding. The tolerance is set by the least itself: one set by
+        # the greatest value would call K = 3 at infinite mass a tie with K = 0 at a finite one once the
+        # push is strong (measured against an 80-digit reference, K keeps its digits to sizes of 1e16).
+        tol_k = 1e-9 * max(1.0, best_k)
+        masses = sorted(m for m, kv in cands if kv <= best_k + tol_k)
+        distinct = []
+        for m in masses:
+            last = distinct[-1] if distinct else None
+            same = last is not None and (m == last or (math.isfinite(m) and m - last <= 1e-6 * m))
+            if not same:
+                distinct.append(m)
+        minimizers = tuple(distinct)
 
         if len(minimizers) == 1:
             res = (minimizers[0], best_k, best_max, False, minimizers)
         else:
-            pt = 1.0 if scale is None else float(scale)
+            pt = self.scale if scale is None else float(scale)
             res = (pt, best_k, best_max, True, minimizers)
         if scale is None:
             self._extrema_cache = res
@@ -440,8 +539,8 @@ def _inf_conv_mass(e1, e2, M, m1_cands, m2_cands, u1, u2):
         return min(k1_inf + k2_min, k1_min + k2_inf)
 
     def f(m1):
-        v1 = 0.0 if u1 else e1.eval_k(_mass_to_phi(m1))
-        v2 = 0.0 if u2 else e2.eval_k(_mass_to_phi(M - m1))
+        v1 = 0.0 if u1 else e1.k_at_mass(m1)
+        v2 = 0.0 if u2 else e2.k_at_mass(M - m1)
         return v1 + v2
 
     cands = [M * j / 40.0 for j in range(41)]
@@ -462,7 +561,7 @@ def _inf_conv_mass(e1, e2, M, m1_cands, m2_cands, u1, u2):
     d = a + invphi * (b - a)
     fc, fd = f(c), f(d)
     for _ in range(32):
-        if b - a <= 1e-11 * max(1.0, M):
+        if b - a <= 1e-11 * M:
             break
         if fc < fd:
             b, d, fd = d, c, fc
@@ -482,16 +581,28 @@ def lump_evidence(first, second, *, grid=361, count_mode="chi2"):
     u1 = e1.M_eff <= 1.0 + 1e-9
     u2 = e2.M_eff <= 1.0 + 1e-9
     phi_grid = tuple(0.5 * math.pi * i / (grid - 1) for i in range(grid))
+    # Masses add, so the composite's chart is set by the sum of the parts' best masses: its own least then
+    # sits near the middle of the arc, where the grid can see it (a composite has no score to search with).
+    def _chart_mass(e):
+        point = e.extrema()[0]
+        return point if 0.0 < point < math.inf else e.scale
+
+    chart = _chart_mass(e1) + _chart_mass(e2)
     if u1 and u2:
-        return Evidence(phi_grid, tuple(0.0 for _ in phi_grid), 0.0)
+        return Evidence(phi_grid, tuple(0.0 for _ in phi_grid), 0.0, scale=chart)
     m1_mins = e1.extrema()[4]
     m2_mins = e2.extrema()[4]
     df1 = 0.0 if u1 else e1.df_res
     df2 = 0.0 if u2 else e2.df_res
     m_eff_comb = 1.0 + df1 + df2
-    exact_fn = lambda phi: _inf_conv_mass(e1, e2, _phi_to_mass(phi), m1_mins, m2_mins, u1, u2)
+    def exact_fn(phi):
+        total = _phi_to_mass(phi)
+        if 0.0 < total < math.inf:
+            total *= chart
+        return _inf_conv_mass(e1, e2, total, m1_mins, m2_mins, u1, u2)
+
     Ks = tuple(exact_fn(phi) for phi in phi_grid)
-    return Evidence(phi_grid, Ks, m_eff_comb, (), exact_fn)
+    return Evidence(phi_grid, Ks, m_eff_comb, (), exact_fn, scale=chart)
 
 
 def common_force_evidence(first, second, *, grid=361, count_mode="chi2"):
@@ -505,11 +616,14 @@ def common_force_evidence(first, second, *, grid=361, count_mode="chi2"):
 # Layer 2 — Lossy Reporting Cut: quote(evidence, level=0.95)
 # =============================================================================
 
-def _bisect_edge(pred, lo, hi, lo_kept, *, tol=1e-13, max_iter=52):
+def _bisect_edge(pred, lo, hi, lo_kept, *, tol=1e-13, max_iter=200):
+    """`tol` is relative to the angle, so an end near zero mass is found to the same number of digits."""
     for _ in range(max_iter):
-        if hi - lo <= tol:
+        if hi - lo <= tol * hi:
             break
         mid = 0.5 * (lo + hi)
+        if not (lo < mid < hi):
+            break
         if pred(mid) == lo_kept:
             lo = mid
         else:
@@ -518,10 +632,25 @@ def _bisect_edge(pred, lo, hi, lo_kept, *, tol=1e-13, max_iter=52):
 
 
 def _extract_sublevel_intervals(evidence, k_cut):
-    """Extract continuous kept intervals {m in [0, inf] : K(m) <= k_cut} with adaptive refinement."""
+    """Kept intervals {m in [0, inf] : K(m) <= k_cut}. Masses up to the chart's scale are found on the
+    chart itself and masses above it on the swapped chart, so both ends of the arc lie next to zero
+    where an angle keeps its digits (E22's export audit; tests/test_ours37_units.py)."""
     if not math.isfinite(k_cut):
         return [(0.0, math.inf)]
+    quarter = 0.25 * math.pi
+    lower = [(evidence.mass_at(lo), evidence.mass_at(min(hi, quarter)))
+             for lo, hi in _kept_angle_intervals(evidence, k_cut) if lo <= quarter]
+    upper = sorted((evidence._mass_above(min(hi, quarter)), evidence._mass_above(lo))
+                   for lo, hi in _kept_angle_intervals(evidence.swapped(), k_cut) if lo <= quarter)
+    s = evidence.scale
+    if lower and upper and lower[-1][1] >= s * (1.0 - 1e-9) and upper[0][0] <= s * (1.0 + 1e-9):
+        lower[-1] = (lower[-1][0], upper[0][1])
+        upper = upper[1:]
+    return lower + upper
 
+
+def _kept_angle_intervals(evidence, k_cut):
+    """Merged chart-angle intervals where K <= k_cut, with adaptive refinement round each local least."""
     half_pi = 0.5 * math.pi
     coarse_step = evidence.phi_grid[1] - evidence.phi_grid[0] if len(evidence.phi_grid) > 1 else half_pi
     phi_set = set(evidence.phi_grid)
@@ -571,7 +700,7 @@ def _extract_sublevel_intervals(evidence, k_cut):
         else:
             merged.append((lo_phi, hi_phi))
 
-    return [(_phi_to_mass(lo_phi), _phi_to_mass(hi_phi)) for lo_phi, hi_phi in merged]
+    return merged
 
 
 def quote(evidence, *, level=0.95, scale=None):

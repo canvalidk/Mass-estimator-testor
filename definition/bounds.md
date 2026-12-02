@@ -117,7 +117,10 @@ line is kept struck, as a premise would be.
   But if this equation works either with 3D only, we are happy to grant that." In that scope a one-direction experiment is
   a 3D reading whose perpendicular components are stated as zero to a stated accuracy ("to claim that a 1D example is being
   read implies the perpendicular directions are zero to some accuracy. that needs to be explicit"). It is a scope the work
-  may take, not a requirement on the input; the declared subspace stays in the type.
+  may take, not a requirement on the input; the declared subspace stays in the type. The same hour, on which way the
+  restriction runs: "All estimators must be at least as adaptable as to accept only 3D. And so if it seems natural, we can
+  grant it provisionally. Even though there is some reason to think we'll eventually grant it fully." So 3D readings are
+  the floor a probe is held to, and a failure on a reading of fewer dimensions is noted and does not reject it.
 
 ## How the deductions are made
 
