@@ -1,6 +1,13 @@
-# E24 · Fast evaluation of ours37e
+# E24 · Proofs and fast evaluation of ours37e
 
 Branch `explore/e24-ours37e-speed` starts at pull request #8, commit `611e7ee`. The target is the original positive-mass conditional likelihood-ratio rule. Disagreement widening was dropped as a requirement.
+
+## Proof results
+
+- With one body, a fixed nonempty design, independent readings and their declared Gaussian error laws, the ideal set has **exactly 95% coverage at every mass and every fixed push**, including zero signal and the endpoints. Exactness for every push forces conditional calibration. Requiring likelihood-ratio ordering then fixes the cut up to probability-zero differences. [Proof, endpoint atoms and mixed-instrument reference integral](explore/e24_one_body.md)
+- With a common instrument the entire set contracts when the whitened signal energy grows faster than the square root of the component count. Its interior limiting half-width is 1.96 standard errors. Coverage, symmetries and retaining the best fit still admit competing orderings at finite signal. [Concentration, limiting width and nonuniqueness](explore/e24_concentration.md)
+- With two independently measured bodies of total mass 1, calibrating at their observed best split can exclude the true total too often, even at finite pushes with both masses positive. In one limiting example coverage is about **94.14%**. The cost curve still composes by minimizing over possible splits. Exact calibration requires one decision meeting the conditional size equations for **every** true split. Taking the supremum of valid split-specific p-values guarantees at least the stated coverage. [Short counterexample and its 94.14% limit](explore/e24_total_boundary.md) · [Second counterexample and the constraint on repairs](explore/e24_total_mass.md)
+- The one-body proof exposed numerical decisions that disagreed with the ideal rule near the endpoints. The branch includes corrections and reproducible examples. Finite quadrature, interval inversion and fixed-seed mixed-instrument simulations have separate numerical limits. [Arc audit and corrections](explore/e24_arc_calibration.md)
 
 ## Running a proof check
 
@@ -10,7 +17,7 @@ Branch `explore/e24-ours37e-speed` starts at pull request #8, commit `611e7ee`. 
 
 ## What changed
 
-A common instrument's evidence curve, fitted extrema, curvature and along-line energy can be evaluated from two whitened columns reduced once per series. Accumulating the orthogonal residual directly retains precision at high push. Mixed-instrument calculations batch the seeded conditional draws and reuse projection bases. Two-body calculations cache splits and batch the refits. Both still use numerical searches. Two-body calibration uses the fitted mass split and its finite-sample coverage remains open.
+A common instrument's evidence curve, fitted extrema, curvature and along-line energy can be evaluated from two whitened columns reduced once per series. Accumulating the orthogonal residual directly retains precision at high push. Mixed-instrument calculations batch the seeded conditional draws and reuse projection bases. Two-body calculations cache splits and batch the refits. Both still use numerical searches.
 
 Numerical findings that matter when using the implementation for proofs:
 

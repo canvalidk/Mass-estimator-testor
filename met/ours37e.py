@@ -23,7 +23,7 @@ At each candidate mass `m`, the observed likelihood-ratio rise `K(m) - k_min` is
 exact null distribution under the declared Gaussian errors conditional on each reading's along-line
 sufficient statistic `T_i(m)` (Moreira 2003; T75 (1); T88 (2)).
 
-Exact deterministic evaluation:
+Numerical evaluation:
   - Whenever all non-zero readings share a common 2x2 `(F, a)` noise geometry (including all isotropic
     3D/1D series, spatially anisotropic common-ratio covariances, and correlated `(F, a)` noise with
     any correlation `rho in (-1, 1)`), `K(m) - k_min` given `(T, z)` reduces to an exact piecewise-
@@ -35,9 +35,12 @@ Exact deterministic evaluation:
     `met/conditional_lr.py` (`null="gaussian"`, `domain="positive"`).
 
 What follows from the rule as written (honest trade-offs; see T88 and `definition/bounds.md`):
-  - Keeps the true mass in exact `1 - alpha` (`0.95`) of simulated series across low push and high
-    push alike, and in exact `0.95` within every fifth of the leftover (`T88 (2)`), with the smallest
-    extra-mass arc among the exact rules measured in `T88 (6)`.
+  - For one body the ideal conditional test covers the true mass with probability 0.95
+    at every fixed push, including zero, for any fixed nonempty Gaussian design.
+    T88 reports empirical comparisons by fifths of the leftover and by retained arc.
+    See explore/e24_one_body.md for the theorem and the scope of numerical approximations.
+  - For two bodies with only the total specified, calibrating at the fitted split can
+    undercover even when both masses are positive. See explore/e24_total_boundary.md.
   - Never collapses to a single point `{m*}` on exact agreement (`k = 0`), and works down to a single
     1D scalar reading (`n = 1`).
   - Disagreement widening was dropped as a requirement in the exploration request.
@@ -696,19 +699,30 @@ def _along_energy(ev, phi, geom, k_val):
     return max(0.0, geom["e_tot"] - k_val)
 
 
-def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237, k_val=None):
+def _short_arc_distance(phi, r_f, theta_arc):
+    """Distance to the nearer physical arc endpoint, for the reflection-symmetric null."""
+    if phi <= 0.0 or phi >= _HALF_PI:
+        return 0.0
+    a, b = sorted((r_f * math.sin(phi), math.cos(phi)))
+    return math.atan2(a * math.sin(theta_arc), b + a * math.cos(theta_arc))
+
+
+def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237, k_val=None, short_angle=None, mass=None):
     """Exact Gaussian CLR p-value at chart angle `phi in [0, pi/2]` for a single body."""
     n = geom["n"]
     if n <= 0:
         return 1.0
     if k_val is None:
         k_val = ev.eval_k(phi)
-    obs = max(0.0, k_val - k_min)
-    if obs <= 1e-13 * max(1.0, k_val):
-        return 1.0
     if geom["is_common"]:
+        if hasattr(ev, "rise_at_mass"):
+            obs = (ev.rise_at_angle(phi, k_val, k_min) if mass is None
+                   else ev.rise_at_mass(mass, k_val, k_min))
+        else:
+            obs = max(0.0, k_val - k_min)
         tau = _along_energy(ev, phi, geom, k_val)
-        th0 = _theta_of_phi(phi, geom["r_f"], geom["theta_arc"])
+        th0 = (_short_arc_distance(phi, geom["r_f"], geom["theta_arc"])
+               if short_angle is None else short_angle)
         return exact_clr_p_arc(obs, tau, th0, geom["theta_arc"], n)
     return _heterogeneous_clr_p(ev, phi, k_min, geom=geom, draws=draws, seed=seed)
 
@@ -716,7 +730,12 @@ def _single_body_p_at_phi(ev, phi, k_min, geom, *, draws=799, seed=2026120237, k
 def _common_p_at_mass(ev, mass, least, geom):
     # An atan/sin/cos round trip can move a candidate by more than the entire
     # interval at very high signal. Evaluate its residual in physical mass.
-    return _single_body_p_at_phi(ev, ev.angle_of(mass), least, geom, k_val=ev.k_at_mass(mass))
+    short = None
+    if mass > ev.scale:
+        # Above the chart midpoint, atan(mass/scale) can round to pi/2.
+        short = _short_arc_distance(math.atan(ev.scale/mass), 1.0 / geom["r_f"], geom["theta_arc"])
+    return _single_body_p_at_phi(ev, ev.angle_of(mass), least, geom,
+                                 k_val=ev.k_at_mass(mass), short_angle=short, mass=mass)
 
 
 def _narrow_mass_interval(ev, point, least, geom, alpha, evaluate):
@@ -734,7 +753,7 @@ def _narrow_mass_interval(ev, point, least, geom, alpha, evaluate):
         return None
 
     def outside(m):
-        rise = max(0.0, ev.k_at_mass(m) - least)
+        rise = ev.rise_at_mass(m, ev.k_at_mass(m), least)
         return chi2_tail(rise, geom["n"]) <= alpha
 
     if not all(outside(m) for m in (lo, hi, 0.0, math.inf)):
@@ -759,7 +778,7 @@ def _narrow_mass_interval(ev, point, least, geom, alpha, evaluate):
     # With no representable hit, enclose the continuous set using the upper
     # bound. If the bound also excludes every float, the minimum must lie
     # beside the least-cost sample on the locally unimodal curve.
-    allowed = [m for cost, m in costs if chi2_tail(max(0., cost - least), geom["n"]) > alpha]
+    allowed = [m for cost, m in costs if chi2_tail(ev.rise_at_mass(m, cost, least), geom["n"]) > alpha]
     if not allowed:
         allowed = [min(costs)[1]]
     return [(math.nextafter(allowed[0], 0.), math.nextafter(allowed[-1], math.inf))], True
@@ -930,7 +949,7 @@ def p_value(readings, mass, *, scale=None, grid=361, draws=799, seed=2026120237)
 
 
 def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
-    """Layer-2 exact Gaussian CLR cut of a Layer-1 `Evidence` object at confidence `level`."""
+    """Invert the one-body conditional test or the fitted-split test for a composite curve."""
     evidence = accelerate_evidence(evidence)
     if getattr(evidence, "_common_force_parts", None) is not None:
         dual = quote(_force_dual(evidence), level=level, draws=draws, seed=seed)
@@ -939,7 +958,8 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
     point, k_min, k_max, is_conv, minimizers = evidence.extrema(scale=scale)
     geom = _analyze_common_geometry(evidence)
     n = geom["n"]
-    is_flat = (k_max - k_min) <= 1e-12 * max(1.0, k_max)
+    is_flat = (evidence.flat_curve() if hasattr(evidence, "flat_curve")
+               else (k_max - k_min) <= 1e-12 * max(1.0, k_max))
 
     if geom.get("is_composite"):
         e1, e2 = geom["parts"]
@@ -1027,14 +1047,15 @@ def quote(evidence, *, level=0.95, scale=None, draws=799, seed=2026120237):
 
         def kept(ev, ph, least, geometry):
             k_val = ev.eval_k(ph)
-            obs = max(0.0, k_val - least)
-            if obs <= 1e-13 * max(1.0, k_val):
+            obs = (ev.rise_at_angle(ph, k_val, least) if hasattr(ev, "rise_at_angle")
+                   else max(0.0, k_val - least))
+            if obs == 0.0:
                 return True
             # The LR rise cannot exceed the candidate residual energy.
             if chi2_tail(obs, n) <= alpha:
                 return False
             if geometry["is_common"]:
-                theta = _theta_of_phi(ph, geometry["r_f"], geometry["theta_arc"])
+                theta = _short_arc_distance(ph, geometry["r_f"], geometry["theta_arc"])
                 tau = _along_energy(ev, ph, geometry, k_val)
                 return clr_keeps_arc(obs, tau, theta, geometry["theta_arc"], n, alpha)
             return _heterogeneous_clr_p(ev, ph, least, geom=geometry, draws=draws, seed=seed) > alpha

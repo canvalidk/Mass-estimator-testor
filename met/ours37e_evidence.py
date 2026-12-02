@@ -150,18 +150,63 @@ class _CommonEvidence(Evidence):
             return self._cost(1.0, 0.0)
         return self._cost(math.sin(phi), math.cos(phi))
 
-    def k_at_mass(self, m):
+    def _mass_coefficients(self, m):
         if m <= 0:
-            return self.eval_k(0.0)
+            return 0.0, 1.0
         ratio = m / self.scale
         if not math.isfinite(ratio):
-            return self._cost(1.0, self.scale / m)
+            return 1.0, self.scale / m
         if ratio > 1:
-            # Normalize by a power of two. Rounding the reciprocal of 3
-            # before evaluating its residual can destroy an exact 3:1 fit.
+            # Scaling by a power of two preserves an exact physical ratio.
             p, exponent = math.frexp(ratio)
-            return self._cost(p, math.ldexp(1.0, -exponent))
-        return self._cost(ratio, 1.0)
+            return p, math.ldexp(1.0, -exponent)
+        return ratio, 1.0
+
+    def k_at_mass(self, m):
+        return self._cost(*self._mass_coefficients(m))
+
+    @cached_property
+    def _interior_min_ratio(self):
+        return self._stationary_ratio(True)
+
+    def _rise(self, p, q, k, least):
+        # A substantial absolute rise can disappear on subtracting two large
+        # residuals. Cancel the common offset algebraically in that regime.
+        raw = k - least
+        if least <= 1.0 or raw > 0.01 * least:
+            return max(0.0, raw)
+        A, B, C = self.scatter.A, self.scatter.B, self.scatter.C
+        if self.reverse:
+            A, C = C, A
+        t = self.ratio * p
+        rho = self.rho
+        den = (q-rho*t)**2 + (1-rho)*(1+rho)*t*t
+        fit = self._interior_min_ratio
+        if fit is None:
+            if A <= C:  # subtract K(0)
+                numerator = t * (2*_fma(rho, A, -B)*q + (C-A)*t)
+            else:       # subtract K(infinity)
+                numerator = q * ((A-C)*q + 2*_fma(rho, C, -B)*t)
+        elif fit <= 1:
+            # At an interior minimizing slope the numerator of K-k has a double root.
+            coef = ((C-A) + 2*_fma(-rho, C, B)*fit) / ((1-rho*fit)**2 + (1-rho*rho)*fit*fit)
+            numerator = coef * _fma(-fit, q, t)**2
+        else:
+            inverse = 1.0 / fit
+            coef = ((A-C) + 2*_fma(-rho, A, B)*inverse) / ((1-rho*inverse)**2 + (1-rho*rho)*inverse*inverse)
+            numerator = coef * _fma(-inverse, t, q)**2
+        return max(0.0, numerator/den)
+
+    def rise_at_mass(self, m, k, least):
+        return self._rise(*self._mass_coefficients(m), k, least)
+
+    def rise_at_angle(self, phi, k, least):
+        if phi == _HALF_PI:
+            return self._rise(1.0, 0.0, k, least)
+        return self._rise(math.sin(phi), math.cos(phi), k, least)
+
+    def flat_curve(self):
+        return self.scatter.A == self.scatter.C and self.scatter.B == self.rho*self.scatter.A
 
     def swapped(self):
         return _CommonEvidence(super().swapped(), self.scatter, 1.0 / self.ratio,
@@ -230,11 +275,14 @@ class _CommonEvidence(Evidence):
                 else:
                     max_k = max(max_k, k)
             least = min(k for m, k in candidates)
-            if max_k - least <= 1e-12 * max(1.0, max_k):
+            if self.flat_curve():
                 masses = (0.0, math.inf)
+            elif len(candidates) > len(endpoints):
+                # A strictly interior minimum of this two-column Rayleigh
+                # quotient is the unique best physical line.
+                masses = (candidates[-1][0],)
             else:
-                tolerance = 1e-9 * max(1.0, least)
-                masses = tuple(sorted({m for m, k in candidates if k <= least+tolerance}))
+                masses = tuple(m for m, k in endpoints if k == least)
             tied = len(masses) != 1
             point = self.scale if tied else masses[0]
             self._extrema_cache = (point, least, max_k, tied, masses)

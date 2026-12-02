@@ -93,79 +93,58 @@ def _clr_segments(obs, tau, theta0, theta_arc, n):
     c = float(obs)
     tau = max(0.0, float(tau))
     sqrt_tau = math.sqrt(tau)
-    eps = 1e-14
+    arc = min(math.pi, max(0.0, float(theta_arc)))
+    left = min(arc, max(0.0, float(theta0)))
+    right = arc - left
+    if arc == 0.0:
+        return 0.0, ()
+    if tau == 0.0:
+        # D = |S|^2 max sin(delta)^2. A right angle may lie inside the arc.
+        reach = max(left, right)
+        h = 1.0 if reach >= math.pi/2 else math.sin(reach)**2
+        return (chi2_tail(c / h, n) if h else 0.0), ()
 
-    theta_arc = max(eps, min(math.pi, float(theta_arc)))
-    alpha = max(0.0, min(theta_arc, float(theta0)))
-    beta = math.pi - theta_arc + alpha  # in [pi - theta_arc, pi]
-
-    at_alpha_zero = alpha <= eps
-    at_beta_pi = (math.pi - beta) <= eps
-
-    def bound_roots(ang):
-        """Cancellation-free roots (r_lo, r_hi) of Q(cot(ang)) = -(z - r_lo)*(z - r_hi) = 0."""
-        s = math.sin(ang)
-        cs = math.cos(ang)
-        rad = math.sqrt(c + tau)
-        if cs >= 0.0:
-            r_hi = (sqrt_tau * cs + rad) / s
-            r_lo = -(c / s + tau * s) / (rad + sqrt_tau * cs)
-        else:
-            r_lo = (sqrt_tau * cs - rad) / s
-            r_hi = (c / s + tau * s) / (rad - sqrt_tau * cs)
-        return r_lo, r_hi
-
-    q_vert = (c + tau) / c
+    # For c>0 the permitted cot(delta) lie on two rays. Project t*z/c
+    # onto their union to find the minimum threshold on W (E24).
     r_v = math.sqrt(c)
+    q_vert = (c + tau) / c
+    vertex = (-r_v, r_v, q_vert)
 
-    # Each active piece is (a, b, r_lo, r_hi, q_scale) where w*(z) = q_scale*(r_hi - z)*(z - r_lo) > 0
-    if at_alpha_zero and at_beta_pi:
-        segs = [(-r_v, r_v, -r_v, r_v, q_vert)]
-    elif at_alpha_zero:
-        r_lo, r_hi = bound_roots(beta)
-        if tau <= 1e-30:
-            segs = [(r_lo, r_hi, r_lo, r_hi, 1.0)]
+    def boundary(distance, side):
+        sn = math.sin(distance)
+        cs = math.cos(distance)
+        # Left ray ends at -cot(left), right ray begins at cot(right).
+        cut = side * (c / sqrt_tau) * cs / sn
+        mid_num = -side * sqrt_tau * cs
+        rad = math.hypot(r_v, sqrt_tau)
+        if mid_num >= 0.0:
+            hi = (mid_num + rad) / sn
+            lo = -(c / sn + tau * sn) / (rad + mid_num)
         else:
-            u_lo = math.cos(beta) / math.sin(beta)
-            z2 = -c * u_lo / sqrt_tau
-            raw = [
-                (r_lo, min(r_hi, z2), r_lo, r_hi, 1.0),
-                (max(-r_v, z2), r_v, -r_v, r_v, q_vert),
-            ]
-            segs = [s for s in raw if s[1] > s[0] + 1e-15]
-    elif at_beta_pi:
-        r_lo, r_hi = bound_roots(alpha)
-        if tau <= 1e-30:
-            segs = [(r_lo, r_hi, r_lo, r_hi, 1.0)]
-        else:
-            u_hi = math.cos(alpha) / math.sin(alpha)
-            z1 = -c * u_hi / sqrt_tau
-            raw = [
-                (-r_v, min(r_v, z1), -r_v, r_v, q_vert),
-                (max(r_lo, z1), r_hi, r_lo, r_hi, 1.0),
-            ]
-            segs = [s for s in raw if s[1] > s[0] + 1e-15]
+            lo = (mid_num - rad) / sn
+            hi = (c / sn + tau * sn) / (rad - mid_num)
+        return cut, (lo, hi, 1.0)
+
+    if arc == math.pi:
+        regions = [(-math.inf, math.inf, vertex)]
+    elif left == 0.0:
+        z2, right_piece = boundary(right, +1)
+        regions = [(-math.inf, z2, right_piece), (z2, math.inf, vertex)]
+    elif right == 0.0:
+        z1, left_piece = boundary(left, -1)
+        regions = [(-math.inf, z1, vertex), (z1, math.inf, left_piece)]
     else:
-        r_hi_lo, r_hi_hi = bound_roots(alpha)
-        r_lo_lo, r_lo_hi = bound_roots(beta)
-        if tau <= 1e-30:
-            if math.sin(alpha) >= math.sin(beta):
-                segs = [(r_hi_lo, r_hi_hi, r_hi_lo, r_hi_hi, 1.0)]
-            else:
-                segs = [(r_lo_lo, r_lo_hi, r_lo_lo, r_lo_hi, 1.0)]
-        else:
-            u_hi = math.cos(alpha) / math.sin(alpha)
-            u_lo = math.cos(beta) / math.sin(beta)
-            z1 = -c * u_hi / sqrt_tau
-            z2 = -c * u_lo / sqrt_tau
-            zmid = 0.5 * (z1 + z2)
-            raw = [
-                (-r_v, min(r_v, z1), -r_v, r_v, q_vert),
-                (max(r_hi_lo, z1), min(r_hi_hi, zmid), r_hi_lo, r_hi_hi, 1.0),
-                (max(r_lo_lo, zmid), min(r_lo_hi, z2), r_lo_lo, r_lo_hi, 1.0),
-                (max(-r_v, z2), r_v, -r_v, r_v, q_vert),
-            ]
-            segs = [s for s in raw if s[1] > s[0] + 1e-15]
+        z1, left_piece = boundary(left, -1)
+        z2, right_piece = boundary(right, +1)
+        middle = 0.5*z1 + 0.5*z2
+        regions = [(-math.inf, z1, vertex), (z1, middle, left_piece),
+                   (middle, z2, right_piece), (z2, math.inf, vertex)]
+
+    segs = []
+    for a, b, (lo, hi, scale) in regions:
+        a, b = max(a, lo), min(b, hi)
+        if b > a:
+            segs.append((a, b, lo, hi, scale))
 
     if not segs:
         return 1.0, ()
