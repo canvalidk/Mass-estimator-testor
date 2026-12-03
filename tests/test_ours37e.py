@@ -5,11 +5,13 @@ required). Verifies exact 0.95 coverage on the 2 Dec success condition (R-2026-1
 T88 (2)), deterministic 1D quadrature accuracy across common & correlated geometries, misaligned
 and anti-aligned 3D behavior, exact L3/L4/L16/L20/L25 symmetries, and two-body composition.
 """
+from fractions import Fraction
 import math
 import random
 
 import pytest
 
+from met.ours34 import chi2_sf
 from met.ours37 import Evidence
 from met.ours37e import (
     Reading,
@@ -22,6 +24,7 @@ from met.ours37e import (
     lump_known,
     ours37e,
     p_value,
+    prepare_p_value,
     quote,
     scalar,
 )
@@ -372,3 +375,109 @@ def test_lump_known_and_common_force_known():
     assert cfk["point"] == pytest.approx(2.5, abs=1e-5)
     lo, hi = cfk["intervals"][0]
     assert lo < 2.5 < hi
+
+
+# --- 7. E24 audited numerical edge-case regressions (pure stdlib) ---
+
+def _scalar_strip_reference(c, tau, left, right):
+    """Independent n=1 arc probability via Gaussian strip intersection (E24)."""
+    t = math.sqrt(tau)
+    radius = math.hypot(t, math.sqrt(c))
+    free = math.atan2(math.sqrt(c), t)
+
+    def crossing(forward, backward):
+        if forward >= free or math.pi - backward <= free:
+            return math.sqrt(c)
+        cands = []
+        if forward:
+            cands.append((c / (radius + t) + 2.0 * t * math.sin(0.5 * forward) ** 2) / math.sin(forward))
+        if backward:
+            cands.append((radius + t * math.cos(backward)) / math.sin(backward))
+        return min(cands)
+
+    return sum(
+        0.5 * math.erfc(crossing(a, b) / math.sqrt(2.0))
+        for a, b in ((left, right), (right, left))
+    )
+
+
+@pytest.mark.parametrize("arc", [0.3, math.pi / 2.0, 2.0 * math.pi / 3.0, math.pi])
+def test_e24_scalar_arc_against_independent_strip_intersection(arc):
+    for left in (0.0, 0.11 * arc, 0.62 * arc, arc):
+        for tau in (0.0, 1e-31, 0.7, 4.2, 1e6):
+            for c in (0.3, 3.4):
+                expected = _scalar_strip_reference(c, tau, left, arc - left)
+                assert exact_clr_p_arc(c, tau, left, arc, 1) == pytest.approx(expected, abs=2e-13)
+
+
+@pytest.mark.parametrize("n", [1, 3, 12])
+@pytest.mark.parametrize("left,right", [(0.0, 2.0 * math.pi / 3.0), (0.2, 1.7), (0.4, 0.3)])
+def test_e24_zero_along_energy_checks_interior_right_angle(n, left, right):
+    reach = min(max(left, right), 0.5 * math.pi)
+    expected = chi2_sf(3.5 / (math.sin(reach) ** 2), n)
+    for tau in (0.0, 1e-31):
+        actual = exact_clr_p_arc(3.5, tau, left, left + right, n)
+        assert actual == pytest.approx(expected, abs=4e-6)
+
+
+@pytest.mark.parametrize("dimension", [1, 3])
+@pytest.mark.parametrize("mass,t", [(5e-15, 1e16), (1e-18, 1e20)])
+def test_e24_resolvable_interior_candidate_at_both_ends(dimension, mass, t):
+    force = (t * mass + 1.8,) + (0.0,) * (dimension - 1)
+    acc = (t,) + (0.0,) * (dimension - 1)
+    for f, a, m in ((force, acc, mass), (acc, force, 1.0 / mass)):
+        readings = [isotropic(f, a, 1.0, 1.0)]
+        p = p_value(readings, m)
+        assert p >= math.erfc(1.8 / math.sqrt(2.0)) - 2e-14
+        if dimension == 1:
+            assert p == pytest.approx(math.erfc(1.8 / math.sqrt(2.0)), abs=2e-14)
+        assert any(lo <= m <= hi for lo, hi in ours37e(readings)["intervals"])
+
+
+@pytest.mark.parametrize("magnitude", [1e7, 1e9])
+def test_e24_finite_lr_rise_above_large_boundary_minimum(magnitude):
+    mass = 3.0 / (magnitude ** 2)
+    readings = [isotropic([-magnitude], [magnitude], 1.0, 1.0)]
+    gain = 2.0 * (magnitude ** 2) * mass / (1.0 + mass * mass)
+    tau = (magnitude ** 2) * ((1.0 - mass) ** 2) / (1.0 + mass * mass)
+    left = math.atan(mass)
+    expected = _scalar_strip_reference(gain, tau, left, 0.5 * math.pi - left)
+    assert p_value(readings, mass) == pytest.approx(expected, abs=1e-13)
+    assert expected < 0.008
+    assert not any(lo <= mass <= hi for lo, hi in ours37e(readings)["intervals"])
+
+
+def test_e24_large_common_cost_cannot_turn_informative_curve_flat():
+    reading = isotropic([1e7, 0.0, 0.0], [-1e-6, 1e7, 0.0], 1.0, 1.0)
+    result = ours37e([reading])
+    assert 0.0 < result["p_at"](1.0) < 0.005
+    assert not any(lo <= 1.0 <= hi for lo, hi in result["intervals"])
+
+
+def test_e24_extreme_snr_aligned_and_sub_float_interval_enclosure():
+    readings16 = [isotropic((3e16, 3e16, 0.0), (1e16, 1e16, 0.0), 1.0, 1.0)]
+    rep16 = ours37e(readings16)
+    assert rep16["p_at"](3.0) == prepare_p_value(readings16)(3.0) == 1.0
+    assert rep16["intervals"] == [(3.0, 3.0)]
+    assert rep16["unresolved_float_edges"]
+
+    a = 1e25
+    f = 3.0 * a
+    truth = Fraction(f) / Fraction(a)
+    rep25 = ours37e([isotropic((f, f, 0.0), (a, a, 0.0), 1.0, 1.0)])
+    [(lo, hi)] = rep25["intervals"]
+    assert Fraction(lo) < truth < Fraction(hi)
+    assert hi - lo <= 3.0 * math.ulp(float(truth))
+    assert rep25["unresolved_float_edges"]
+
+
+def test_e24_sharp_endpoint_atom_formula_n1():
+    # At endpoint m = 0 (left = 0, arc = pi/2), P(D >= x | t) = Phi_bar(sqrt(x)) + Phi_bar(sqrt(x + t^2)),
+    # approaching 1/2 as x -> 0+ and t -> inf (proving alpha <= 1/2 is sharp at boundary limits).
+    for t in (0.5, 2.0, 8.0):
+        for x in (1e-6, 0.5, 3.84):
+            expected = 0.5 * math.erfc(math.sqrt(x / 2.0)) + 0.5 * math.erfc(math.sqrt((x + t * t) / 2.0))
+            assert exact_clr_p_arc(x, t * t, 0.0, 0.5 * math.pi, 1) == pytest.approx(expected, abs=1e-13)
+    # As t grows, lim_{x->0+} P(D >= x | t) -> 0.5 (endpoint atom at D = 0 approaches 1/2)
+    assert exact_clr_p_arc(1e-12, 100.0, 0.0, 0.5 * math.pi, 1) == pytest.approx(0.5, abs=1e-5)
+
