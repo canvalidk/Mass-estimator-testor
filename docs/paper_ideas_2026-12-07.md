@@ -88,8 +88,11 @@ A thorough literature check (through 2025/2026 preprints) shows a sharp asymmetr
 ## 3. Paper 2 Blueprint — Foundations of Physics / Philosophy of Measurement
 
 **Working title ideas:**
+- *The Singular $\Sigma \to 0$ Limit of Classical Mechanics: Noisy Operational Mass, Additivity Walls, and Newton's Third Law*
 - *Noisy Operational Mass: Why Measurement Error Breaks Extensive Additivity and Makes Newton's Third Law Non-Redundant*
 - *Ordinal Commitments Under Noise: From Newton's Second Law to Mass Additivity and Newton's Third Law*
+
+**Framing note (the singular-limit metaphor):** Do *not* frame $\Sigma = 0$ as an "error" or "lack of rigor" by physicists — frame it as a **singular limit**, exactly like inviscid Euler flow ($\nu \to 0$) vs. Navier–Stokes. Just as $\nu = 0$ is extraordinarily productive while hiding boundary layers that exist at every $\nu > 0$, $\Sigma = 0$ Newtonian mechanics hides real structural separations between Newton 2, mass additivity, and Newton 3 that appear discontinuously at every $\Sigma > 0$ (even $\Sigma = 10^{-100}$).
 
 ### Why This Is Unoccupied Territory (The Four-Way Literature Gap)
 1. **Operational foundations of mass** (Mach 1883; Pendse 1937/1939; Narlikar 1939; Simon 1947/1970; Jammer 1961/2000; Goodinson & Luffman 1985; Hecht 2006; Martens 2018, *Found. Phys.*): **100% noiseless.** Debates focus on exact algebraic underdetermination, inertial frames, and comparativism vs. absolutism.
@@ -98,7 +101,7 @@ A thorough literature check (through 2025/2026 preprints) shows a sharp asymmetr
 4. **Modern philosophy of measurement & metrology** (GUM/VIM; Hannig, Wang & Iyer 2003, *Metrologia*; Eran Tal; Luca Mari et al.; *Perspectives on Science* 2022; *Metrologia* 2025): actively debating what measurement uncertainty *is* and calling for error/uncertainty to be built into physical concept reconstruction — yet metrology stops at single-ratio Fieller (explicitly assuming denominators stay away from zero) and philosophy of measurement remains largely qualitative.
 
 ### Proposed Paper 2 Outline
-1. **Introduction — The Unordered-Set Fallacy and the Ordinal-Commitment Program:** Why empirically executable physics breaks the symmetry of $\mathbf{F} = m\mathbf{a}$ and why finite noise + resting bodies ($\mathbf{a} = \mathbf{0}$) turn operational definitions into hard mathematical problems.
+1. **Introduction — The Singular $\Sigma \to 0$ Limit and the Ordinal-Commitment Program:** Why empirically executable physics breaks the symmetry of $\mathbf{F} = m\mathbf{a}$, why $\Sigma \to 0$ is a singular perturbation of classical foundations (even at $\hbar = 0$), and why finite noise + resting bodies ($\mathbf{a} = \mathbf{0}$) turn operational definitions into hard mathematical problems.
 2. **One Body Under Newton 2:** Independent noisy channels $\implies$ `0/0` at rest $\implies$ Fieller / Gleser–Hwang obstruction $\implies$ mass becomes an unnormalized evidence curve $K(m)$ (uniquely pinned down across instruments by Theorem E25-1) plus an exact compatibility set (`ours37e`). Brief note on physical generality (Ohm, Hooke, Fourier, $p = mv$).
 3. **Two Bodies Under Newton 2 + Scalar Additivity (Why RTM Concatenation Breaks):** The four walls in conceptual form — death of exact similarity (Theorem E25-2), the resting-body noise-dilution paradox, the marginal-coherence dichotomy (Theorem E26-1 & `T_mc`), and irreversible loss of push energy under lumping $K_1 \mathbin{\square} K_2$ (Proposition E26-4).
 4. **Adding Newton's Third Law (Why Mach Was Wrong About Redundancy Under Noise):** Theorem E26-3's three-way split (N3-a common acceleration, N3-b action–reaction, N3-c Mach collision) collapsing the curved manifold back to a linear subspace and restoring exact 95% composability — plus the Positivity Twist showing why uncoupled difference channels still leak into negative mass.
@@ -148,3 +151,27 @@ A thorough literature check (through 2025/2026 preprints) shows a sharp asymmetr
 | **Act II:** Noise dilution & marginal-coherence wall | **Theorem E26-1** & **Theorem E26-2** (`T_mc`) | [`explore/e26_marginal_coherence.md`](../explore/e26_marginal_coherence.md) | [`explore/e26_methods.py`](../explore/e26_methods.py), [`tests/test_e26_marginal_coherence.py`](../tests/test_e26_marginal_coherence.py) | `explore/e26-marginal-coherence-and-newton3` (`cf7154d`) |
 | **Act II:** What carried curves remember vs. forget | **Proposition E26-4** ($\tau = K + \tfrac{1}{2}K''$ four-case split) | [`explore/e26_push_recoverability.md`](../explore/e26_push_recoverability.md) | [`tests/test_e26_push_recoverability.py`](../tests/test_e26_push_recoverability.py) | `explore/e26-marginal-coherence-and-newton3` (`d050c3e`) |
 | **Act III:** How Newton 3 restores exact composability | **Theorem E26-3** (N3-a, N3-b, N3-c + Positivity Twist) | [`explore/e26_newton3_coupled.md`](../explore/e26_newton3_coupled.md) | [`tests/test_e26_newton3.py`](../tests/test_e26_newton3.py) | `explore/e26-marginal-coherence-and-newton3` (`cf7154d`) |
+
+---
+
+## 6. Open Problems for the Paper Program (The Singular $\Sigma \to 0$ Frontier)
+
+*(Note: These are open problems for the **paper / broader research program**, not open items in the mass-estimator project's living layer `problems/`.)*
+
+Paper 2 proves that even the simplest dynamical law in classical physics ($\mathbf{F} = m\mathbf{a}$, additivity, and Newton 3) exhibits a **singular $\Sigma \to 0$ limit** — sharp structural distinctions between laws that vanish identically at $\Sigma = 0$ yet appear discontinuously at every $\Sigma > 0$. The natural next rooms behind that crack are:
+
+- **Paper Problem P1 — Newton 1 and Operational Inertial Frames Under $\Sigma > 0$:**  
+  At $\Sigma = 0$, an inertial frame is read off cleanly from free-particle straight lines ($\ddot{\mathbf{x}} = \mathbf{0}$). At $\Sigma > 0$, free-particle trajectories are noisy, so the inertial frame itself becomes an estimated / compatibility object — and any residual frame-acceleration uncertainty $\delta \mathbf{a}_{\mathrm{frame}}$ couples directly into Newton 2's acceleration channel and resting-body `0/0` regime. What is the exact operational object of an inertial frame under $\Sigma > 0$, and what ordinal commitments separate Newton 1 from Newton 2?
+
+- **Paper Problem P2 — Weak Equivalence Principle ($m_i = m_g$) Under $\Sigma > 0$:**  
+  At $\Sigma = 0$, the equality of inertial and gravitational mass is a scalar identity. At $\Sigma > 0$, inertial mass and gravitational mass come from *distinct* operational channels with different zero-stimulus limits (zero push vs. free-fall / uniform field). Does testing $m_i = m_g$ across two independent operational curves hit an analogue of Theorem E25-2 / noise dilution, and does Eötvös-style differential coupling act as the exact linearizing commitment (analogous to Newton 3 in Theorem E26-3)?
+
+- **Paper Problem P3 — $k$-Body Networks, Coupling Graphs, and Coherence Budgets ($k \ge 3$):**  
+  Two bodies yielded the clean $\alpha/2$ marginal-coherence threshold $1 - (1 - \alpha/2)^2 = 0.049375 < 0.05$ (Theorem E26-1) and three Newton-3 linearization cuts (Theorem E26-3). For $k \ge 3$ bodies, how does the marginal-coherence threshold scale (exact $\alpha_{\mathrm{marg}}(k) = 1 - (1 - \alpha)^{1/k}$ vs. Bonferroni $\alpha/k$), and does exact 95% similarity on a $k$-body system hold **if and only if** the Newton-3 interaction graph is connected (a spanning tree of coupled constraints)?
+
+- **Paper Problem P4 — Singular $\Sigma \to 0$ Limits Outside Linear Ratio Laws:**  
+  Ohm's law ($V = RI$), Hooke's law ($\mathbf{F} = -k\mathbf{x}$), Fourier's law ($\mathbf{q} = -\kappa\nabla T$), and $\mathbf{p} = m\mathbf{v}$ inherit Acts I–III directly because they share the positive linear vector-ratio geometry. Does the same singular $\Sigma \to 0$ phenomenon produce *genuinely new* operational phase transitions in non-ratio pillars of classical physics — e.g., operational temperature/entropy as heat flux $\to 0$, conservation of energy (quadratic in velocity!), or classical fields ($\mathbf{E} = \mathbf{F}/q$ as test charge $q \to 0$ or $\mathbf{F} \to \mathbf{0}$)?
+
+- **Paper Problem P5 — Beyond Ideal Calibration (Unknown Scale $\sigma^2$ and Dark Uncertainty):**  
+  Paper 2 uses known calibrated Gaussian $\Sigma$ as the **optimistic lower bound** (showing the obstructions already exist when instruments are perfectly calibrated). What happens when $\Sigma$ is only known up to a scale factor or carries unmodeled "dark uncertainty" (bridging positive-ray CLR / `T_mc` with Bodnar & Elster 2014 and Moreira's feasible CLR)? Do the same walls merely widen, or do new finite-sample obstructions appear?
+
