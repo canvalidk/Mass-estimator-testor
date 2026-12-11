@@ -754,8 +754,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
    task itself (find the function which is unique; what the readings cannot decide is
    input), with the logarithm example. Everything below assumes both. Before either, if you
    arrive with the textbook prior that estimators are choices:
-   `motivation/README.md` (all 13 motivating arguments gathered in one folder from this
-   repo and `VD-docs`, in reading order, with a VD-independence audit) and
+   `motivation/README.md` (16 motivating and declarative-PL / normal-form source records
+   gathered in one folder from this repo and `VD-docs`, plus `motivation/declarative_pl_retelling_2026-12-11.md`) and
    `existence_argument_audit_2026-10-29.md`, the argument for why the function exists,
    assembled and audited.
 1. This page. Then `../definition/theorems/T36.md`: the frame everything is written in (the
@@ -777,7 +777,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 | Where | What | Tier |
 | --- | --- | --- |
-| `motivation/` | Curated read-only bundle of all 13 motivating arguments (from `VD-docs` and `docs/`) with reading order and VD-independence audit | read first |
+| `motivation/` | Curated bundle of 16 motivating + declarative-PL/normal-form source records (from `VD-docs` and `docs/`) plus `declarative_pl_retelling_2026-12-11.md` and reading guide | read first |
 | `vd-docs-context/` | Copies of the 12 decision records and the current lemma and equation drafts | read first / reference |
 | `noise_vs_signal/` | The work that produced ours29: misfit weight, Bartlett power, null series, ours28b | current work |
 | `ours29/` | A pointer README only | pointer |
@@ -806,10 +806,11 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
-- 2026-12-11 (Antigravity, at Can's request): added `docs/motivation/` — curated read-only bundle of all 13 motivating
-  arguments gathered verbatim from `VD-docs@dff7227f` (5 files not previously in this repo) and `docs/` / `docs/vd-docs-context/`
-  (8 files), with `SHA256SUMS`, reading order, and a provisional VD-independence audit in `docs/motivation/README.md`; pointed
-  `CLAUDE.md`, `docs/README.md` and `docs/STATE.md` (`Read first`, `Map of docs/`) at it. No equation, premise or ruling changed.
+- 2026-12-11 (Antigravity, at Can's request): added `docs/motivation/` — curated bundle of 16 motivating and
+  declarative-PL / normal-form source records gathered verbatim from `VD-docs@dff7227f` (8 files not previously in this repo)
+  and `docs/` / `docs/vd-docs-context/` (8 files), with `SHA256SUMS`, the `declarative_pl_retelling_2026-12-11.md` synthesis,
+  and a reading guide / specification-vs-categoricity audit in `docs/motivation/README.md`; pointed `CLAUDE.md`, `docs/README.md`
+  and `docs/STATE.md` (`Read first`, `Map of docs/`) at it. No equation, premise or ruling changed.
 - 2026-12-02, 21:05 (Claude, at Can's word, "merrge"): `claude/success-stated-2026-12-02` merged into main, one commit
   (R-2026-12-02-5; "What success is" at the head of the central pages). `outbox/VD-docs/what_success_is_2026-12-02.md` waits
   to be filed in VD-docs.

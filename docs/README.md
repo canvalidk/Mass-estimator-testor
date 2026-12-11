@@ -22,9 +22,10 @@ are stale for these files; the filename is the identifier.
   it stood in VD-docs, with every relation recorded there, in date order.
 - `SHA256SUMS`: hash of every file as it left VD-docs (`sha256sum -c SHA256SUMS`
   from this folder).
-- `motivation/`: curated, read-only reading bundle of the 13 motivating
-  arguments gathered from `VD-docs` and `docs/`, with reading order and a
-  VD-independence audit (`motivation/README.md`).
+- `motivation/`: curated reading bundle of the 16 motivating and
+  declarative-PL / normal-form source records gathered verbatim from `VD-docs`
+  and `docs/`, plus the `declarative_pl_retelling_2026-12-11.md` synthesis and
+  reading guide (`motivation/README.md`).
 - `vd-docs-context/`: read-only copies of what stayed in VD-docs: the 12
   decision records and the current drafts of the lemma and equation notes.
 - `mass_estimator_reproducibility_inventory_2026-10-01.md`: what in these
