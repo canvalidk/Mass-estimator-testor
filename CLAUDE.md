@@ -16,8 +16,8 @@ the readings cannot decide becomes an input (as a branch cut is an input to the 
 logarithm), and what survives, if it agrees with experiment, is the definition. At a
 fork, sort it as forced, input, or wrong premise; do not pick by test score and do not
 ask Can to choose a side. For the motivating arguments behind why textbook mass does not
-type-check against measurement — all 13 pieces gathered in one folder from this repo and
-`VD-docs`, with a VD-independence audit — read `docs/motivation/README.md`.
+type-check against measurement — 16 source records gathered in one folder from this repo
+and `VD-docs`, plus a declarative-PL / normal-form retelling — read `docs/motivation/README.md`.
 
 **Bring your mathematics.** Before working a fork, say what it is called in standard mathematics or
 statistics and what that theory already knows; the project's vocabulary is not a reason to
