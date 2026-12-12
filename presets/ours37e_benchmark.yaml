@@ -1,0 +1,5 @@
+kind: ours37e
+question: How do the one-body rules compare under common, correlated and mixed 3D noise?
+protocol: benchmark
+seed: 20261203
+replicates: 2000

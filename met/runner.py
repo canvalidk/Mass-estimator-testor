@@ -200,6 +200,11 @@ def run(path, out_root="results", replicates=None, progress=print, workers=None)
     workers: processes running cells side by side; None (default) is half the cores,
     "max" every core, 1 the plain serial loop. The output is the same for any value."""
     spec = preset_mod.load(path)
+    if spec.get("kind") == "ours37e":
+        if workers is not None and (type(workers) is not int or workers != 1):
+            raise ValueError("ours37e studies are serial. Use --workers 1")
+        from .ours37e_study import run as run_ours37e
+        return run_ours37e(spec, out_root, replicates, progress)
     if spec.get("kind") == "forward":
         from .forward import run as run_forward
         return run_forward(path, out_root, replicates=replicates, progress=progress)

@@ -1,0 +1,5 @@
+kind: ours37e
+question: Does the one-body test keep the true mass at 95% from rest to strong push, including both endpoints?
+protocol: coverage
+seed: 20261202
+replicates: 10000

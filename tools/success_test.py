@@ -139,6 +139,11 @@ def keeps(rule, st, phi, rng=None, alpha=ALPHA, draws=DRAWS):
         return rise <= stats.chi2.ppf(1.0 - alpha, 1)
     if rule == "student":
         return rise <= stats.f.ppf(1.0 - alpha, 1, st.n - 1) * st.least / (st.n - 1)
+    if rule == "ours37e":
+        # Opt-in via presets/ours37e_success.yaml. Preserve T88's six-rule replay.
+        from met.ours37e_clr import clr_keeps_arc_many
+        tau = np.maximum(st.A + st.B - K, 0.)
+        return clr_keeps_arc_many(rise, tau, phi, math.pi/2, st.n, alpha)
     if rule == "conditional":
         return conditional_p(st, phi, rng, draws) > alpha
     if rule == "scale_free":

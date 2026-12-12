@@ -76,6 +76,9 @@ def expand(world):
 
 
 def validate(data):
+    if isinstance(data, dict) and data.get("kind") == "ours37e":
+        from .ours37e_study import validate as validate_ours37e
+        return validate_ours37e(data)
     if isinstance(data, dict) and data.get("kind") == "forward":
         from .forward import validate as validate_forward
         return validate_forward(data)
