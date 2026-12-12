@@ -1,6 +1,11 @@
 # State of the mass estimator
 
-**Last updated:** 12 Dec 2026 by Codex. [T90](../definition/theorems/T90.md) separates the extra assumptions
+**Last updated:** 12 Dec 2026 by Codex. [T92](../definition/theorems/T92.md) gives the limit on
+total-mass tests beside a measured resting body. [T93](../definition/theorems/T93.md) checks screening
+and [T94](../definition/theorems/T94.md) treats coupled experiments. [O20](../problems/O20.md) remains
+open. The equation remains ours33.
+
+**Earlier on 12 Dec:** [T90](../definition/theorems/T90.md) separates the extra assumptions
 that determine the ranking. [T91](../definition/theorems/T91.md) gives the state needed for future one-body
 decisions on one geometry. [O20](../problems/O20.md) collects the consequences. The equation remains ours33.
 
@@ -117,6 +122,13 @@ geometries suffice to force the rise up to scale. A single geometry leaves other
 ours37e cut, preserving decisions after any further full 3D reading on a known common geometry requires
 the absolute curve and component count. Pooling different geometries can lose information even with both
 counts. See [T90](../definition/theorems/T90.md) and [T91](../definition/theorems/T91.md).
+
+**12 Dec, two bodies.** E24's fitted-split counterexamples hold at finite positive masses.
+Exact equality at all splits and pushes makes a test of the total powerless beyond size when one
+measured body rests, even if the other already exceeds the total. The ideal supremum protects
+against undercoverage. It can keep more than 95%. Common acceleration with cancellation of internal
+forces supplies a different experiment in which T89 applies directly to the total. See
+[O20](../problems/O20.md) for the unresolved choice and the other two protocols.
 
 **Since 30 Nov (as found on 2 Dec, Claude; branch `claude/intake-2026-12-02`, merged into main at Can's word, 2 Dec; nothing here is checked unless it says so):**
 
@@ -825,6 +837,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-12 (Codex, pressure, `codex/harvest-03-two-body`). E24–E26 on the unknown split, T92–T94 and O20. Corrected the E26 trigger bound and checked three coupled projections. No ruling or equation change.
 - 2026-12-12 (Codex, pressure, `codex/harvest-02-ranking-state`). E25 ranking and E26-4 checked in T90, T91 and O20. Two-body calibration and coupled protocols remain on the source branches.
 - 2026-12-12 (Codex, pressure, `codex/harvest-01-ours37e`). PR 8 and E24 one body, T89, O18/O20, three seeded studies and the strict T87 point counterexample. No ruling or equation change.
 - 2026-12-11 (Antigravity, at Can's request): added `docs/motivation/` — curated bundle of 16 motivating and
