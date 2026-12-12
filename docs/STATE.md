@@ -1,6 +1,10 @@
 # State of the mass estimator
 
-**Last updated:** 12 Dec 2026 by Codex. [T95](../definition/theorems/T95.md) separates coverage on
+**Last updated:** 12 Dec 2026 by Codex. [T98](../definition/theorems/T98.md) checks the limits of score uniqueness.
+[T99](../definition/theorems/T99.md) checks spherical tests at a peak and the two-row fixed cut.
+[O20](../problems/O20.md) maps E15–E19. The equation remains ours33.
+
+**Earlier on 12 Dec:** [T95](../definition/theorems/T95.md) separates coverage on
 each error sphere from coverage after selecting repeats. [T96](../definition/theorems/T96.md)
 checks the old exports and corrects the evidence beside an absent body in `ours37e`.
 [T97](../definition/theorems/T97.md) checks the repeat information bound and a five-sum
@@ -850,6 +854,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-12 (Codex, pressure). `codex/harvest-05a-noise-and-pooling`. T98–T99 and O20 check E15–E19. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-04-ours36-37`. E20–E22 cross-reference in O20, T95–T97, O14 and O18. Corrected the absent-part evidence in e. No ruling or equation change.
 - 2026-12-12 (Codex, pressure, `codex/harvest-03-two-body`). E24–E26 on the unknown split, T92–T94 and O20. Corrected the E26 trigger bound and checked three coupled projections. No ruling or equation change.
 - 2026-12-12 (Codex, pressure, `codex/harvest-02-ranking-state`). E25 ranking and E26-4 checked in T90, T91 and O20. Two-body calibration and coupled protocols remain on the source branches.
