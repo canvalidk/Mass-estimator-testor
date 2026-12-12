@@ -1,6 +1,8 @@
 # State of the mass estimator
 
-**Last updated:** 12 Dec 2026 by Codex. [T100](../definition/theorems/T100.md) separates a scalar comparison from a law.
+**Last updated:** 12 Dec 2026 by Codex. [T104](../definition/theorems/T104.md) gives conditional uniqueness of the one-instrument evidence order and score under known standards. The choice of confidence set in [O20](../problems/O20.md) remains open. The equation remains ours33.
+
+**Earlier on 12 Dec:** [T100](../definition/theorems/T100.md) separates a scalar comparison from a law.
 [T101](../definition/theorems/T101.md) checks physical joins and a false total.
 [T102](../definition/theorems/T102.md) treats Student errors and tensor candidates.
 [T103](../definition/theorems/T103.md) gives the correlated-channel thresholds.
@@ -860,6 +862,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-12 (Codex). `codex/known-standard-uniqueness`. T104 and O20 connect the known-mass operations to T90 and separate the 95% decision. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-05b-scalar-and-tensor`. E12–E14 in T100–T103, T74, O13, O17 and O20. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-05a-noise-and-pooling`. T98–T99 and O20 check E15–E19. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-04-ours36-37`. E20–E22 cross-reference in O20, T95–T97, O14 and O18. Corrected the absent-part evidence in e. No ruling or equation change.
