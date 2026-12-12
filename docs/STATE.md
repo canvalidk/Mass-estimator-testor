@@ -1,7 +1,8 @@
 # State of the mass estimator
 
 New to the mass estimator? Begin with [Stage 1](../START_HERE.md) for the motivating
-arguments. Then use [Read first](#read-first) for the technical sources.
+arguments and [Stage 3](../HOW_WE_GOT_HERE.md) for the path to the current open questions.
+Then use [Read first](#read-first) for the technical sources.
 
 **Last updated:** 12 Dec 2026 by Codex. [T100](../definition/theorems/T100.md) separates a scalar comparison from a law.
 [T101](../definition/theorems/T101.md) checks physical joins and a false total.
@@ -804,7 +805,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 ## Read first
 
 0. [Stage 1](../START_HERE.md) starts with [the task](../TASK.md) and guides the first
-   reading of the original arguments. Continue with [the goal](../GOAL.md#0-short-form)
+   reading of the original arguments. [Stage 3](../HOW_WE_GOT_HERE.md) follows the discoveries
+   through the one-body test. Continue with [the goal](../GOAL.md#0-short-form)
    for the present success condition. [The full source index](motivation/README.md)
    includes the declarative-programming account and the audits.
 1. This page. Then `../definition/theorems/T36.md`: the frame everything is written in (the
@@ -855,6 +857,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-12 (Codex). Added [Stage 3](../HOW_WE_GOT_HERE.md) on the path from vector fits to the conditional test, with E27 marked as separate exploration. No equation, premise or ruling change.
 - 2026-12-12 (Codex). Added the [Stage 1 reading path](../START_HERE.md) through the motivation sources. No equation, premise or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-05b-scalar-and-tensor`. E12–E14 in T100–T103, T74, O13, O17 and O20. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-05a-noise-and-pooling`. T98–T99 and O20 check E15–E19. No equation or ruling change.

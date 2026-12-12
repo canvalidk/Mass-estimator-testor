@@ -17,7 +17,9 @@ logarithm), and what survives, if it agrees with experiment, is the definition. 
 fork, sort it as forced, input, or wrong premise; do not pick by test score and do not
 ask Can to choose a side. For a first session, follow the five selections in [Stage 1](START_HERE.md)
 after `TASK.md`. They separate the measurement problem, the project's commitments and
-the open uniqueness claim. [The source index](docs/motivation/README.md) has the full collection.
+the open uniqueness claim. [Stage 3](HOW_WE_GOT_HERE.md) follows the mathematical argument
+from the first vector fits to exact one-body coverage and the remaining choices.
+[The source index](docs/motivation/README.md) has the full collection.
 
 **Bring your mathematics.** Before working a fork, say what it is called in standard mathematics or
 statistics and what that theory already knows; the project's vocabulary is not a reason to
