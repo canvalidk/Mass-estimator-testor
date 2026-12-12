@@ -23,6 +23,13 @@ A series of readings $i=1,\dots,N$, each declaring:
 - the reading's **window** $\Delta t_i$, over which both its force and its acceleration are
   averaged: one window per reading (T33; added 10 Oct). Part of the reading structure (L18).
 
+**Information available to the equation (Can, 12 Dec 2026).** The whole measurement
+record is available. The equation can use the number of vector pairs, how many have
+each error bound, which declaration accompanies each reading and any other quantity
+computed from those inputs. No extra declaration is needed for a count. A proof
+that limits its rule to a particular summary must justify that limit for the
+calculation concerned. See [T105](theorems/T105.md).
+
 Also declared for the series:
 
 - the starting law $\pi$: its shape and its centre $c$.
@@ -61,6 +68,7 @@ no mass fits, every mass fits. "Undefined" survives only there, at exact 0/0.
 
 ## History
 
+- 2026-12-12 (Codex). Clarified use of information already present in the measurements. No change to the input fields.
 - 2026-11-23: the point sorted for the E13 output and its range, provisional (T81).
 - 2026-11-22: the kind of output T80 forces added beside the law-and-point output, which is kept (R-2026-11-22-2).
 - 2026-11-17: how well each covariance is known added to the input (R-2026-11-17-1).

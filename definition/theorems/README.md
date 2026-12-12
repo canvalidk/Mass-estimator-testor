@@ -95,3 +95,4 @@ only for the flat push; `[one pair]` marks results that need one noise pair.
 | [T102](T102.md) | A specified Student error and a positive definite metric. Conditional calibration, composition and an isotropy search failure | T36, T48, T50, T71, T73–T76, T89, T99 | yes | Codex, 12 Dec 2026. E13. |
 | [T103](T103.md) | Correlated channels give different thresholds for mean misfit and tail calibration | T36, T38, T89, L13 | yes | Codex, 12 Dec 2026. E12. |
 | [T104](T104.md) | When known masses and indifferent readings force the order or the rise on one instrument, and why confidence decisions cannot travel the same way | T36, T73, T89, T90, T101 | yes | Codex, 12 Dec 2026. Conditional on extra comparison requirements. |
+| [T105](T105.md) | Counts by noise geometry, what later best fits identify and when adding separate scores forces the rise | T36, T73, T74, T83, T89, T91, T104 | yes | Codex, 12 Dec 2026. Full measurement record. |
