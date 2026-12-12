@@ -391,10 +391,14 @@ def _inf_conv_mass_with_split(e1, e2, M, m1_cands, m2_cands, empty1, empty2):
     returning `(k_val, m1_opt)`."""
     if empty1 and empty2:
         return 0.0, 0.5 * M if math.isfinite(M) else 0.0
-    if empty1:
-        return 0.0, M
-    if empty2:
-        return 0.0, 0.0
+    if empty1 or empty2:
+        # T74(4): the missing mass is nonnegative, so the observed part
+        # can use only [0, M]. Include its feasible stationary minima.
+        part, candidates = (e2, m2_cands) if empty1 else (e1, m1_cands)
+        k, m = min((part.k_at_mass(x), x) for x in (0., M, *candidates) if x <= M)
+        if empty1:
+            return k, 0. if m == M else M-m
+        return k, m
     if M <= 0.0:
         return e1.eval_k(0.0) + e2.eval_k(0.0), 0.0
     if math.isinf(M):
@@ -451,7 +455,9 @@ def lump_evidence(first, second, *, grid=361):
 
     Unlike `met/ours37.py`'s `lump_evidence`, this never drops a part with `n <= 1`
     (a single 1D scalar reading carries real information in Layer 1); only genuinely
-    empty / all-zero parts (`n == 0`) act as flat curves.
+    empty / all-zero parts (`n == 0`) act as flat curves. With one such part
+    the total cost is the other curve's running minimum. The separate quote
+    still keeps the full ray pending a choice of one-sided calibration.
     """
     e1 = _extract_evidence(first, grid=grid)
     e2 = _extract_evidence(second, grid=grid)
@@ -468,20 +474,27 @@ def lump_evidence(first, second, *, grid=361):
         return pt if 0.0 < pt < math.inf else e.scale
 
     chart = _chart_mass(e1, empty1) + _chart_mass(e2, empty2)
-    if empty1 or empty2:
-        # Either body having zero information leaves M = m1 + m2 completely unconstrained (K1 □ 0 = k_min_other, flat)
-        k_const = 0.0 if (empty1 and empty2) else (e2.extrema()[1] if empty1 else e1.extrema()[1])
-        ev = Evidence(phi_grid, tuple(k_const for _ in phi_grid), float(n1 + n2), scale=chart)
-        ev._extrema_cache = (chart, k_const, k_const, True, (0.0, math.inf))
-        ev._composite_parts = (e1, e2)
-        return ev
 
-    m1_mins = e1.extrema()[4]
-    m2_mins = e2.extrema()[4]
+    def candidates(part, empty, other_empty):
+        if empty:
+            return ()
+        mins = part.extrema()[4]
+        if not other_empty:
+            return mins
+        # A mixed design can have a local minimum below M while the global
+        # minimizer is still inaccessible. Search both halves in their own chart.
+        mirror = part.swapped()
+        middle = 0.25 * math.pi
+        lower = (part.mass_at(p) for p in part._local_minima_phis() if p <= middle)
+        upper = (part._mass_above(p) for p in mirror._local_minima_phis() if p <= middle)
+        return tuple(sorted(set((*mins, *lower, *upper))))
+
+    m1_mins = candidates(e1, empty1, empty2)
+    m2_mins = candidates(e2, empty2, empty1)
 
     @lru_cache(maxsize=1024)
     def split_at_mass(mass):
-        return _inf_conv_mass_with_split(e1, e2, mass, m1_mins, m2_mins, False, False)
+        return _inf_conv_mass_with_split(e1, e2, mass, m1_mins, m2_mins, empty1, empty2)
 
     def exact_k(phi):
         if phi <= 0.0:
@@ -496,6 +509,13 @@ def lump_evidence(first, second, *, grid=361):
     ev = Evidence(phi_grid, K_comp, float(n1 + n2), (), exact_k, scale=chart)
     ev._composite_parts = (e1, e2)
     ev._split_at_mass = split_at_mass
+    if empty1 or empty2:
+        # The running minimum falls to a plateau. Store the ends of that
+        # plateau, avoiding a fresh local search at every grid node on it.
+        start = 0. if empty1 and empty2 else min((e2 if empty1 else e1).extrema()[4])
+        plateau = (start,) if math.isinf(start) else (start, math.inf)
+        ev._extrema_cache = (max(start, chart), K_comp[-1], K_comp[0],
+                             len(plateau) > 1, plateau)
     return ev
 
 
