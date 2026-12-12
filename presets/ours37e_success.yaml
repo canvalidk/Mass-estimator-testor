@@ -1,0 +1,5 @@
+kind: ours37e
+question: On the T88 grid, how often do ours37c, ours37d and ours37e keep the true mass on identical 3D series?
+protocol: success
+seed: 2026121201
+replicates: 40000

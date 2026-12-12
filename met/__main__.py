@@ -56,7 +56,7 @@ def main(argv=None):
         import yaml
         with args.preset.open(encoding="utf-8") as handle:
             envelope = yaml.safe_load(handle)
-        serial_inspection = isinstance(envelope, dict) and envelope.get("kind") in ("inspection", "noise_path", "prior_path", "pooled_scale", "shared_tilt", "anisotropic_world", "readout_candidates", "robot_budget", "composition_coverage", "eta_effective", "forward")
+        serial_inspection = isinstance(envelope, dict) and envelope.get("kind") in ("inspection", "noise_path", "prior_path", "pooled_scale", "shared_tilt", "anisotropic_world", "readout_candidates", "robot_budget", "composition_coverage", "eta_effective", "forward", "ours37e")
     if serial_inspection:
         # Do this before importing NumPy on the standalone CLI path. Library users
         # control their own numerical runtime; cell workers inherit these limits.
@@ -74,7 +74,9 @@ def main(argv=None):
             return 0
         if args.command == "validate":
             spec = preset_mod.load(args.preset)
-            if spec.get("kind") == "forward":
+            if spec.get("kind") == "ours37e":
+                print(f"ok: ours37e {spec['protocol']} (one body, serial)")
+            elif spec.get("kind") == "forward":
                 print(f"ok: {len(spec['cells'])} forward cell(s) (truth held still); serial")
             elif spec.get("kind") == "robot_budget":
                 print(f"ok: {len(spec['cells'])} robot-budget calibration case(s); serial")

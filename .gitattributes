@@ -6,3 +6,6 @@ reference/** -text
 docs/** -text
 # legacy/ holds earlier programs with recorded hashes (legacy/*/SHA256SUMS): store them as they are.
 legacy/** -text
+# The imported E21 bodies are checked byte-for-byte after an LF-terminated header.
+met/ours37a.py text eol=lf
+met/ours37b.py text eol=lf
