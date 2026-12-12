@@ -1,5 +1,8 @@
 # State of the mass estimator
 
+New to the mass estimator? Begin with [Stage 1](../START_HERE.md) for the motivating
+arguments. Then use [Read first](#read-first) for the technical sources.
+
 **Last updated:** 12 Dec 2026 by Codex. [T100](../definition/theorems/T100.md) separates a scalar comparison from a law.
 [T101](../definition/theorems/T101.md) checks physical joins and a false total.
 [T102](../definition/theorems/T102.md) treats Student errors and tensor candidates.
@@ -30,9 +33,6 @@ decisions on one geometry. [O20](../problems/O20.md) collects the consequences. 
 
 **Prior updates:** 2026-12-02, 20:50, by Claude (R-2026-12-02-5: the success condition changed, the true mass inside in place of the measured masses, stated at the head of `GOAL.md`, `CLAUDE.md`, `README.md` and this page; the quoted-width row of `definition/proof.md` written; a decision note in `outbox/VD-docs/`; merged into main at Can's word, 21:05, from `claude/success-stated-2026-12-02`). Before that: 2026-12-02, evening, by Claude (R-2026-12-02-3, what success means, and R-2026-12-02-4, the level met and not exceeded and the switch removed, recorded at Can's word; six rules scored on his test, T88, `tools/success_test.py`; `met/ours37d.py`, ours37c without the larger-of-two step; row S in `../GOAL.md` §4 and standing rule 9; merged into main at Can's word the same evening from `claude/success-2026-12-02`, with the ours37 versions branch it was started from; `definition/equation.md` unchanged, the equation the work is at is ours33). Before that: 2026-12-02, by Claude (the 2 Dec intake, merged into main at Can's word the same day from `claude/intake-2026-12-02`: explorations E20, E21 and E22 pinned, put on the board and harvested by need as T85, the level of the cut of the curve, T86, what has to be carried, and T87, what in the allowance is forced and what is free; `met/ours37.py`'s searches repaired; R-2026-12-02-1 and R-2026-12-02-2, a result restricted to 3D readings is acceptable; `met/ours36.py` and `met/ours37.py`, on main by pull request since 30 Nov, given rows 19 and 20 in `../GOAL.md` §5; the E13 output written as one body and reported against the rows in `../problems/O20.md`; each part checked as its file says; `definition/equation.md` unchanged, the equation the work is at is ours33). Before that: 2026-11-30, by Antigravity at Can's request (not yet checked by Claude: R-2026-11-30-1 separates the lossless un-cut object from the lossy quoted cut layer on top, so exact `L25`/`L5`/`L14` properties are demanded of the un-cut object and not of the cut; R-2026-11-30-2 scopes out arbitrary changing/multiple instruments inside one series as a primary requirement; `rulings.md`, `definition/bounds.md`; `definition/equation.md` unchanged). Before that: 2026-11-29, by Claude (the 24 Nov intake merged into main at Can's word; exploration E19 harvested and checked in part as T82 (9) to (16), merged in two steps from `claude/intake-2026-11-29`: R-2026-11-29-1, the weighting is confidence; a second check and three counts of readings; one fluke size shared by the series, and the floor under a pair that agrees). Before that: 2026-11-24, evening, by Claude (exploration E17 harvested and checked as T83, what combining in any order forces on what is carried, and T84, the point under errors that are not Gaussian and on the whole arc; "same curve, same result" sorted as not a premise for the set, `problems/O20.md`). Afternoon, by Claude (R-2026-11-24-2: weighting a result is allowed and is not a change to σ; the version without it is an experiment. R-2026-11-24-3: a rule that depends on a regime the readings cannot certify is not type safe; T80 (6). `met/ours35.py` checked against main's code. Explorations E15–E18 read in full, on the board, not harvested). Before that: 2026-11-24, by Antigravity at Can's request (24 Nov, later, not yet checked by Claude: R-2026-11-24-1 adds `L25` order- and grouping-independent combination to `definition/premises.md`, takes `met/ours35.py` and `tests/test_ours35.py` across as a Door A1 probe beside `ours33`/`ours34`, and adds `E15`/`E16` board rows; `definition/equation.md` and `met/ours33.py` unchanged). Prior update: 2026-11-24, by Claude (23 Nov: T81: the point read off the curve, harvested from exploration E14 and checked; composition at the point and the point's range sorted, provisional; T77 (6): the curve alone is not enough past one instrument; `met/ours34.py` taken across as a probe; the equation the work is at unchanged. 24 Nov: T82, the discount under one unknown common scale, from E14-5 to E14-7, checked. 22 Nov: R-2026-11-22-2 and T80: where every mass is compatible the point's value does not matter (one is still returned, for type safety), and a true statement for every true mass has to be a set that can be unbounded, which sorts G28, provisional. R-2026-11-22-1: the E13 direction is pursued on main by harvesting; `problems/O20.md` opened; E13 insights 1–4 and 6–9 harvested and checked as T73–T76, exploration E2 as T77, E12's scalar proof and signed ranks as T78 and T79; `met/evidence.py`, `met/conditional_lr.py`; nothing on the law-and-point line changed. 21 Nov: O14's head: where the weighting stands and the step nothing derives; G29: ours33 fails the right-angle scene. O14, 18 Nov: readings at right angles, the leftover measured five ways, the signal-energy identity; no sort and no rule. 17 Nov: R-2026-11-17-3: the discount is the definition's to compute, σ believed; the sorts in O14; re-centred on ours33, R-2026-11-17-2; B21–B27 merged and all read: B25 checked, the others read with spot checks). Update this page in
 the same commit as any change it describes (see "Keeping this page true" at the end).
-
-This is the entry point. A newcomer, human or AI, should be able to read this page,
-open the files under "Read first", and be working within the hour.
 
 **The living layer** (added 2026-10-24) is three folders and one file at the repo root:
 
@@ -803,15 +803,10 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Read first
 
-0. `../GOAL.md`: the goal in one page (target, how the work goes — probes that surface
-   premises — the premise list, the probe history, the open holes), then `../TASK.md`: the
-   task itself (find the function which is unique; what the readings cannot decide is
-   input), with the logarithm example. Everything below assumes both. Before either, if you
-   arrive with the textbook prior that estimators are choices:
-   `motivation/README.md` (16 motivating and declarative-PL / normal-form source records
-   gathered in one folder from this repo and `VD-docs`, plus `motivation/declarative_pl_retelling_2026-12-11.md`) and
-   `existence_argument_audit_2026-10-29.md`, the argument for why the function exists,
-   assembled and audited.
+0. [Stage 1](../START_HERE.md) starts with [the task](../TASK.md) and guides the first
+   reading of the original arguments. Continue with [the goal](../GOAL.md#0-short-form)
+   for the present success condition. [The full source index](motivation/README.md)
+   includes the declarative-programming account and the audits.
 1. This page. Then `../definition/theorems/T36.md`: the frame everything is written in (the
    reading space, its noise metric, a mass as a subspace, one residual).
 2. `../definition/bounds.md`: what Can's corrections have said the goal means, as Claude reads it, and the open
@@ -860,6 +855,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-12 (Codex). Added the [Stage 1 reading path](../START_HERE.md) through the motivation sources. No equation, premise or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-05b-scalar-and-tensor`. E12–E14 in T100–T103, T74, O13, O17 and O20. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-05a-noise-and-pooling`. T98–T99 and O20 check E15–E19. No equation or ruling change.
 - 2026-12-12 (Codex, pressure). `codex/harvest-04-ours36-37`. E20–E22 cross-reference in O20, T95–T97, O14 and O18. Corrected the absent-part evidence in e. No ruling or equation change.

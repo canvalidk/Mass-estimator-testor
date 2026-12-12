@@ -1,5 +1,7 @@
 # Mass estimator tester
 
+**New to the research?** [Start here · Why Newtonian mechanics needs a mass estimator](START_HERE.md) guides you through five selections from the original arguments.
+
 > **What success is (changed 2 Dec 2026).** Success is the true mass inside the quoted range, in the stated share of
 > simulated series, not less and not more. It is not the measured masses inside it, and where the readings fall beside
 > the range counts for nothing. [GOAL.md](GOAL.md) §0; scored by `python tools/success_test.py`.

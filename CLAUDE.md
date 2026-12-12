@@ -15,9 +15,9 @@ definition of inertial mass, together with its proof and every test of it.
 the readings cannot decide becomes an input (as a branch cut is an input to the complex
 logarithm), and what survives, if it agrees with experiment, is the definition. At a
 fork, sort it as forced, input, or wrong premise; do not pick by test score and do not
-ask Can to choose a side. For the motivating arguments behind why textbook mass does not
-type-check against measurement — 16 source records gathered in one folder from this repo
-and `VD-docs`, plus a declarative-PL / normal-form retelling — read `docs/motivation/README.md`.
+ask Can to choose a side. For a first session, follow the five selections in [Stage 1](START_HERE.md)
+after `TASK.md`. They separate the measurement problem, the project's commitments and
+the open uniqueness claim. [The source index](docs/motivation/README.md) has the full collection.
 
 **Bring your mathematics.** Before working a fork, say what it is called in standard mathematics or
 statistics and what that theory already knows; the project's vocabulary is not a reason to

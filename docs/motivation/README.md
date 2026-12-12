@@ -35,8 +35,9 @@ Putting these files side by side serves two purposes:
 
 ## 1. Reading order
 
-If you want the **single fastest entry point** before diving into the original
-records, start with [`declarative_pl_retelling_2026-12-11.md`](declarative_pl_retelling_2026-12-11.md).
+For the guided first reading, follow [Stage 1](../../START_HERE.md). It selects passages from this collection and explains how the original arguments bear on the project today.
+
+For the declarative-programming perspective, read [`declarative_pl_retelling_2026-12-11.md`](declarative_pl_retelling_2026-12-11.md).
 
 For the **primary records themselves**, read in the order below — framed as a
 gauntlet of locked escape hatches, followed by the declarative-PL / normal-form
