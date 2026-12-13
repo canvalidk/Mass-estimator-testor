@@ -96,3 +96,6 @@ only for the flat push; `[one pair]` marks results that need one noise pair.
 | [T103](T103.md) | Correlated channels give different thresholds for mean misfit and tail calibration | T36, T38, T89, L13 | yes | Codex, 12 Dec 2026. E12. |
 | [T104](T104.md) | When known masses and indifferent readings force the order or the rise on one instrument, and why confidence decisions cannot travel the same way | T36, T73, T89, T90, T101 | yes | Codex, 12 Dec 2026. Conditional on extra comparison requirements. |
 | [T105](T105.md) | Counts by noise geometry, what later best fits identify and when adding separate scores forces the rise | T36, T73, T74, T83, T89, T91, T104 | yes | Codex, 12 Dec 2026. Full measurement record. |
+| [T106](T106.md) | Exact calibration, precision at strong signal and spread on fixed conflict can hold together | T30, T89, T91, T105 | yes | Codex, 13 Dec 2026. One-body counterfamily. |
+| [T107](T107.md) | Conditional uniqueness at weak signal and incompatible optimal decisions at two fixed strengths | T89, T90, T105, T106 | yes | Codex, 13 Dec 2026. Uniform power interpretation of S. |
+| [T108](T108.md) | Exact coverage, stable inclusion and a single symmetric point inside the set conflict | T87, T89, T95 | yes | Codex, 13 Dec 2026. Opposition and the stronger sphere promise. |
