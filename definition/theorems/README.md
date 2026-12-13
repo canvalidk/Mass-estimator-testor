@@ -99,3 +99,6 @@ only for the flat push; `[one pair]` marks results that need one noise pair.
 | [T106](T106.md) | Exact calibration, precision at strong signal and spread on fixed conflict can hold together | T30, T89, T91, T105 | yes | Codex, 13 Dec 2026. One-body counterfamily. |
 | [T107](T107.md) | Conditional uniqueness at weak signal and incompatible optimal decisions at two fixed strengths | T89, T90, T105, T106 | yes | Codex, 13 Dec 2026. Uniform power interpretation of S. |
 | [T108](T108.md) | Exact coverage, stable inclusion and a single symmetric point inside the set conflict | T87, T89, T95 | yes | Codex, 13 Dec 2026. Opposition and the stronger sphere promise. |
+| [T109](T109.md) | When opening force or acceleration last forces the full least squared correction | T36, L1, L13, L18, L19 | yes | Codex, 13 Dec 2026. Two alternatives for sensor agreement. |
+| [T110](T110.md) | Six ordinary readings compare support across two records by the winning assignment | T36, T73, T105, T109, L5 | yes | Codex, 13 Dec 2026. No exact total or standard. |
+| [T111](T111.md) | Decisive replication selects the conditional rise among exact quotes, a weak repeat can reverse it | T73, T89, T106, T107, T110 | yes | Codex, 13 Dec 2026. Extra objective for retained true claims. |
