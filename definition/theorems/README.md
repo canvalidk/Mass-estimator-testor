@@ -102,3 +102,7 @@ only for the flat push; `[one pair]` marks results that need one noise pair.
 | [T109](T109.md) | When opening force or acceleration last forces the full least squared correction | T36, L1, L13, L18, L19 | yes | Codex, 13 Dec 2026. Two alternatives for sensor agreement. |
 | [T110](T110.md) | Six ordinary readings compare support across two records by the winning assignment | T36, T73, T105, T109, L5 | yes | Codex, 13 Dec 2026. No exact total or standard. |
 | [T111](T111.md) | Decisive replication selects the conditional rise among exact quotes, a weak repeat can reverse it | T73, T89, T106, T107, T110 | yes | Codex, 13 Dec 2026. Extra objective for retained true claims. |
+| [T112](T112.md) | Universal spread at fixed conflict allows avoidable false inclusions | T89, T106, T107, T111 | yes | Codex, 13 Dec 2026. Two explicit conditional improvements. |
+| [T113](T113.md) | A smooth score preserving the mass order and C improves the saturated T106 rule | T89, T106, T107, T112 | yes | Codex, 13 Dec 2026. Existence at 95%, with a numerical section. |
+| [T114](T114.md) | Exact coverage and comparison C conflict with unbiased testing off the midpoint | T89, T107, T111 | yes | Codex, 13 Dec 2026. One 3D row and a calibrated rival. |
+| [T115](T115.md) | Agreement across all future fits amounts to pointwise order, leaving the quote open | T36, T89, T106, T110, T111 | yes | Codex, 13 Dec 2026. Deterministic and noisy continuations. |

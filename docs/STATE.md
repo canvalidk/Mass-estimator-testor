@@ -1,6 +1,8 @@
 # State of the mass estimator
 
-**Last updated:** 13 Dec 2026 by Codex on E27. [T109](../definition/theorems/T109.md) derives the cost under two sensor-order conditions. [T110](../definition/theorems/T110.md) compares records by future fits. [T111](../definition/theorems/T111.md) selects T89 under a proposed use of retained claims after decisive replication. A weak repeat can reverse that order. [O20](../problems/O20.md) remains open. The equation remains ours33.
+**Last updated:** 13 Dec 2026 by Codex on E27. [T112](../definition/theorems/T112.md) and [T113](../definition/theorems/T113.md) improve false exclusion at exact size. [T114](../definition/theorems/T114.md) shows the cost of requiring unbiased tests. [T115](../definition/theorems/T115.md) leaves the quote open even with agreement across future fits. [O20](../problems/O20.md) remains open. The equation remains ours33.
+
+**Earlier on 13 Dec:** [T109](../definition/theorems/T109.md) derives the cost under two sensor-order conditions. [T110](../definition/theorems/T110.md) compares records by future fits. [T111](../definition/theorems/T111.md) selects T89 under a proposed use of retained claims after decisive replication. A weak repeat can reverse that order. [O20](../problems/O20.md) remains open. The equation remains ours33.
 
 **Earlier on 13 Dec:** [T106](../definition/theorems/T106.md) gives exact one-body rules with spread on fixed conflict. [T107](../definition/theorems/T107.md) finds different optima at two signal strengths. [T108](../definition/theorems/T108.md) rules out stable containment of a single symmetric point on every input. [O20](../problems/O20.md) remains open. The equation remains ours33.
 
@@ -868,6 +870,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-13 (Codex). E27. T112–T115, O20 and G28. False inclusions, the one-row comparison by slope and curvature, and the order recovered by later fits. Equation and rulings unchanged.
 - 2026-12-13 (Codex). E27. T109–T111, O20 and G28 cover the missing channel, the comparison with six additional readings and replication. No change to the equation or rulings.
 - 2026-12-13 (Codex). E27. T106–T108, O20 and G28 compare exact one-body decisions. No ruling or reference equation change.
 
