@@ -834,6 +834,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-13 (Antigravity, at Can's request). Reverted Stages 4–5B (`0c24d4e`, `ed56b04`, `3984ec8`: E12–E22 re-harvest `T95`–`T103`, `met/repeat_moments.py`, and their harvest tests) while keeping the `met/ours37e.py` absent-companion running-minimum fix (`tests/test_ours37e_absent_companion.py`) and updating `HOW_WE_GOT_HERE.md` links. No equation, premise or ruling change.
 - 2026-12-12 (Codex). Added [Stage 3](../HOW_WE_GOT_HERE.md) on the path from vector fits to the conditional test, with E27 marked as separate exploration. No equation, premise or ruling change.
 - 2026-12-12 (Codex). Added the [Stage 1 reading path](../START_HERE.md) through the motivation sources. No equation, premise or ruling change.
 - 2026-12-12 (Codex, pressure, `codex/harvest-03-two-body`). E24–E26 on the unknown split, T92–T94 and O20. Corrected the E26 trigger bound and checked three coupled projections. No ruling or equation change.
