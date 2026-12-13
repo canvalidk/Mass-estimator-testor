@@ -1,9 +1,9 @@
-"""T96. A nonreportable part still supplies a cost. Empty means a flat part."""
+"""Tests for T74 (4) running-minimum composition beside an absent body in met/ours37e.py."""
 import math
 
 import pytest
 
-from met import ours37, ours37b, ours37e
+from met import ours37e
 from met.ours34 import isotropic, scalar
 
 
@@ -57,18 +57,8 @@ def test_absent_companion_reciprocal_force_and_unit_changes():
 
 
 def test_both_measured_even_when_smooth_count_is_below_one():
-    # Each 3D row has energy two. Neither gives a finite stand-alone cut
-    # under E21, but both cost 1 at zero mass. No optimization is involved.
     weak = [_row(1., 1.)]
     assert ours37e.lump_evidence(weak, weak).k_at_mass(0.) == pytest.approx(2.)
-
-
-@pytest.mark.xfail(strict=True, reason="E21b and ours37c drop two measured 3D parts at count <=1. T74 requires K(0)=2, exported K(0)=0.")
-@pytest.mark.parametrize("lump", [ours37b.lump_state, ours37.lump_evidence])
-def test_earlier_composites_preserve_the_two_measured_costs(lump):
-    weak = [_row(1., 1.)]
-    ev = lump(weak, weak)
-    assert ev.eval_k(0.) == pytest.approx(2.)
 
 
 def test_missing_body_does_not_erase_an_earlier_local_minimum():
