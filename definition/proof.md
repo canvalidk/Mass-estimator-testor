@@ -2,8 +2,9 @@
 
 **What this is.** The second half of the deliverable: the argument that one function meets the
 requirements and no other does, with every step marked. The target is stated without a named
-function ("What is to be proved", below) and read against ours33, the probe the work is at
-(`equation.md`; R-2026-11-17-2). §§1–4 are history: the chain written on 29 Oct from the type and the
+function ("What is to be proved", below) and read against ours33, the probe the work was at from 17 Nov to
+14 Dec (R-2026-11-17-2). **14 Dec (R-2026-12-14-1):** the work is at ours37e (`equation.md`). This page has not been
+re-read against it: the proof of its level for one body is T89, and what is open for it is in `../problems/O20.md`. §§1–4 are history: the chain written on 29 Oct from the type and the
 premises to ours30. Of it, steps 0–6 and 12–17 still carry the arguments for the type, the Gaussian
 model, the flat push, joining, π and the point; steps 7–10 build ours30's weight, one attempt at the discount
 (R-2026-11-17-3); steps 11 and 18 describe ours30's power η and its interval, which ours33 replaced (O18). It is a draft with holes,
