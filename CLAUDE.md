@@ -25,30 +25,25 @@ from the first vector fits to exact one-body coverage and the remaining choices.
 statistics and what that theory already knows; the project's vocabulary is not a reason to
 re-derive known results, and Can should not have to supply them (GOAL.md, standing rule 6).
 
-**The equation the work is at is ours33** (`definition/equation.md`, `met/ours33.py`; R-2026-11-17-2). Read every
-result, brief and premise against it. ours30 and the probes before it are history.
+**The equation the work is at is ours37e** (`definition/equation.md`, `met/ours37e.py`, T89; R-2026-12-14-1). Read every
+result, brief and premise against it. ours33 and the probes before it are history.
 
-**The direction pursued is E13** (R-2026-11-22-1; `problems/O20.md`): harvest from the exploration branches into main's own
-slots, each piece checked first and its branch named, until E13 has landed; nothing on the law-and-point line is struck in advance.
+**Two layers** (R-2026-11-30-1). Layer 1 is the evidence: the cost of every candidate mass, and the count. All combining and
+composing is done there. Layer 2 is the quoted set, cut from Layer 1 at a level declared before the readings are seen. Quoting
+loses information, and a quoted set is never combined. What is open is in `problems/O20.md`: which false masses a rule at the
+level excludes, the point at a tie, and two bodies with an unknown split.
 
 **The consequences of the inputs.** The definition computes what follows from what is declared, and a doubt about a
-declared input is outside the problem (R-2026-11-17-1). Every σ is believed as given. How much less an improbable set of
-readings is believed is computed by the definition from the readings, and handling such readings is the job
-(R-2026-11-17-3).
+declared input is outside the problem (R-2026-11-17-1). Every σ is believed as given and the law is held true: a series that
+disagrees is believed as much as one that agrees, with the same σ's and at the same level (R-2026-12-14-1). A weight on a
+result, wherever one is discussed, is confidence in the information, with every σ as declared (R-2026-11-29-1).
 
-**The weighting is confidence** (R-2026-11-29-1; R-2026-11-24-2; R-2026-11-17-3). A factor on a result is the confidence in the
-information: every σ is as declared, the series had a fluke of some size, and the result is believed less by that factor. The
-words are "the size of the fluke", "the weight", "believed less". The mathematics of "one common factor on the noise" is the
-same condition as keeping the level at every size of fluke, with every σ right (T82 (13)).
-
-**The fluke** (R-2026-11-24-4, R-2026-11-24-5). The test is calculated with the law held true, always. So some mass is
+**The fluke** (R-2026-11-24-5). The test is calculated with the law held true, always. So some mass is
 true, a candidate mass is compared with the other masses and with nothing else, and the χ² of that comparison reaches zero at
 the best mass every time. The cut is fixed by how sure the statement is to be, before the readings are seen, and the kept set
 is never empty. The curve's height says how large a fluke each mass requires. Its least (the leftover) is the fluke that
 happened whichever mass is true: it tests nothing, because the law failing is not an alternative, and it is a measurement of
-how misaligned the readings are. The definition computes that amount of fluke from the readings, finds the masses that need
-the least fluke beyond it, and uses the amount to weight how reliable the result is. How the amount enters is what is being
-looked for (`problems/O14.md`, 24 Nov).
+how misaligned the readings are. It is reported beside the result.
 
 **What success is (changed 2 Dec; R-2026-12-02-3, R-2026-12-02-4, R-2026-12-02-5).** **Success is the true mass inside the
 quoted range. It is not the measured masses inside it.** A method is judged by the mass the readings came from. Pick a true
@@ -104,7 +99,7 @@ python -m met list                       # presets and the question each answers
 python -m met run presets/ours29_noise_vs_signal.yaml --replicates 50   # --workers N|max: cells side by side
 ```
 
-`docs/STATE.md` has a short example that calls the frontier probe, ours33, from Python.
+`docs/STATE.md` has a short example that calls ours37e from Python.
 
 The golden-output tests in `tests/test_reference_outputs.py` compare printed numbers,
 so a different numpy or CPU can move a value that is only rounding noise. Printed

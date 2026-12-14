@@ -4,7 +4,7 @@
 
 Read straight through. The links are for checking a step or pursuing a question. The [probe history](GOAL.md#5-the-core-samples-the-probe-history) lists the candidates (`ours…`), the [exploration index](explore/README.md) locates investigations (E), and the numbered results (T) state their assumptions. Open questions (O) and [Can's rulings](rulings.md) have different jobs. A proof can establish what follows from an assumption while the grounds for accepting it remain open.
 
-**As of 13 December 2026.** This follows [the E24–E26 harvest on main](docs/STATE.md). [The reference equation](definition/equation.md) is still `ours33`. [E13](problems/O20.md) changed the proposed output. [`ours37e`](met/ours37e.py) implements a promising one-body test of that proposal. Two further arguments below are marked **E27 · exploration** and live on a separate branch. The definition remains open.
+**As of 14 December 2026.** This follows [the E24–E26 harvest on main](docs/STATE.md). [The equation the work is at](definition/equation.md) is `ours37e` since 14 December ([R-2026-12-14-1](rulings.md#r-2026-12-14-1--the-equation-the-work-is-at-is-ours37e-the-instructions-that-make-the-discount-the-job-are-overwritten)); `ours33` held that place from 17 November. [E13](problems/O20.md) changed the proposed output, and [`ours37e`](met/ours37e.py) is the one-body test of that proposal. Two further arguments below are marked **E27 · exploration** and live on a separate branch. The definition remains open.
 
 ## 1. What error would each answer require?
 
@@ -289,7 +289,7 @@ $$
 
 The point lands in the gap, exactly at the worst fit. [T87](definition/theorems/T87.md) explains the conflict. Insisting on a single symmetric point inside the set would require revisiting at least one of those demands.
 
-**Where to resume.** For the comparison question, start with [O20 on ranking and pooling](problems/O20.md#12-dec-2026-later-which-ranking-and-what-has-to-survive-pooling-codex-pressure) and try to separate $D$ and $J$ by a requirement the observer actually needs. For the role of disagreement, follow [O14](problems/O14.md). For a total, start with the unknown split in [T92](definition/theorems/T92.md). A useful next argument should name the two answers it separates, the experiment or commitment that separates them, and the parts of the full record it uses.
+**Where to resume.** For the comparison question, start with [O20 on ranking and pooling](problems/O20.md#12-dec-2026-later-which-ranking-and-what-has-to-survive-pooling-codex-pressure) and try to separate $D$ and $J$ by a requirement the observer actually needs. On disagreement between readings, read [R-2026-12-14-1](rulings.md#r-2026-12-14-1--the-equation-the-work-is-at-is-ours37e-the-instructions-that-make-the-discount-the-job-are-overwritten) first; [O14](problems/O14.md) holds the earlier attempts. For a total, start with the unknown split in [T92](definition/theorems/T92.md). A useful next argument should name the two answers it separates, the experiment or commitment that separates them, and the parts of the full record it uses.
 
 ---
 

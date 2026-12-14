@@ -99,13 +99,15 @@ line is kept struck, as a premise would be.
 - The readings are evidence, just less: a misaligned reading is not a mistake to fix, not a reason
   to doubt the σ's, and not a verdict on Newton II; under the declared σ's it is possible, only
   unlikely, and its direction still says something (R-2026-09-07-1, R-2026-09-28-1, R-2026-09-29-8,
-  R-2026-10-30-1). No gate. "Less" is not a change to σ: "There should be, simultaneously, a way to
-  change the resulting confidence, without interpreting that as changing sigma"; g and η "were there to
-  ultimately find this value. How much do we believe the result less" (R-2026-11-17-3). The same
-  mathematics as "the noise was larger by an unknown factor" is a weight on the result, and reading it
-  as a change to σ is the mistake: "changing sigma vs weighting sigma are the same… We are allowed to
-  weight it" (R-2026-11-24-2; Claude made that mistake twice on 24 Nov). "Extreme
-  answers are what we are trying to handle" (R-2026-11-17-1): handling them is the job.
+  R-2026-10-30-1). No gate. **14 Dec (R-2026-12-14-1):** a series that disagrees is believed as much as one
+  that agrees, with the same σ's and at the same level. Believing a result less when measurements disagree is what
+  people do who doubt their theory, and here the theory is held true: "the reason people reduce their confidence for
+  hubble is specifically because they doubt their theories. whereas we specifically dont." (13 Dec.) The leftover stays
+  beside the result, as a measurement of how misaligned the readings are (R-2026-11-24-5). Where a weight on a result
+  is discussed it is confidence and not a change to σ (R-2026-11-24-2, R-2026-11-29-1). What "just less" means beside
+  this is not settled: Claude's reading is that it was the first form of the discount and goes with it; the sentence was
+  ruled on 29 Sept and stays until he says. The reading this replaces, kept struck:
+  ~~"Less" is not a change to σ: "There should be, simultaneously, a way to change the resulting confidence, without interpreting that as changing sigma"; g and η "were there to ultimately find this value. How much do we believe the result less" (R-2026-11-17-3). The same mathematics as "the noise was larger by an unknown factor" is a weight on the result, and reading it as a change to σ is the mistake: "changing sigma vs weighting sigma are the same… We are allowed to weight it" (R-2026-11-24-2; Claude made that mistake twice on 24 Nov). "Extreme answers are what we are trying to handle" (R-2026-11-17-1): handling them is the job.~~
 - **What the quoted set is for, a change of what success is (R-2026-12-02-3, R-2026-12-02-4, R-2026-12-02-5):** "i thought
   that we changed what success is. i thought we made it so the true mass needs to stay inside instead of the measured
   masses?" In full: "The goal was never to make a range that would have
@@ -205,12 +207,15 @@ line is kept struck, as a premise would be.
   joined with the bell" is a switch and exceeds the level (T75 (6)). Without the join the second answer gives an
   agreeing pair ± 0.64, a set narrower than the declared σ's allow on readings that agree better than expected, and
   one mass alone on readings that agree exactly (T88 (4)). Still open, and now the one question the discount rests on.
-- Does the requirement of 17 Nov, that a pair that disagrees is believed less than a pair that agrees
-  (R-2026-11-17-3), stand beside the success condition of 2 Dec, or was it the old idea, the range answering to its
-  readings (R-2026-12-02-5)? The success test cannot see it: it counts series by their true mass, and under the
-  declared σ's a pair like 5 and 6, each ± 0.1, turns up in about one series in a million million. If it stands it is
-  a second requirement, and it is what would choose between the two rules that meet the success condition (T88 (2)).
-  It may be one question with "at every size of fluke" above. (2 Dec.)
+  **14 Dec (R-2026-12-14-1):** the half of this that asked whether a discount is owed is answered: none is asked of the
+  equation. What is left is whether the level is asked in the series where a large fluke happened, at every size, or
+  over all series. ours37e's level is proved over series at each push (T89); it is not checked at each size of fluke
+  (`../problems/O18.md`, 12 Dec).
+- ~~Does the requirement of 17 Nov, that a pair that disagrees is believed less than a pair that agrees (R-2026-11-17-3), stand beside the success condition of 2 Dec, or was it the old idea, the range answering to its readings (R-2026-12-02-5)? The success test cannot see it: it counts series by their true mass, and under the declared σ's a pair like 5 and 6, each ± 0.1, turns up in about one series in a million million. If it stands it is a second requirement, and it is what would choose between the two rules that meet the success condition (T88 (2)). It may be one question with "at every size of fluke" above. (2 Dec.)~~
+  Answered 14 Dec (R-2026-12-14-1), in his words of 13 Dec: "the reason people reduce their confidence for hubble is
+  specifically because they doubt their theories. whereas we specifically dont." It does not stand beside the success
+  condition. That it is the answer to this question is Claude's reading of those words and of "clearly overwritten"
+  (14 Dec), for him to correct.
 - At no push at all, which gives way: "the stated level and not more", or "the readings say nothing about the mass,
   so every mass is kept"? A rule at the level leaves every mass out of one series in twenty there (T88 (5)); ours37
   keeps every mass and is over the level by doing so. R-2026-09-29-4's words point to the second ("we become sure

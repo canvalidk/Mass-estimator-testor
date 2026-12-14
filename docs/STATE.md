@@ -4,7 +4,13 @@ New to the mass estimator? Begin with [Stage 1](../START_HERE.md) for the motiva
 arguments and [Stage 3](../HOW_WE_GOT_HERE.md) for the path to the current open questions.
 Then use [Read first](#read-first) for the technical sources.
 
-**Last updated:** 14 Dec 2026 by Codex. The three Layer 1 reviews cover
+**Last updated:** 14 Dec 2026 by Claude, at Can's word (R-2026-12-14-1). The equation the work is at is ours37e,
+stated in [`definition/equation.md`](../definition/equation.md). The instructions that made the discount the job are
+rewritten here and in `../CLAUDE.md`, `../GOAL.md`, `../README.md` and `../HOW_WE_GOT_HERE.md`, and the question of
+2 Dec in `../definition/bounds.md` is answered. The notes below are dated: "the equation remains ours33" was true
+when each was written.
+
+**Earlier on 14 Dec (Codex):** The three Layer 1 reviews cover
 [one body and independent composition](Layer1Claims.md), [shared acceleration](TwoBodyClaims.md)
 and [Newton III and isolated collision](CoupledBodyClaims.md).
 [T74](../definition/theorems/T74.md) and [T81](../definition/theorems/T81.md) specify when a
@@ -51,42 +57,35 @@ definition**: there is no further mass behind the readout. F2 (ruled Sept) sets 
 standard: any choice the premises leave open is an alternative Newtonian mechanics,
 so the goal is uniqueness, not a good estimator.
 
-**Where it stands (17 Nov).** The work is at ours33 (R-2026-11-17-2; `definition/equation.md`), and what it is short of
-has a name since this afternoon (R-2026-11-17-3): **how much less a result is believed when its readings are improbable
-under their σ's.** That amount is the definition's to produce, from the readings, by an exact rule, with every σ believed
-as given; nobody hands it over. The pages hold three partial mechanisms for it: g (ours30) reads one reading's own misfit,
-η reads the disagreement between readings, and ours33's $\nu_{\rm eff}$ is a number handed over, which makes ours33 a
-case study. ours33 stacks the last two and discounts the same improbability twice (`problems/O14.md`, 17 Nov).
-`definition/proof.md` opens with what is to be proved, part by part. By part:
+**Where it stands (14 Dec).** The work is at ours37e (R-2026-12-14-1; `definition/equation.md`). It has two layers
+(R-2026-11-30-1): the evidence, where all combining is done, and the quoted set, cut from the evidence at a level declared
+before the readings are seen. By part:
 
-- **The input type:** settled, apart from errors shared between readings (O16).
-- **What one reading contributes:** the Gaussian evidence at the believed σ and a discount for improbability. No form of
-  the discount is forced. ours30's g is bounded but inconsistent at fixed signal (G22); ours33's factor is forced only
-  inside the case study where $\nu_{\rm eff}$ is handed over, for readings with the full subspace (17 Nov, provisional:
-  G19, O18); the exact Gaussian alone gives no discount.
-- **How much the series counts:** ours33 computes η from the fitted curvature over the squared scores and applies it as
-  a widening of the report, never as a power. η does two jobs: the weak-signal correction, whose target is known (O14,
-  4 Nov), and the discount for improbable readings. Its estimate and its form are open (G3, G24, G26): 1/99 on two
-  readings that agree, once the handed-over $\nu_{\rm eff}$ has already widened the law.
-- **The starting law:** the family is forced and no member is; two routes to a member closed on 9 Nov (O6).
-- **The point:** a family of location functionals of ln m; the median is the one in `met/` (G6).
-- **The quoted width:** ours33's break. When the evidence is weak its interval is the starting law's tail; what the
-  width is, and what it promises on noise, is not written (G28).
+- **The input type:** settled, apart from errors shared between readings (O16). A result restricted to 3D readings is
+  acceptable (R-2026-12-02-1, R-2026-12-02-2).
+- **The evidence (Layer 1):** the cost of each candidate mass, summed over the readings, with the count. The cost rule,
+  pooling and what has to be kept are stated as claims, each pinned to a Lean revision: [one body and independent
+  bodies](Layer1Claims.md), [a shared acceleration](TwoBodyClaims.md), [opposite forces and a collision](CoupledBodyClaims.md).
+  Open: what justifies the assumptions those claims start from ([Layer 1 overview](Layer1Overview.md), its last section).
+- **The quoted set (Layer 2), one body:** the level holds with equality at every push (T89). Open: which false masses
+  are excluded when two rules both meet the level (T89 §4, T90).
+- **The point:** where the curve is least. Open at a tie (T87 (4)).
+- **Two bodies:** with only the total asked, no rule is both exact at every split and useful beside a body at rest
+  (T92); a declared coupled experiment reduces to one body (T94).
+- **A series that disagrees:** believed as much as one that agrees, and the leftover is reported beside the result
+  (R-2026-12-14-1).
+- **Not done:** `definition/proof.md` is still written against ours30 and ours33, and `definition/premises.md` has not
+  been re-read against ours37e.
 
-Two rungs the proof leans on are not fixed in VD-Newton: R3 (persistence, lumping) is unwritten and R5 (Newton III)
-is provisional (`definition/ladder.md`). 19 theorem files, ten on the path, still say "carried from the records"
-(G15). The holes are typed in `definition/proof.md` §5, and that table is the queue.
+The open items are in `../problems/O20.md` (12 and 14 Dec) and `../problems/O18.md` (12 Dec).
 
-**The fluke (Can, 24 Nov evening; R-2026-11-24-4, R-2026-11-24-5): the logic of the discount.** The test is calculated
-with the law held true, always. So some mass is true, a candidate mass is compared with the other masses and nothing
-else, and the χ² of that comparison reaches zero at the best mass every time. The cut is fixed by how sure the statement
-is to be, before the readings are seen, and the kept set is never empty. The curve's height is the fluke each mass
-requires; its least (the leftover) is the fluke that happened whichever mass is true. The leftover tests nothing, since
-the law failing is not an alternative; it is a measurement. That amount is computed from the readings, the masses that
-need the least fluke beyond it are found, and the amount weights how reliable the result is. The aim: the weighting makes
-the score test unnecessary. How the amount enters is open (`../problems/O14.md`, 24 Nov evening: subtraction is not
-forced; the fork is how the readings' separate flukes combine; a premise that would carry it is "a fluke has one
-size"). Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
+**The fluke (Can, 24 Nov evening; R-2026-11-24-5).** The test is calculated with the law held true, always. So some
+mass is true, a candidate mass is compared with the other masses and nothing else, and the χ² of that comparison reaches
+zero at the best mass every time. The cut is fixed by how sure the statement is to be, before the readings are seen, and
+the kept set is never empty. The curve's height is the fluke each mass requires; its least (the leftover) is the fluke
+that happened whichever mass is true. The leftover tests nothing, since the law failing is not an alternative; it is a
+measurement, reported beside the result (R-2026-12-14-1). ours37e is this comparison with its cut calibrated (T89).
+Also in `../CLAUDE.md` and `../GOAL.md` rule 8.
 
 **What success is (changed 2 Dec; Can; R-2026-12-02-3, R-2026-12-02-4, R-2026-12-02-5).** **Success is the true mass inside
 the quoted range. It is not the measured masses inside it.** Until 2 Dec the project's reasoning judged a range by the
@@ -113,12 +112,12 @@ one noise shape, 54 cells of 40,000 series):
 | ours37c | 0.960 to 1.000 | 0, 0, 54 |
 | ours37d (`../met/ours37d.py`): ours37c without the larger-of-two step | 0.948 to 1.000 | 0, 15, 39 |
 
-Neither rule at the level is the equation: the first gives 5 and 6, each ± 0.1, the width of 5.5 and 5.6; the second keeps a
-sliver where the curve is highest and, by how well the readings agree, runs from 0.82 to 1.00. ours37c is over the level
-by its floor where every reading is strong and by its allowance elsewhere; removing the floor mends the first only. What
-the two rulings do to the discount, the one question it now rests on (is the share asked only with the errors as the σ's
-give them, or at every size of fluke) and the question at no push are in `../problems/O14.md` (2 Dec, evening) and
-`../definition/bounds.md`. The proof owed is now of equality: a bound "at least at the level" (T85) does not give it.
+The conditional cut is the rule of ours37e, the equation the work is at since 14 Dec (R-2026-12-14-1): it gives 5 and 6,
+each ± 0.1, the width of 5.5 and 5.6. The scale-free score keeps a sliver where the curve is highest and, by how well the
+readings agree, runs from 0.82 to 1.00. ours37c is over the level by its floor where every reading is strong and by its
+allowance elsewhere; removing the floor mends the first only. The two questions about the goal that are left (is the share
+asked only with the errors as the σ's give them, or at every size of fluke; what gives way at no push) are in
+`../definition/bounds.md`. The proof of equality, for one body, is T89.
 
 **12 Dec, ours37e.** The ideal one-body Gaussian conditional rise test meets the stated share for each fixed
 push, even at rest and at the formal endpoints. In a fresh paired run with the same design as T88, ours37e was
@@ -504,9 +503,40 @@ forces supplies a different experiment in which T89 applies directly to the tota
   relative to the pushforward changes composite coverage, 87.75% against 91.75% (B18), as T51's non-commutation predicts (G27).
 - Left on the exploration branches, not harvested: T54–T68, the joint, score-law and anchor line (`../explore/README.md`).
 
-## The frontier probe: ours33 (R-2026-11-17-2)
+## The equation the work is at: ours37e (R-2026-12-14-1)
 
-Not the definition: the probe the work is at. Stated in `../definition/equation.md`; its record is `../problems/O18.md`
+Not the definition. Stated in `../definition/equation.md`; its record is `../problems/O18.md` (12 Dec), and the proof of
+its level for one body is T89.
+
+- **Inputs.** Per reading: measured force and acceleration (any values, zero included), an error covariance, a declared
+  candidate subspace, a window. Declared once: the level, before the readings are seen.
+- **The evidence.** $K(m)=\sum_iK_i(m)$, with $K_i$ the reading's squared distance from the candidate mass in noise
+  units; the count $n$ of noise components; the leftover, the curve's least.
+- **The quoted set.** At each candidate, hold the fitted part of the readings fixed, redraw the leftover noise and refit.
+  Keep the candidate when the refit rises above its best mass by at least the observed rise in more than 5% of draws. The
+  best masses always stay.
+- **The point.** Where the curve is least; at a tie, a marked convention.
+- **Exact inputs** (sigma = 0) go to a separate three-way check: one mass, no mass, every mass.
+
+```python
+from met.ours37e import Reading, ours37e, p_value
+
+# four 3D readings that disagree about m; sigma_F = 0.2 N, sigma_a = 0.1 m/s^2
+F = [[4.0, 0.3, 0.0], [6.1, -0.2, 0.1], [1.0, 0.8, 0.0], [3.0, 0.1, -0.2]]
+a = [[2.0, 0.0, 0.1], [2.0, 0.1, 0.0], [0.6, -0.4, 0.0], [1.0, 0.0, 0.0]]
+cov = [[(0.2**2 if i < 3 else 0.1**2) if i == j else 0.0 for j in range(6)] for i in range(6)]
+readings = [Reading(f, x, cov) for f, x in zip(F, a)]
+r = ours37e(readings)                    # level=0.95
+r["point"], r["intervals"], r["k_min"], r["n"]
+# 2.6262, [(2.4199, 2.8554)], leftover 60.71 on 12 components
+p_value(readings, 2.0)                   # 4e-11: 2 kg is excluded
+# one all-zero reading keeps every mass, [(0.0, inf)]; its point, 2 (the scale), is marked as a convention
+# (checked 2026-12-14)
+```
+
+## History: ours33 (17 Nov to 14 Dec, R-2026-11-17-2)
+
+The probe the work was at. Stated in `../definition/equation.md` at commit `ba637c0`; its record is `../problems/O18.md`
 (4 Nov and 17 Nov).
 
 - **Inputs.** Per reading: measured force and acceleration (any values, zero included), an error covariance, a declared
@@ -534,6 +564,32 @@ r["point"], r["interval"], r["raw_interval"], r["eta"]
 # nu_eff=math.inf (no reading-level discount): 2.6262, [2.068, 3.386], raw [2.4203, 2.8549], eta 0.119
 # all-zero readings return c = 2 (checked 2026-11-17)
 ```
+
+**Where it stood (17 Nov).** The work is at ours33 (R-2026-11-17-2; `definition/equation.md`), and what it is short of
+has a name since this afternoon (R-2026-11-17-3): **how much less a result is believed when its readings are improbable
+under their σ's.** That amount is the definition's to produce, from the readings, by an exact rule, with every σ believed
+as given; nobody hands it over. The pages hold three partial mechanisms for it: g (ours30) reads one reading's own misfit,
+η reads the disagreement between readings, and ours33's $\nu_{\rm eff}$ is a number handed over, which makes ours33 a
+case study. ours33 stacks the last two and discounts the same improbability twice (`problems/O14.md`, 17 Nov).
+`definition/proof.md` opens with what is to be proved, part by part. By part:
+
+- **The input type:** settled, apart from errors shared between readings (O16).
+- **What one reading contributes:** the Gaussian evidence at the believed σ and a discount for improbability. No form of
+  the discount is forced. ours30's g is bounded but inconsistent at fixed signal (G22); ours33's factor is forced only
+  inside the case study where $\nu_{\rm eff}$ is handed over, for readings with the full subspace (17 Nov, provisional:
+  G19, O18); the exact Gaussian alone gives no discount.
+- **How much the series counts:** ours33 computes η from the fitted curvature over the squared scores and applies it as
+  a widening of the report, never as a power. η does two jobs: the weak-signal correction, whose target is known (O14,
+  4 Nov), and the discount for improbable readings. Its estimate and its form are open (G3, G24, G26): 1/99 on two
+  readings that agree, once the handed-over $\nu_{\rm eff}$ has already widened the law.
+- **The starting law:** the family is forced and no member is; two routes to a member closed on 9 Nov (O6).
+- **The point:** a family of location functionals of ln m; the median is the one in `met/` (G6).
+- **The quoted width:** ours33's break. When the evidence is weak its interval is the starting law's tail; what the
+  width is, and what it promises on noise, is not written (G28).
+
+Two rungs the proof leans on are not fixed in VD-Newton: R3 (persistence, lumping) is unwritten and R5 (Newton III)
+is provisional (`definition/ladder.md`). 19 theorem files, ten on the path, still say "carried from the records"
+(G15). The holes are typed in `definition/proof.md` §5, and that table is the queue.
 
 ## History: ours30 (29 Oct to 17 Nov, R-2026-10-29-1)
 
@@ -656,10 +712,14 @@ The robot is a testbed for probes, not the experiment check (R-2026-10-31-1).
 | How a study was run | Its preset in `presets/`, seed inside. |
 
 The canonical copies of the decision records and the two notes live in VD-docs
-(private). `vd-docs-context/` holds read-only copies. Only decisions go back, through
+(public). `vd-docs-context/` holds read-only copies. Only decisions go back, through
 `../outbox/VD-docs/`.
 
 ## The breakthroughs still needed
+
+For ours37e, the equation the work is at (R-2026-12-14-1), what is needed is in `../problems/O20.md`: a requirement that
+selects which false masses a rule at the level excludes, the point at a tie, and two bodies with an unknown split. The
+three items below belong to the law-and-point probes.
 
 ### Closed 29 Oct: the sign of F·a (ours30)
 
@@ -794,15 +854,15 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
    through the one-body test. Continue with [the goal](../GOAL.md#0-short-form)
    for the present success condition. [The full source index](motivation/README.md)
    includes the declarative-programming account and the audits.
-1. This page. Then `../definition/theorems/T36.md`: the frame everything is written in (the
+1. This page. Then `../definition/equation.md` and `../definition/theorems/T89.md`: the equation the work is at and the
+   proof of its level for one body. Then `../definition/theorems/T36.md`: the frame everything is written in (the
    reading space, its noise metric, a mass as a subspace, one residual).
 2. `../definition/bounds.md`: what Can's corrections have said the goal means, as Claude reads it, and the open
    questions about the goal (7 Nov). Then `../definition/ladder.md`: which commitment of the version removes which freedom, and
-   what is left. Then `../definition/proof.md`: what is to be proved, part by part (its head, 9 Nov), then the chain from the type to ours30 with every
-   step's status and the holes, typed; it is the queue. Then `../definition/equation.md`,
-   `../definition/premises.md` and `../definition/theorems/README.md`: what is claimed and
-   what it rests on.
-3. `../problems/O2.md` and `../problems/O6.md`: the two items that need an idea.
+   what is left. Then `../definition/premises.md` and `../definition/theorems/README.md`: what is claimed and
+   what it rests on. `../definition/proof.md` is the chain from the type to ours30 and a table read against ours33, with
+   the holes typed; it has not been re-read against ours37e.
+3. `../problems/O20.md` (its December sections) and `../problems/O18.md` (12 Dec): what is open for ours37e.
 4. `../rulings.md`: what Can has decided, in his words.
 5. Then, only as the files above point at them: the lemma list d4
    (`vd-docs-context/mass_estimator_lemmas_2026-10-10.md`, the source the living layer was
@@ -841,6 +901,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
   say which mode the work is in (generation or pressure).
 
 ## Log
+
+- 2026-12-14 (Claude, at Can's word; R-2026-12-14-1). The equation the work is at is ours37e: `definition/equation.md` restated; `CLAUDE.md`, `GOAL.md`, `README.md`, `HOW_WE_GOT_HERE.md` and this page re-centred on it, and the instructions that made the discount the job rewritten; the question of 2 Dec in `definition/bounds.md` answered. No code, premise or theorem changed. `definition/proof.md` and `definition/premises.md` not re-read against ours37e.
 
 - 2026-12-14 (Codex). Added the [third Layer 1 review](CoupledBodyClaims.md). Reconciled T74, T81 and T94 with the Lean results. The point convention and Layer 2 choices remain open in [O20](../problems/O20.md).
 
