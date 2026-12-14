@@ -1,4 +1,4 @@
-"""Seeded one-body replays of the E24 and PR #8 checks, with fixed designs."""
+"""Seeded ours37e replays and the T94 sum comparison, with fixed designs."""
 
 import hashlib
 import itertools
@@ -17,8 +17,8 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 def validate(data):
     if set(data) != {"kind", "question", "protocol", "seed", "replicates"}:
         raise ValueError("ours37e needs kind, question, protocol, seed and replicates")
-    if data["kind"] != "ours37e" or data["protocol"] not in ("coverage", "benchmark", "success"):
-        raise ValueError("choose the ours37e coverage, benchmark or success protocol")
+    if data["kind"] != "ours37e" or data["protocol"] not in ("coverage", "benchmark", "success", "shared_total"):
+        raise ValueError("choose the ours37e coverage, benchmark, success or shared_total protocol")
     if not isinstance(data["question"], str) or not data["question"].strip():
         raise ValueError("question must be nonempty")
     if type(data["seed"]) is not int or data["seed"] < 0:
@@ -26,6 +26,11 @@ def validate(data):
     if type(data["replicates"]) is not int or data["replicates"] < 1:
         raise ValueError("replicates must be a positive integer")
     return data
+
+
+def _shared_total(count, seed):
+    from .shared_total import compare
+    return compare(count, seed)
 
 
 def _coverage(count, seed):
@@ -81,6 +86,7 @@ def run(spec, out_root, replicates=None, progress=print):
         progress(f"ours37e {protocol}, seed {seed}, {count} series per main cell")
     version = code_version()
     study, scripts = {
+        "shared_total": (_shared_total, []),
         "coverage": (_coverage, ["ours37e_coverage.py"]),
         "success": (_success, ["success_test.py", "cut_level.py"]),
         "benchmark": (_benchmark, ["physics_benchmark.py"]),

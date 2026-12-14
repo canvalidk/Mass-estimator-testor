@@ -10,7 +10,7 @@ from met.runner import run
 PRESETS = Path(__file__).resolve().parents[1] / "presets"
 
 
-@pytest.mark.parametrize("protocol", ["coverage", "benchmark", "success"])
+@pytest.mark.parametrize("protocol", ["coverage", "benchmark", "success", "shared_total"])
 def test_seeded_replay(tmp_path, protocol):
     source = PRESETS / f"ours37e_{protocol}.yaml"
     folder, first = run(source, tmp_path, replicates=2, progress=None, workers=1)
@@ -22,6 +22,10 @@ def test_seeded_replay(tmp_path, protocol):
     if protocol == "coverage":
         assert len(first["cells"]) == 27
         assert first["cells"] == second["cells"]
+        assert all(row["series"] == 2 for row in first["cells"])
+    elif protocol == "shared_total":
+        assert first["cells"] == second["cells"]
+        assert {row["total"] for row in first["cells"]} == {.8, 1., 1.2}
         assert all(row["series"] == 2 for row in first["cells"])
     elif protocol == "success":
         assert len(first["cells"]) == 54

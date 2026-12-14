@@ -173,7 +173,8 @@ def leftover(readings, scale=None):
 
 
 def lump(first, second, total):
-    """Two bodies joined at a common acceleration, M = m1 + m2 (L5), with no starting law:
+    """Two independent evidence histories, M = m1 + m2 (L5), with no starting law.
+    A single acceleration reading shared by both bodies needs the joint surface (T94).
     K(M) = inf over m1 + m2 = M of first(m1) + second(m2). `first`, `second`: curves (callables
     of mass, 0 and inf allowed). Returns the composite's curve at each total."""
     total = np.atleast_1d(np.asarray(total, dtype=float))

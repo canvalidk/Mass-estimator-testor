@@ -1,0 +1,5 @@
+kind: ours37e
+protocol: shared_total
+question: Does keeping the split sharpen the T94 total at a shared acceleration?
+seed: 2026121401
+replicates: 100000

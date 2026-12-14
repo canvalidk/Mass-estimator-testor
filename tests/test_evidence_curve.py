@@ -119,10 +119,17 @@ def _quadratic(centre, sd):
     return lambda m: ((np.asarray(m, dtype=float) - centre) / sd) ** 2
 
 
-def test_lumping_two_quadratic_curves_adds_the_centres_and_the_variances():
+def test_lumping_two_quadratic_curves_adds_variances_only_at_feasible_splits():
     totals = np.array([4.0, 4.5, 5.0, 5.7, 6.5])
     got = lump(_quadratic(2.0, 0.3), _quadratic(3.0, 0.4), totals)
     assert got == pytest.approx((totals - 5.0) ** 2 / (0.3 ** 2 + 0.4 ** 2), abs=1e-9)
+
+    # T74(2). Both sides of the clamp, including a singleton and an exact endpoint.
+    for a, b in [(1., 3.), (3., 1.)]:
+        got = lump(_quadratic(a, 1.), _quadratic(b, 1.), [0., 1., 2., 4.])
+        assert got == pytest.approx([10., 5., 2., 0.], abs=1e-9)
+    # Unequal variances. The unconstrained split is (-3,4) at total 1.
+    assert lump(_quadratic(1., 2.), _quadratic(5., 1.), [1.])[0] == pytest.approx(16.25)
 
 
 def test_a_body_with_no_evidence_beside_one_at_5_makes_the_total_one_sided():

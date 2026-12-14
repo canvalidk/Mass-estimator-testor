@@ -4,7 +4,11 @@ New to the mass estimator? Begin with [Stage 1](../START_HERE.md) for the motiva
 arguments and [Stage 3](../HOW_WE_GOT_HERE.md) for the path to the current open questions.
 Then use [Read first](#read-first) for the technical sources.
 
-**Last updated:** 12 Dec 2026 by Codex. [T92](../definition/theorems/T92.md) gives the limit on
+**Last updated:** 14 Dec 2026 by Codex. [T74 (2)](../definition/theorems/T74.md) now includes
+the nonnegative split condition. [T94](../definition/theorems/T94.md) distinguishes the shared
+Layer 1 surface from the exact test on the sum. The equation remains ours33.
+
+**On 12 Dec:** [T92](../definition/theorems/T92.md) gives the limit on
 total-mass tests beside a measured resting body. [T93](../definition/theorems/T93.md) checks screening
 and [T94](../definition/theorems/T94.md) treats coupled experiments. [O20](../problems/O20.md) remains
 open. The equation remains ours33.
@@ -834,6 +838,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
+- 2026-12-14 (Codex, `codex/shared-acceleration-check`). Checked the [T74](../definition/theorems/T74.md) boundary and the [T94](../definition/theorems/T94.md) coupled models, including a [seeded conservative comparison](../presets/ours37e_shared_total.yaml). No equation, premise or ruling change.
 - 2026-12-13 (Antigravity, at Can's request). Added [`layer1_layer2_sig_figs_and_e27_pruning_2026-12-13.md`](layer1_layer2_sig_figs_and_e27_pruning_2026-12-13.md) framing the Layer 1 / Layer 2 split via significant figures (level + reporting priority as display inputs), separating lossy compression from full-record walls and Hubble-tension model doubt, and mapping how to prune E27 (`T104`–`T115`); linked from `problems/O20.md`. Not a ruling; no equation or premise change.
 - 2026-12-13 (Antigravity, at Can's request). Reverted Stages 4–5B (`0c24d4e`, `ed56b04`, `3984ec8`: E12–E22 re-harvest `T95`–`T103`, `met/repeat_moments.py`, and their harvest tests) while keeping the `met/ours37e.py` absent-companion running-minimum fix (`tests/test_ours37e_absent_companion.py`) and updating `HOW_WE_GOT_HERE.md` links. No equation, premise or ruling change.
 - 2026-12-12 (Codex). Added [Stage 3](../HOW_WE_GOT_HERE.md) on the path from vector fits to the conditional test, with E27 marked as separate exploration. No equation, premise or ruling change.
