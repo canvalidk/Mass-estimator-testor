@@ -196,9 +196,9 @@ Minimizing over $M$ now recovers sums of individually best masses, since every p
 
 This brings the earliest point estimate back into consideration. [T81](definition/theorems/T81.md) starts with curves having a unique interior minimum and closes the class under these two combinations and unit changes. If the **point itself** obeys both composition laws, respects units and tracks concentration even on the composite curves, it must pick the minimum. Whether to require all that of the point is a separate decision. The old argument for the ratio of means concerned a different operation on a different object.
 
-When the motions are coupled, the measured relations matter too. [T94](definition/theorems/T94.md) treats common acceleration, equal and opposite forces, and collisions.
+The apparatus matters. For [independent measurements](docs/Layer1Claims.md) we can add the two costs at each split. With [one shared acceleration](docs/TwoBodyClaims.md) we fit it once. Summing the forces can discard evidence about the split. With [equal and opposite net forces](docs/CoupledBodyClaims.md) the same issue arises when we difference the accelerations to estimate reduced mass. In an isolated collision without a force sensor, both acceleration readings can be retained in a one-body fit for the **ratio**. [T94](definition/theorems/T94.md) derives all three cases.
 
-A fit for a total still leaves the calibration problem. Under a proposed total the true split is unknown. Redrawing at the fitted split as if it were true can under-cover. In [T92](definition/theorems/T92.md) the limiting coverage near a boundary is about 94.14%, and the failure persists for positive masses. Taking the largest tail over possible splits can protect coverage but may give too much. The one-body conditioning argument has no automatic extension here.
+For independent bodies, fitting the total still leaves the calibration problem. Under a proposed total the true split is unknown. Redrawing at the fitted split as if it were true can under-cover. In [T92](definition/theorems/T92.md) the limiting coverage near a boundary is about 94.14%, and the failure persists for positive masses. Taking the largest tail over possible splits can protect coverage but may give too much. The one-body conditioning argument has no automatic extension here.
 
 ## 9. What the full record changes
 
