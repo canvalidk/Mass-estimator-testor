@@ -74,8 +74,11 @@ before the readings are seen. By part:
   (T92); a declared coupled experiment reduces to one body (T94).
 - **A series that disagrees:** believed as much as one that agrees, and the leftover is reported beside the result
   (R-2026-12-14-1).
+- **The phase:** two, proving the equation, since 14 Dec (Can; `../GOAL.md` §0, "How the work goes"). Phase one goes on
+  where nothing is found yet: the false masses excluded, the point at a tie, two bodies.
 - **Not done:** `definition/proof.md` is still written against ours30 and ours33, and `definition/premises.md` has not
-  been re-read against ours37e.
+  been re-read against ours37e. ours37e's premises have not been sorted into the three bins (`../definition/ladder.md` §2
+  holds the 29 Oct sort, for the law-and-point probes).
 
 The open items are in `../problems/O20.md` (12 and 14 Dec) and `../problems/O18.md` (12 Dec).
 
@@ -902,7 +905,7 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
 
 ## Log
 
-- 2026-12-14 (Claude, at Can's word; R-2026-12-14-1). The equation the work is at is ours37e: `definition/equation.md` restated; `CLAUDE.md`, `GOAL.md`, `README.md`, `HOW_WE_GOT_HERE.md` and this page re-centred on it, and the instructions that made the discount the job rewritten; the question of 2 Dec in `definition/bounds.md` answered. No code, premise or theorem changed. `definition/proof.md` and `definition/premises.md` not re-read against ours37e.
+- 2026-12-14 (Claude, at Can's word; R-2026-12-14-1). The equation the work is at is ours37e: `definition/equation.md` restated; `CLAUDE.md`, `GOAL.md`, `README.md`, `HOW_WE_GOT_HERE.md` and this page re-centred on it, and the instructions that made the discount the job rewritten; the question of 2 Dec in `definition/bounds.md` answered. No code, premise or theorem changed. `definition/proof.md` and `definition/premises.md` not re-read against ours37e. Later: phase two since 14 Dec, at Can's word, in `GOAL.md` §0 and here.
 
 - 2026-12-14 (Codex). Added the [third Layer 1 review](CoupledBodyClaims.md). Reconciled T74, T81 and T94 with the Lean results. The point convention and Layer 2 choices remain open in [O20](../problems/O20.md).
 
