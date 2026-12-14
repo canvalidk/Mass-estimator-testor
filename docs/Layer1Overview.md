@@ -70,3 +70,27 @@ Allow one more shared trial before the total measurement, and the same test can 
 The evidence curve can be unique even when several masses tie for best fit. Choosing a single value or quoting a set with 95% coverage asks a further question. [Calibration](../definition/theorems/T91.md) can require the number of active measurements and which instruments produced them, even when the curve alone suffices for later fits.
 
 The Lean proofs establish conditional results about costs and reuse. The [reporting question](../problems/O20.md) remains open. For the carts we can already give a precise answer. Keep the total curve to fit later measurements of the pair as a whole. Keep the joint surface to fit another push on the labelled carts.
+
+## What still needs to be established
+
+The Lean proofs show what follows from the assumptions. The examples below examine those assumptions on paper.
+
+**What physically justifies the reveal requirements?** Keep the force observations and calibration fixed and change only the trajectory measurements. The [measured force](motivation/why_the_mass_entry_must_be_long_joint_measurement_d3.md#force-side-counterfactual) should stay fixed. The jointly fitted force may move. This motivates restricting what the first step can use. We still need a physical reason to charge the last sensor in squared noise units and to require a common fitted pair.
+
+**Can agreement on cost replace agreement on the fit?** For a fixed instrument, agreement on cost alone is too weak. Take scalar readings, unit variances and $m=1$. Give the first squared correction weight $1/3$ and the last weight $1$. Then
+
+$$
+\min_u\left[\tfrac13(F-u)^2+(a-u)^2\right]
+=\min_u\left[\tfrac13(a-u)^2+(F-u)^2\right]
+=\tfrac14(F-a)^2.
+$$
+
+Both orders give half the usual cost. At $(F,a)=(1,0)$ they fit $u=1/4$ and $u=3/4$ respectively.
+
+[T109 §§1–2](https://github.com/canvalidk/Mass-estimator-testor/blob/84416932381c5cf4bc010d3670f9a552ef829bf5/definition/theorems/T109.md) gives a different argument for independent, unrestricted channels. Allow both precisions to vary, keep the unopened sensor's precision hidden from the first step and require the cost of a fixed disagreement to diverge as both noise scales tend to zero. Under those assumptions the usual cost follows without assuming a common fit.
+
+**How much depends on squared error?** The cost proof takes quadratic geometry as an input. The algebra works without a Gaussian sampling assumption. With absolute errors at $m=1$, every $u$ between $F$ and $a$ minimises $|F-u|+|a-u|$. Uniqueness of the fitted pair already fails. Whether a different loss still forces a unique cost rule is a separate question.
+
+**How strong can a future measurement be?** Suppose every allowed $R$ varies by at most $B$ across totals. A total with $Q(M)>\min Q+B$ cannot win after one such reading. Doubling just the excess above that threshold preserves every winner and the original minimum. The two curves then agree on every best fit but can disagree about whether a particular total fits within a given correction budget.
+
+**What would count as a scientific contribution?** [Total least squares](../definition/theorems/T73.md) and [profiling over a split](../definition/theorems/T74.md) are established methods. The originality check should compare the precise assumptions and conclusions of the reveal and reuse theorems with prior work. For a practical test, predict each cart's force at a known acceleration in a later trial, once from the joint surface and once from the two individual curves. Fix the prediction rule and error measure in advance. Does keeping the joint surface reduce the prediction error at realistic sensor precisions?
