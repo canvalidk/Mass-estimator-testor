@@ -7,7 +7,8 @@
 3. [What would Newton have to predict wrongly?](explore/e29-measurement.md) shows that the worst standardised linear miss gives the least allowance for one compatible history. The open question is why an independent part of the record that agrees exactly may be set aside. L1, L13, L18 and declarative replay still allow a fourth-power rule with a different winner.
 4. [Why square the corrections?](explore/e29-measurement.md#8-why-square-the-corrections) traces the origins of chi-squared and asks when a common independent observation must leave a cost difference unchanged.
 5. [What remains after settling one prediction?](explore/e29-finite-progress.md) asks whether resolving an independent discrepancy must reduce the correction still owed. For one scalar pair this premise fixes the fit and, with continuity and the stated assumptions, the mass ranking. The numerical scale remains open.
+6. [What must an estimator remember?](explore/e29-update/README.md) derives the scalar cost and precision weights if the previous fit and calibrations determine both the next fit and the cost increment. A separate Lean proof checks this and shows how ordinary updating can change the winning mass.
 
 [Stage A checks](tests/test_e29_path2.py) · [Measurement checks](tests/test_e29_measurement.py) · [Earlier E28 examples](tests/test_e28_layer1.py)
 
-Stage A and the subsequent arguments are mathematical drafts. Stage B, the Lean rewrite and kernel audit, remains pending. The working equation, calibration and coverage rules are unchanged.
+The update theorem is a separate scalar investigation. Stage B, the general Lean rewrite and audit, remains pending. The working equation, calibration and coverage rules are unchanged.
