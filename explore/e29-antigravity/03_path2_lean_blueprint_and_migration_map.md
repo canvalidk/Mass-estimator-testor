@@ -121,7 +121,7 @@ Every single file in the current repo is accounted for below so zero theorems ar
 ## 4. Concrete Execution Checklist for GPT/Codex
 
 ### Stage A · Mathematical Rewrite of Path 2 *(do this first, before editing Lean)*
-Deliver a self-contained mathematical blueprint (e.g. in `explore/e28-path2-math.md` on `explore/e28-layer1-one-body`) containing:
+Deliver a self-contained mathematical blueprint (e.g. in `explore/e29-path2-math.md` on `explore/e29-layer1-rewrite`) containing:
 1. **Part 1 (Core Declarative Constraint-Cost Engine):**
    - Full definitions and complete English proofs of `Precision`, `PrecisionSlope`, `Transport`, `Covariance` (full-row-rank residual), `ZeroSumSupports` on $\mathbb{R}^k$ (checking every detail of the local $[-1,1]^k$ box-chord bound and $k$-branch averaging from `02` `I3`), `MultiSensors` (`BlockStep` $\to$ `Route` $\to$ `BlockReveals` + `common_block_fit` + block-diagonal `independent`), `History` (generic telescope induction + compact persistence-cost equality), `Feasibility` (generic `attainable`/`PreservesBudgets`), and `Profiling`/`Winners` (including `g = id` and the involution conjugation lemma).
    - **Assumption audit table:** explicitly list every premise of Part 1 and confirm none is unused, hidden, or redundant.

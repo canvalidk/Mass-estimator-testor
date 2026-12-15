@@ -1,8 +1,8 @@
-# E28 · What forces the Layer 1 cost?
+# E29 · What forces the Layer 1 cost?
 
 **Path 2 · Stage A · 15 December 2026**
 
-Mathematical specification and proofs for review. The [plan](e28-antigravity/README.md) and the [Lean baseline](https://github.com/canvalidk/VD-mass-estimator-lean/tree/1a981059a5cf3c6337d80931d13c17aaafee7cfd) distinguish this paper stage from the subsequent implementation and kernel audit.
+Mathematical specification and proofs for review. The [plan](e29-antigravity/README.md) and the [Lean baseline](https://github.com/canvalidk/VD-mass-estimator-lean/tree/1a981059a5cf3c6337d80931d13c17aaafee7cfd) distinguish this paper stage from the subsequent implementation and kernel audit.
 
 On Monday two carts share acceleration $1$ and their measured net forces are $1,2$. On Tuesday the acceleration is again $1$ and the forces are $2,1$. In consistent units the unique exact mass splits are $(1,2)$ and $(2,1)$. Both days admit the total $3$ without correction. **Can the two fits belong to the same pair of carts?** The exact splits disagree. At unit precisions it costs exactly one unit to retain the labels and fit that total on both days (§9.2). One body presents the same problem. Its true acceleration can change between pushes. Its mass must agree.
 
@@ -989,7 +989,7 @@ The common proof runs from the route comparison (4) through the diagonal lemma t
 | [Shared acceleration](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/TwoBodyClaims.md) | 1–3 → §9.1 · 4, 6, 11 → §9.2 · 5, 7–8, 12–14 → §9.3 · 9–10, 15 → §9.4 |
 | [Opposite forces and collision](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/CoupledBodyClaims.md) | 1–3 → §10.1 · 4, 7–8, 11–12 → §10.3 · 5–6 → §10.2 · 9–10 → §10.4 · 13–15 → §§11.1–11.2 |
 
-**Changes relative to the baseline.** The [idea inventory](e28-antigravity/02_complete_idea_inventory_I1_to_I21.md) and [migration plan](e28-antigravity/03_path2_lean_blueprint_and_migration_map.md) supply the identifiers.
+**Changes relative to the baseline.** The [idea inventory](e29-antigravity/02_complete_idea_inventory_I1_to_I21.md) and [migration plan](e29-antigravity/03_path2_lean_blueprint_and_migration_map.md) supply the identifiers.
 
 - I1–I3 generalise the display proof to finitely many spanning blocks. Section 3.2 also proves the sign of every witnessing schedule and explains exactly what incomplete span can hide.
 - I5, I6, I8 and the limited I9 share the history, finite-dimensional projection, feasibility and reparametrisation proofs. The finite split parametrisation is onto. Only positive finite totals have a unique fraction. The infinite edge is handled by continuity.
@@ -997,4 +997,4 @@ The common proof runs from the route comparison (4) through the diagonal lemma t
 - I10 and I12 keep explicit Gram calculations inside the same four questions for each experiment. I13 requires concrete physical statements in `Audit.lean`. The raw charges, observation orders, covariance signs, admissible splits, probes and endpoint conventions above specify what those statements must expose. Keep the baseline's three-axiom check and per-module kernel replay. Exact Lean symbol references belong to Stage B.
 - I4, the variable-precision route without a common fit, remains deferred. The single-replacement illustration I16 stays in the [earlier draft](e28-layer1-one-body.md). I17 is the shared amplification argument. The [clarifications](e28-clarifications.md) motivate the examples and qualifications I18–I21. The English walkthroughs, reporting thresholds and coverage remain outside this stage.
 
-**Example checks.** From the tester root run `python -m pytest -q tests/test_e28_layer1.py tests/test_e28_path2.py`. The [earlier examples](../tests/test_e28_layer1.py) exercise the display comparison, two continuations and twice-mass bounds. The [Stage A examples](../tests/test_e28_path2.py) cover overlapping blocks under correlation, the two subtractions, the coupled bound with both signs and at the infinite edge, and the necessity of retaining each test. These are checks on examples. The universal arguments above await formalisation.
+**Example checks.** From the tester root run `python -m pytest -q tests/test_e28_layer1.py tests/test_e29_path2.py`. The [earlier examples](../tests/test_e28_layer1.py) exercise the display comparison, two continuations and twice-mass bounds. The [Stage A examples](../tests/test_e29_path2.py) cover overlapping blocks under correlation, the two subtractions, the coupled bound with both signs and at the infinite edge, and the necessity of retaining each test. These are checks on examples. The universal arguments above await formalisation.

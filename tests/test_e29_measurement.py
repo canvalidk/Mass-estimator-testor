@@ -1,4 +1,4 @@
-"""Worked checks for explore/e28-measurement.md. Universal statements are analytic."""
+"""Worked checks for explore/e29-measurement.md. Universal statements are analytic."""
 
 import numpy as np
 import pytest
@@ -125,3 +125,15 @@ def test_changing_only_the_join_changes_the_winner():
     required = (weights @ np.array([4., -2.]))**2 / (2 * (weights @ weights))
     assert required == pytest.approx(10.)
     assert np.hypot(a(1.), b(1.)) < required
+
+
+def test_noise_common_to_both_pushes_reverses_fourth_power_preference():
+    hypotheses = np.array([[3., 1.], [6., 2.]])
+    observed = np.array([[3., 6.], [6., -3.]])
+    displays = np.array([[3., 1.], [1., -3.]])
+    np.testing.assert_array_equal(displays @ displays.T, 10 * np.eye(2))
+    np.testing.assert_array_equal(hypotheses @ displays.T, [[10., 0.], [20., 0.]])
+    np.testing.assert_array_equal(observed @ displays.T, [[15., -15.], [15., 15.]])
+    error = observed[:, None, :] - hypotheses[None, :, :]
+    np.testing.assert_array_equal((error**2).sum(axis=2), np.full((2, 2), 25.))
+    np.testing.assert_array_equal((error**4).sum(axis=2), [[625., 337.], [337., 625.]])

@@ -1,4 +1,4 @@
-"""Stage A examples. Analytic uniqueness and limit arguments are in e28-path2-math.md."""
+"""Stage A examples. Analytic uniqueness and limit arguments are in e29-path2-math.md."""
 import numpy as np
 import pytest
 

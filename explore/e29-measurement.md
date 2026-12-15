@@ -1,6 +1,6 @@
 # What would Newton have to predict wrongly?
 
-**E28 · First pass on the measurement premises · 15 December 2026**
+**E29 · First pass on the measurement premises · 15 December 2026**
 
 A force meter reads $4$. An accelerometer reads $2$. Both have unit standard deviation, with independent errors. Try mass $1$. Newton says that the true force and acceleration must have equal numerical values in these units. He does not say what their common value is. Yet he makes one prediction that needs no knowledge of the push at all.
 
@@ -175,7 +175,7 @@ $$
 
 To see it, replace $(e_1,e_2)$ by $(e_1,d)$. This invertible transformation preserves every linear question by changing its coefficients and makes the covariance block diagonal with blocks $\Sigma_{11},C$. The two squared terms now separate. When the displays are independent this charges exactly the last sensor's squared error in its own noise units. For Gaussian errors $C$ is its conditional covariance. For general finite second moments the linear residual calculation still holds.
 
-The derivation concerns a **fixed proposal**. It licenses no freezing of yesterday's best estimate. For each proposal the visible cost is blind to the missing value, the last increase restores the identical full charge in either order, and the least complete allowance is attained at the unique $h_*$ from §2. Trying that same proposal after changing one display gives the [single-display comparison](e28-path2-math.md#22-the-entire-comparison-used-below). The earlier charge cancels. Thus one interpretation of a correction delivers all the reveal requirements. If a solver exports only a completed cost, the existence of these schedules does not prescribe its implementation.
+The derivation concerns a **fixed proposal**. It licenses no freezing of yesterday's best estimate. For each proposal the visible cost is blind to the missing value, the last increase restores the identical full charge in either order, and the least complete allowance is attained at the unique $h_*$ from §2. Trying that same proposal after changing one display gives the [single-display comparison](e29-path2-math.md#22-the-entire-comparison-used-below). The earlier charge cancels. Thus one interpretation of a correction delivers all the reveal requirements. If a solver exports only a completed cost, the existence of these schedules does not prescribe its implementation.
 
 **Restrictions.** With allowed acceleration $D$, take $S=\{(mu,u):u\in D\}$. Use equations spanning the entire annihilator, including direction restrictions. This gives the full correction. If the query is about mass *within* $W=D\times D$, write $w$ for the closest point of $W$ in the precision metric. For $h\in S$ the cross term between $z-w$ and $w-h$ vanishes. Subtracting the squared correction to $W$ therefore leaves the correction from $w$ to $S$. The choice to report this difference needs the directional reporting convention. The raw discrepancy remains auditable. Subtracting the best cost across masses would discard a different quantity.
 
@@ -236,7 +236,7 @@ The proof works in any finite dimension. To extend from the two-force experiment
 
 For a second physical realisation, a candidate mass converts the acceleration display to a second force prediction $ma$ with noise scale $m\sigma_a$. In independent scalar channels a correction of the discrepancy requires $\sigma_F x_1-m\sigma_a x_2=F-ma$. If the same free-split rule applies to these errors, the least allowed radius is $|F-ma|/\sqrt{\sigma_F^2+m^2\sigma_a^2}$. For the $3,4$ scales and a discrepancy of $5$, the unit-radius witness is $(3/5,-4/5)$. Here $ma$ is a derived prediction. It is neither new testimony nor an additional physical force.
 
-**A boundary the proposal must respect.** Retain the force labels when they are separately constrained. With shared acceleration and readings $(a,F,G)=(0,1,-1)$, the summed display is compatible at every finite total. No labelled split makes the raw triple compatible. The split is constrained through one acceleration. Applying the free-split premise here would contradict the [shared experiment](e28-path2-math.md#93-reuse-and-limits). A vector decomposition alone cannot establish [force membership](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/criticism_history/NML3_FORCE_SUM_FOUNDATIONAL_UNDERSTANDING_2026-08-02.md#L81-L100) either.
+**A boundary the proposal must respect.** Retain the force labels when they are separately constrained. With shared acceleration and readings $(a,F,G)=(0,1,-1)$, the summed display is compatible at every finite total. No labelled split makes the raw triple compatible. The split is constrained through one acceleration. Applying the free-split premise here would contradict the [shared experiment](e29-path2-math.md#93-reuse-and-limits). A vector decomposition alone cannot establish [force membership](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/criticism_history/NML3_FORCE_SUM_FOUNDATIONAL_UNDERSTANDING_2026-08-02.md#L81-L100) either.
 
 ## 5. Can we test agreement on a fit without seeing it?
 
@@ -264,7 +264,7 @@ An exact match with a single preassigned $w$ has probability zero under continuo
 
 The real commitment here is **what survives an extension**. We let the same proposals keep their old bills and test the additional display against them. If the program can discard both bills and reanalyse the raw triple by a new rule, deterministic replay of the triple alone implies no such conclusion about the old fits. The experiment also requires a check separating the possible $u$ values. An accelerometer that sees only one component will in general recover only a projection of the minimiser set.
 
-This gives a way to defend the common-proposal premise independently of knowing the final answer. Combined with the fixed-instrument last charges, blindness and the zero anchor it supplies the hypothesis of the [block theorem](e28-path2-math.md#32-block-theorem). [T109 §1](https://github.com/canvalidk/Mass-estimator-testor/blob/84416932381c5cf4bc010d3670f9a552ef829bf5/definition/theorems/T109.md#1-vary-the-precision-require-only-agreement-on-the-cost) instead varies the sensor precisions and restricts what the earlier schedule can know. The check here holds the original precisions fixed and adds a co-timed display.
+This gives a way to defend the common-proposal premise independently of knowing the final answer. Combined with the fixed-instrument last charges, blindness and the zero anchor it supplies the hypothesis of the [block theorem](e29-path2-math.md#32-block-theorem). [T109 §1](https://github.com/canvalidk/Mass-estimator-testor/blob/84416932381c5cf4bc010d3670f9a552ef829bf5/definition/theorems/T109.md#1-vary-the-precision-require-only-agreement-on-the-cost) instead varies the sensor precisions and restricts what the earlier schedule can know. The check here holds the original precisions fixed and adds a co-timed display.
 
 ## 6. What survives if we decline the proposal?
 
@@ -312,10 +312,68 @@ I would press the simplest case first. **The lab can display the difference and 
 
 Newton gives the family of predictions. The declarative account gives the identities of the quantities, the independence of inputs from their consumers, and the demand for reproducible answers to specified questions. The remaining proposal is that one independent, already agreeing remainder cannot change the **amount of correction required** by a lone scalar discrepancy. Under the instrument model this suffices for completeness of the standardised linear challenges. The fitted pair, the quadratic last charge and the arithmetic of pooling then follow together. I have not derived that completeness from declarativity alone.
 
+## 8. Why square the corrections?
+
+### Three uses of chi-squared
+
+Our [July vector-division argument](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/_dscn_mass_estimator/vector_division_inertial_mass_measurement_d1.md#L310-L389) introduced weighted squares by Gaussian maximum likelihood. [Boggs and Rogers, §1](https://docs.scipy.org/doc/external/odr_ams.pdf#page=4) adjust both noisy coordinates subject to the exact relation. [Zhou et al., equations 18–23](https://uwaterloo.ca/geospatial-intelligence/sites/default/files/uploads/files/2016-zhou-kou-li-fang-jse.pdf#page=4) give the structured version with joint covariance. The [September retrospective](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/_note_mass_estimator_equation/how_we_reached_the_mass_estimator_equation_d1.md#L65-L118) traces that first fit and its limitations.
+
+- **Cost at a specified mass.** For a true fixed mass and known centred Gaussian calibration, $V^{-1/2}r$ has independent standard normal components. Their squared length $K(m)$ has exactly as many chi-squared degrees of freedom as independent equations.
+- **Misfit after choosing the mass.** The [2 September calibration discussion](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/_dscn_mass_estimator/what_forces_the_ratio_of_means_readout.md#L188-L200) used an interior small-noise approximation with $d-1$ degrees of freedom for one unrestricted pair. Weak signals and boundaries need separate treatment. The [7 September ruling](https://github.com/canvalidk/Mass-estimator-testor/blob/b25d3fffd38c64072a981d3fca93e1a316fc162c/rulings.md#L37-L42) retired the rejection gate.
+- **Comparison among masses.** The [24 November discussion](https://github.com/canvalidk/Mass-estimator-testor/blob/b25d3fffd38c64072a981d3fca93e1a316fc162c/rulings.md#L511-L522) asks why the best comparison reaches zero. In the [likelihood ratio construction of Neyman and Pearson, equation 12](https://errorstatistics.com/wp-content/uploads/2019/01/neymanpearson1933searchable1.pdf#page=8), comparing the best explanation at $m$ with the best across all allowed masses gives $K(m)-\inf_{q>0}K(q)$ in twice-negative-log units. The infimum is zero on that comparison scale. A minimum requires attainment. Other comparisons can also reach zero. The [December update](https://github.com/canvalidk/Mass-estimator-testor/blob/b25d3fffd38c64072a981d3fca93e1a316fc162c/rulings.md#L571-L575) keeps the leftover visible.
+
+### Gauss and the fitted pair
+
+[Legendre in 1805](https://en.wikisource.org/wiki/A_Source_Book_in_Mathematics/Legendre_on_Least_Squares) argued for balance and ease of calculation. [Gauss in 1809](https://galton.uchicago.edu/~stigler/eisenhart.pdf#page=56) began with the arithmetic mean as the most probable value for equally precise independent observations and derived the normal error law under his assumptions. [Helmert](https://www.york.ac.uk/depts/maths/histstat/helmert.pdf#page=3) studied the distribution of the sum of squared deviations after fitting a mean. [Pearson in 1900](https://jhanley.biostat.mcgill.ca/bios601/Proportion/Pearson1900.pdf#page=2) used Gaussian surfaces of equal density to compute a tail probability. In his [1901 paper on fitting lines](https://www.stats.org.uk/factor-analysis/Pearson1901.pdf#page=2) he explicitly acknowledged the choice of what counts as a good fit.
+
+[Gauss's later supplement, §§3–10](https://en.wikisource.org/wiki/Translation:Supplementum_theoriae_combinationis_observationum_erroribus_minimis_obnoxiae) is particularly close to our problem. Under exact constraints, several expressions can estimate the same unknown. Which gives greatest precision? At fixed $m$, for one unrestricted scalar push with independent centred errors, every linear unbiased estimate of acceleration is
+
+$$
+\widehat a_c=a+c(F-ma),\qquad
+\operatorname{Var}(\widehat a_c)=v_a-2cmv_a+c^2(v_F+m^2v_a).
+$$
+
+Indeed unbiasedness for every push fixes the coefficient of $a$ to $1-cm$. The minimum occurs at $c=m v_a/(v_F+m^2v_a)$, giving the fitted acceleration in §2. This argument uses only second moments. It justifies a fit given the precision objective and the class of estimators. The charge across masses still needs an argument.
+
+### Can irrelevant information reverse a preference?
+
+[Fisher, 1934, §2](https://errorstatistics.com/wp-content/uploads/2019/01/fisher-1934-likelihood-searchable.pdf#page=4) asks whether the conditional distribution of the remaining information depends on the parameter. [Birnbaum, 1962, §3](https://errorstatistics.com/wp-content/uploads/2016/07/birnbaum_1962_foundations_statistical_inference2.pdf#page=10) states the principle of sufficiency for evidence. Apply this to a comparison of **two fully specified histories**.
+
+At mass $3$ let A predict $(F,a)=(3,1)$ and B predict $(6,2)$. With independent unit Gaussian errors, $S=3F+a$ and $T=F-3a$ have independent errors. The predictions for $S$ are $10,20$. Both histories predict zero for $T$.
+
+| Observed pair | $S$ | $T$ | Squared costs A, B | Fourth-power costs A, B |
+| --- | ---: | ---: | ---: | ---: |
+| $(3,6)$ | $15$ | $-15$ | $25,25$ | $625,337$ |
+| $(6,-3)$ | $15$ | $15$ | $25,25$ | $337,625$ |
+
+Only the common noise reading changed. The fourth powers reverse the preference. The same $T$ can still matter when comparing other masses.
+
+### A conditional argument for the square
+
+Fix the instrument and express the record in coordinates with identity error covariance. Assume a nonnegative cost $C(e)$ for a specified correction, depending only on the error in those coordinates, with $C(0)=0$. Suppose that the **difference of costs** measures the strength of the evidence between two specified explanations. Require that changing an independent observation with identical distribution under both leave that difference unchanged.
+
+Every displacement between records is available between two Newtonian proposals in the unrestricted one-body experiment. In original coordinates write it as $(\Delta F,\Delta a)$. Choose two distinct positive masses $m,q$ and put
+
+$$
+u=\frac{\Delta F-q\Delta a}{q-m},\qquad v=u+\Delta a.
+$$
+
+Then $(qv,v)-(mu,u)=(\Delta F,\Delta a)$. This works window by window with the same two masses for free pushes. An invertible change of coordinates preserves the claim. Coupled or restricted protocols require a separate check.
+
+Let the two predictions in the transformed coordinates be $h,h+x$ with $x\ne0$. Only the projection along $x$ distinguishes them. The perpendicular component has the same distribution under both and is independent of that projection by Gaussianity. Compare observations $h+x+y$ and $h+x$ for any $y\perp x$. The requirement gives
+
+$$
+C(x+y)-C(y)=C(x)-C(0).
+$$
+
+This is orthogonal additivity. [Gudder and Strawther, 1975, Corollary 3.3](https://msp.org/pjm/1975/58-2/pjm-v58-n2-p14-s.pdf#page=9) show that a nonnegative orthogonally additive function on a real inner product space of dimension at least two equals $c\|e\|^2$. Setting a unit correction to cost one fixes $c=1$ for the instrument.
+
+The commitment to a numerical difference is substantive. Preserving the ranking alone admits any strictly increasing recoding. The argument also assumes that the comparison within a pair has the same meaning when other proposals are available. These are proposed measurement premises for review.
+
 ### Reading and checks
 
 The argument uses the [motivation bundle](../docs/motivation/README.md), especially the [introductory counterexamples](../docs/motivation/mass_estimation_introduction_candidate_2026-09-06.md), the [joint measurement analysis](../docs/motivation/why_the_mass_entry_must_be_long_joint_measurement_d3.md), the [three kinds of disagreement](../docs/motivation/disagreement_rule_mass_estimator_trace.md) and the [declarative synthesis](../docs/motivation/declarative_pl_retelling_2026-12-11.md). The managed [mass draft, §§14–16](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/_note_why_mass_estimation/why_inertial_mass_must_be_estimated.md#L788-L855) states the original stopping point. The [witness-sheet discussion](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Theory/witness_sheets/witness_sheets.md#L145-L171) explains why the entries must define what questions a sheet can answer.
 
 [T36](../definition/theorems/T36.md) and [T73](../definition/theorems/T73.md) contain the existing projection and evidence formulas. The argument here asks what would oblige us to use them. Units alone permit dimensionless alternatives, as §6 illustrates. The scalar arguments never split a declared vector reading into separate experimental records ([L8](../definition/premises.md)). The [current rulings](../rulings.md) hold the law true throughout. A large required correction is no rejection gate.
 
-Run `python -m pytest -q tests/test_e28_measurement.py` for the [worked checks](../tests/test_e28_measurement.py). They exercise examples and the agreement with the tester. The quantifier argument and the status of its premises require mathematical and physical review.
+Run `python -m pytest -q tests/test_e29_measurement.py` for the [worked checks](../tests/test_e29_measurement.py). They exercise examples and the agreement with the tester. The quantifier argument and the status of its premises require mathematical and physical review.

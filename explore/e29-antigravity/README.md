@@ -1,7 +1,7 @@
 # Path 2 Plan for Layer 1: Mathematical Rewrite & Lean Refactor
 
 **Author:** Antigravity, with Can (15 December 2026)  
-**Target branch:** `canvalidk/Mass-estimator-testor` @ `explore/e28-layer1-one-body` (built atop Codex commit `703acc2`)  
+**Target branch:** `canvalidk/Mass-estimator-testor` @ `explore/e29-layer1-rewrite` (built atop Codex commit `703acc2`)<br>
 **Pinned Lean baseline:** `canvalidk/VD-mass-estimator-lean` @ `1a98105` (52 modules in `VDMass/`, 7,376 lines; `Audit.lean`, 780 lines)  
 **Intended reader:** GPT/Codex (and any human auditor) carrying out **Stage A (Mathematical Rewrite of Path 2)** and **Stage B (Lean Build & Verification)**, followed later by **Stage C (English Narrative Rewrite)**.
 
