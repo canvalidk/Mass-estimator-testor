@@ -1,23 +1,15 @@
-# E28 · What forces the Layer 1 cost?
+# E28 · One body, two instruments and a persistent mass
 
-[First pass from the motivating arguments](explore/e28-measurement.md) · 15 December 2026 · [Worked checks](tests/test_e28_measurement.py)
+[Start with the clarifications for the rewrite](explore/e28-clarifications.md) · Codex, 15 December 2026 · based on [tester main at b25d3ff](https://github.com/canvalidk/Mass-estimator-testor/tree/b25d3fffd38c64072a981d3fca93e1a316fc162c)
 
-**Newton predicts a difference without knowing the push.** At a given mass, find the linear prediction of zero that misses by the most standard deviations. That miss is exactly the smallest allowance under which one Newtonian account can answer every scalar linear check. The account at that threshold is unique.
+Two carts can agree on a total yet disagree about how that total is split between them. The same issue arises with one body when successive pushes favour different masses. The inventory shows where to bring each lesson back into the original argument and which steps the later experiments can reuse.
 
-**What still needs an argument?** A reversible calculation separates one disagreeing scalar display from an independent remainder which already agrees. If the scalar display can now be assessed on its own, the fit, last charge and pooling follow in squared units. L1, L13, L18 and declarative replay alone leave room for a fourth-power rule with a different winning mass. The extension of neutrality to this question goes beyond L20. Sections 4–6 give experiments and counterexamples.
+The [three supporting arguments](explore/e28-layer1-one-body.md) use the same reading, force $4$ and acceleration $2$.
 
-[Stage A · Mathematical rewrite](explore/e28-path2-math.md) · [Path 2 plan](explore/e28-antigravity/README.md)
+- **§1 · Why that cost?** Change one display while keeping the old proposal available. The earlier charge cancels. Requiring a single proposal for both changes and zero cost on compatible readings determines the cost and fit. With separate proposals, even the rule that always charges zero passes the two comparisons.
+- **§2 · What has to be kept?** At a common sensor deviation ratio, two sufficiently strong alternative readings with the channels swapped recover the two quantities governing future winners. Absolute correction budgets still need the third number. A fixed strength can fail on an unbounded class of histories.
+- **§3 · What makes the measurement exact?** For exactly compatible isotropic readings, check the cost of twice the true mass. Its divergence is necessary and sufficient for uniform exclusion away from the truth. A single improving instrument is unnecessary. Independent total and reduced mass require the test for each body.
 
-**Part I** proves the cost and fit for spanning sensor blocks. The [assumption audit](explore/e28-path2-math.md#6-assumption-audit) separates the instrument facts from the measurement requirements.
+[Example checks](tests/test_e28_layer1.py) use the existing tester. The arguments are mathematical drafts for review. The Lean proofs, working equation, Gaussian instrument model and coverage rules are unchanged.
 
-**Part II** applies the proof to one body, independent bodies, shared acceleration, opposite net forces and isolated collisions. Labelled trials can expose incompatible mass splits even when totals agree. Sections 9–10 give a [three-split test](explore/e28-path2-math.md#three-tests-for-exact-coupled-data) for uniform exclusion with exact data and varying independent isotropic precisions.
-
-The [earlier clarifications](explore/e28-clarifications.md) and [three supporting arguments](explore/e28-layer1-one-body.md) explain where the changes came from.
-
-- **§1** shows why two independent fits can let a zero-cost rule through.
-- **§2** recovers the two numbers governing future winners at a common sensor deviation ratio. Absolute budgets need a third.
-- **§3** tests uniform exclusion on exactly compatible isotropic readings at twice the true mass.
-
-[One-body checks](tests/test_e28_layer1.py) · [Stage A checks](tests/test_e28_path2.py) · [Original base](https://github.com/canvalidk/Mass-estimator-testor/tree/b25d3fffd38c64072a981d3fca93e1a316fc162c)
-
-Mathematical arguments for review. The Lean rewrite and kernel audit are Stage B. The working equation, Gaussian instrument model and coverage rules are unchanged.
+[Continue on E29](https://github.com/canvalidk/Mass-estimator-testor/blob/explore/e29-layer1-rewrite/SUMMARY.md) for [Gemini’s plan](https://github.com/canvalidk/Mass-estimator-testor/blob/explore/e29-layer1-rewrite/explore/e29-antigravity/README.md), [Stage A](https://github.com/canvalidk/Mass-estimator-testor/blob/explore/e29-layer1-rewrite/explore/e29-path2-math.md) and [the measurement arguments](https://github.com/canvalidk/Mass-estimator-testor/blob/explore/e29-layer1-rewrite/explore/e29-measurement.md).
