@@ -370,6 +370,8 @@ This is orthogonal additivity. [Gudder and Strawther, 1975, Corollary 3.3](https
 
 The commitment to a numerical difference is substantive. Preserving the ranking alone admits any strictly increasing recoding. The argument also assumes that the comparison within a pair has the same meaning when other proposals are available. These are proposed measurement premises for review.
 
+[What remains after settling one prediction?](e29-finite-progress.md) asks how far we can get by requiring only that settling an independent discrepancy reduce the correction still owed. For one scalar pair the fit follows before we assign any numerical value to the reduction.
+
 ### Reading and checks
 
 The argument uses the [motivation bundle](../docs/motivation/README.md), especially the [introductory counterexamples](../docs/motivation/mass_estimation_introduction_candidate_2026-09-06.md), the [joint measurement analysis](../docs/motivation/why_the_mass_entry_must_be_long_joint_measurement_d3.md), the [three kinds of disagreement](../docs/motivation/disagreement_rule_mass_estimator_trace.md) and the [declarative synthesis](../docs/motivation/declarative_pl_retelling_2026-12-11.md). The managed [mass draft, §§14–16](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/_note_why_mass_estimation/why_inertial_mass_must_be_estimated.md#L788-L855) states the original stopping point. The [witness-sheet discussion](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Theory/witness_sheets/witness_sheets.md#L145-L171) explains why the entries must define what questions a sheet can answer.
