@@ -1,8 +1,8 @@
 # E29 · What forces the Layer 1 cost?
 
-**Path 2 · Stage A · 15 December 2026**
+**Path 2 · Stage A · 15 December 2026, reviewed 16 December**
 
-Mathematical specification and proofs for review. The [plan](e29-antigravity/README.md) and the [Lean baseline](https://github.com/canvalidk/VD-mass-estimator-lean/tree/1a981059a5cf3c6337d80931d13c17aaafee7cfd) distinguish this paper stage from the subsequent implementation and kernel audit.
+This is the mathematical specification for the original [Path 2 plan](e29-antigravity/README.md). The [Stage B section](#what-stage-b-has-to-preserve) lists the proof dependencies and the contracts to carry over from the [Lean baseline](https://github.com/canvalidk/VD-mass-estimator-lean/tree/1a981059a5cf3c6337d80931d13c17aaafee7cfd). The general refactor and its kernel audit are still to come.
 
 On Monday two carts share acceleration $1$ and their measured net forces are $1,2$. On Tuesday the acceleration is again $1$ and the forces are $2,1$. In consistent units the unique exact mass splits are $(1,2)$ and $(2,1)$. Both days admit the total $3$ without correction. **Can the two fits belong to the same pair of carts?** The exact splits disagree. At unit precisions it costs exactly one unit to retain the labels and fit that total on both days (§9.2). One body presents the same problem. Its true acceleration can change between pushes. Its mass must agree.
 
@@ -14,7 +14,11 @@ H(\theta)=\sum_i\big[d_{M_i}(z_i,S_i(\theta))-d_{M_i}(z_i,W_i)\big],
 L(y)=\min_{\theta:\ g(\theta)=y} H(\theta).
 $$
 
-The first formula retains every candidate. The second answers a specified query. It can replace the first for future costs that depend only on $g(\theta)$. A later labelled observation can require $H$ again. Future winners determine $L$ up to an additive constant under the tests below. Absolute correction budgets recover that constant too. The active count used downstream is separate information.
+**What can we minimise now?** At fixed $\theta$, each trial can choose its own signal. Fit those signals separately. Keep $\theta$ fixed when adding the costs. If every remaining cost depends only on $y=g(\theta)$, we can forget which $\theta$ achieved the minimum at $y$. A further labelled observation may need the full surface.
+
+**What must survive?** A correction budget needs the absolute cost. Under the tests of §5, the winners of future experiments determine the cost up to one additive constant. The active count is separate information in either case.
+
+**What is forced?** Section 2 assigns the last display its conditional charge in the declared metric, requires zero cost on compatible readings and uses one compatible proposal across all choices of last display. The proof determines both the proposal and the completed cost, even with unknown earlier charges. Applying the same requirements to each increment fixes the history. Newton supplies the compatible proposals and the physical meaning of the query in §§7–11.
 
 **Read in order** · [Projection](#1-precision-and-compatible-corrections) · [One display](#2-changing-one-display) · [Uniqueness](#3-why-the-comparison-forces-the-cost) · [Pooling](#4-histories-and-correction-budgets) · [Reuse](#5-what-future-winners-determine) · [Assumptions](#6-assumption-audit) · [One body](#7-one-body) · [Independent bodies](#8-two-independent-bodies) · [Shared acceleration](#9-shared-acceleration) · [Opposite forces](#10-opposite-net-forces) · [Collision](#11-isolated-collision)
 
@@ -24,7 +28,7 @@ The first formula retains every candidate. The second answers a specified query.
 - **Newton** supplies the physical constraints given those declarations. We use positive, constant inertial masses for labelled bodies, net forces in a specified inertial frame and the composition law appropriate to the question. These physical commitments have to be stated even when a subspace calculation would work without them.
 - **Measurement** specifies the meaning of a correction, the tests of a completed cost, the extension of a history and the answers a summary must preserve. Theorems below name the requirements they use. Mathematical tools such as compactness carry no additional mechanical content.
 
-The [VD counterfactuals](https://github.com/canvalidk/VD-docs/blob/98c620542c10f75b9b8befb9251a64b1591c30b2/Newton-analysis/_note_why_mass_estimation/why_the_mass_entry_must_be_long_joint_measurement_d3.md#L277-L305) distinguish an independently measured display from its jointly corrected value. Changing one observation can move **both** fitted values. This motivates §2. It leaves the last charge and the requirement of a common proposal to be justified as measurement commitments.
+The [VD counterfactuals](https://github.com/canvalidk/VD-docs/blob/74034fca7ded397e03772944a4966674bf3c58d5/Newton-analysis/_note_why_mass_estimation/why_the_mass_entry_must_be_long_joint_measurement_d3.md#L277-L305) distinguish an independently measured display from its jointly corrected value. Changing one observation can move **both** fitted values. This motivates §2. It leaves the last charge and the requirement of a common proposal to be justified as measurement commitments.
 
 For orientation, the standard calculations are [equality-constrained quadratic minimisation and one-dimensional convexity](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf) (Boyd and Vandenberghe, §§10.1.1 and 3.1), [total least squares](https://doi.org/10.1137/0717073) in the isotropic errors-in-variables example, and partial minimisation (infimal convolution for independent addition). For independent Gaussian trials with fixed, known covariances the resulting raw cost agrees with twice the negative log likelihood profiled over the trial signals, up to data-only terms. The extra question here is why *any* completed rule satisfying the comparisons has to give this answer. No distribution on the true signals, coverage level or choice among tied winners enters the proof.
 
@@ -100,6 +104,8 @@ $$
 
 For **BlockReveals**, require $P|_S=0$ and the existence of **one** $U$ admitting a route for every $A_i$. Schedules may differ, may depend on the fixed past, and have no sign, regularity or additive restrictions. The same $U(z)$ must work for every last display at that observation. Its value is unknown.
 
+For raw displays, blindness says exactly that the schedule is a function of the visible readings and $h$. Set the last coordinate to zero to obtain this function. Conversely any such function is blind to changes of that coordinate. The order of quantifiers matters. Fix the instrument, candidate and past, choose the schedules once, then for each reading choose one proposal that works in **all** orders. Selecting one such proposal per reading gives the function $U$. Conversely evaluate $U$ at that reading. This is the bridge to the two- and three-display contracts in raw coordinates.
+
 ### 2.2 The entire comparison used below
 
 **Route step.** At $z+d$ try the old $U(z)$. Subtract the equality at $z$. The earlier schedule cancels by blindness and the marginal term cancels by shift invariance. What remains is **BlockStep**
@@ -128,16 +134,17 @@ $$
 
 Then $F(a\mathbf1)=F(b\mathbf1)$ for all real $a,b$. In dimension zero there is one point. In dimension one the slope is zero and the two directions give equality. Let $k\ge2$.
 
-**A local upper bound.** On a coordinate line the value at an interior point is at most the chord between any two surrounding values. Indeed average the two support inequalities *at the interior point* with the weights giving that point. The linear contributions cancel.
+**A finite upper bound.** Each coordinate slice lies below its chords. Apply the two support inequalities at an interior point and average with the weights giving that point. The linear terms cancel.
 
-Fix a destination $b\mathbf1$ and put $f(s)=F(b\mathbf1+s)$. Let $D$ be the largest of its finitely many values on $\{-1,0,1\}^k$. Every point of the unit box has value at most $D$. To see this, successively bound each coordinate between its endpoints by the chord, reducing the number of nongrid coordinates by one on each branch. Now interpolate each coordinate between $0$ and its signed endpoint. The central value has weight $\prod_i(1-|s_i|)$, and every other grid value is at most $D$. With $C=D-f(0)\ge0$ this gives
+Fix $a,b$, set $L=1+(k-1)|b-a|$ and $f(s)=F(b\mathbf1+s)$. Let $D$ be the maximum of $f$ on $\{-L,0,L\}^k$ and $C=(D-f(0))/L\ge0$. Then
 
 $$
-f(s)\le f(0)+C\left(1-\prod_i(1-|s_i|)\right)
-\le f(0)+C\sum_i|s_i|.
+f(s)\le f(0)+C\sum_i|s_i|\qquad (|s_i|\le L).
 $$
 
-The second inequality follows by multiplying one more factor at a time. For $\varepsilon>0$, completing the square yields $C|u|\le\varepsilon/k+Bu^2$ with $B=kC^2/(4\varepsilon)$. Hence throughout the box
+At the origin this is equality. At every other grid point the sum is at least $L$, so the right side is at least $D$. For a nongrid coordinate interpolate between $-L$ and $0$ or between $0$ and $L$, whichever contains that coordinate. The right side is affine on this interval and the left side lies below its chord. Induction on the number of nongrid coordinates proves the bound on the entire box.
+
+For $\varepsilon>0$, completing the square yields $C|u|\le\varepsilon/k+Bu^2$ with $B=kC^2/(4\varepsilon)$. Hence throughout the box
 
 $$
 F(b\mathbf1+s)\le F(b\mathbf1)+\varepsilon+B\|s\|_2^2.
@@ -146,14 +153,14 @@ $$
 
 This uses only finitely many actual values of $F$. There is no global bound.
 
-**Propagation.** Assume $(k-1)|b-a|\le1$. For an integer $n>0$ put $r=(b-a)/n$. At each step average over the $k$ possible moves $x\mapsto x+kr e_j$. The average next value is at least the current value since the slopes sum to zero. Starting at $a\mathbf1$, after $\ell$ moves write the point as $(a+\ell r)\mathbf1+s$. The next offset is
+**Propagation.** For an integer $n>0$ put $r=(b-a)/n$. At each step average over the $k$ possible moves $x\mapsto x+kr e_j$. The average next value is at least the current value since the slopes sum to zero. Starting at $a\mathbf1$, after $\ell$ moves write the point as $(a+\ell r)\mathbf1+s$. The next offset is
 
 $$
 s^{(j)}=s+r(k e_j-\mathbf1),\qquad
 \frac1k\sum_j\|s^{(j)}\|_2^2=\|s\|_2^2+k(k-1)r^2.
 $$
 
-The offset starts at zero and retains sum zero. The cross term vanishes because the mean increment vector is zero. Each increment has squared length $[(k-1)^2+k-1]r^2$. Every coordinate has magnitude at most $\ell(k-1)|r|$ after $\ell$ moves, so even the most extreme terminal point lies in the box of (5).
+The mean increment of the offset is zero, so the cross term vanishes for **any** $s$. Every increment has squared length $[(k-1)^2+k-1]r^2$. Starting at zero, each coordinate of the offset has magnitude at most $\ell(k-1)|r|$ after $\ell$ moves. At depth $n$ this bound is $(k-1)|b-a|<L$, exactly why we chose the box before varying $n$.
 
 For a proof by finite induction, at depth $\ell$ bound the current value above by
 
@@ -167,7 +174,7 @@ $$
 F(a\mathbf1)\le F(b\mathbf1)+\varepsilon+B k(k-1)(b-a)^2/n.
 $$
 
-First send $n$ to infinity with $\varepsilon$ fixed, then send $\varepsilon$ to zero. Reverse $a,b$ for equality. Subdivide any longer segment into equal steps of length at most $1/(k-1)$ and chain these equalities. For $0$ to $1$, $k$ steps suffice. All averaging here means finite sums. No probability model or continuity of $F$ was assumed.
+First send $n$ to infinity with $\varepsilon$ fixed. The box and $B$ are independent of $n$. Then send $\varepsilon$ to zero and exchange $a,b$ for the reverse inequality. This proves the lemma with only finite averaging and no continuity assumption on $F$.
 
 ### 3.2 Block theorem
 
@@ -202,7 +209,14 @@ $$
 \iff P=d_M(\,\cdot\,,S).
 $$
 
-For every witnessing route, subtraction at its attained proposal recovers $f_A(z,U(z))=d_M(z-U(z),A)$. Raising a canonical schedule on an unreached pair $(z+A,h)$ preserves blindness, dominance and attainment, so there is no general recovery of all its values.
+**Recovery at a single reading.** Once the cost is known, take any $z$, one $u\in S$ and numbers $c_i$ such that, for every $i$,
+
+$$
+P(z)=c_i+J_{A_i}(z-u),\qquad
+P(z+d)\le c_i+J_{A_i}(z+d-u)\quad(d\in A_i).
+$$
+
+Subtract to obtain (4) at this $z$ for the same $u$ in every direction tested. The proposal argument gives $u=\pi_S^M z$. The equalities then give $c_i=d_M(z-u,A_i)$ for every $i$. This includes every set of earlier charges reached by the joint fit, even if the witness was chosen only at this reading. Raising a canonical schedule at an unreached pair $(z+A_i,h)$ preserves blindness, dominance and attainment, so the claim concerns reached values.
 
 **Nonnegativity follows even off the fitted proposals.** Fix any $z,h$ and take $d=-\pi_A^M(z-h)$. Now $J_A(z+d-h)=0$. Blindness and the upper bound on the completed charge give
 
@@ -210,7 +224,7 @@ $$
 f_A(z,h)=f_A(z+d,h)\ge P(z+d)=d_M(z+d,S)\ge0.
 $$
 
-The proof used (6) only after deriving it without a sign assumption.
+For a single route the same argument proves that $P\ge0$ implies $f_A\ge0$. The converse follows from attainment and $J_A\ge0$. Neither sign follows from a route alone. For example, take $S=\{0\}$, $A=V$ and $f_A=-1$. Then $P(z)=q_M(z)-1$. The anchored spanning family establishes (6) first and thereby recovers both signs.
 
 **Which part needs span?** The cost proof needs only $S^{\perp_M}\subseteq\sum_i A_i$, since only residuals are decomposed. Once the cost is known, fit recovery needs $S\cap(\sum_i A_i)^{\perp_M}=\{0\}$. Together these two conditions are equivalent to full span. Indeed any vector perpendicular to all blocks then belongs to $S$ and hence is zero. This separates the two uses of the hypothesis.
 
@@ -264,7 +278,15 @@ $$
 
 Indeed any witness bounds $L(y)$ from above by $b$. A minimising candidate and its row fits realise the charge $L(y)$ itself. Thus (8) says $P(y)$ and $L(y)$ give identical comparisons with every real threshold. Trying both thresholds proves equality. Even before introducing $L$, (8) at $b=P(y)$ yields an actual charge at most $P(y)$, and using that charge as the next threshold forces equality. This is why attainment matters. A bare infimum can be below every attainable cost.
 
-Whenever $H$ attains a global minimum, $\ell(L)=\ell(H)$ and $\mathcal M(L)=g(\mathcal M(H))$. A winning candidate supplies a winning query, and a winning query has an attaining candidate. For any added cost $R$ depending only on the query, profiling $H+R\circ g$ gives $L+R$ by constancy on each fibre. This identity explains exactly which subsequent calculations can use the profile.
+Fibre attainment alone gives $\mathcal M(L)=g(\mathcal M(H))$, even when both sets are empty. A minimiser upstairs wins on its fibre and against every other fibre. Conversely lift a winning query to any minimiser on its fibre. That candidate beats or ties every candidate upstairs. When a global minimum exists, $\ell(L)=\ell(H)$.
+
+For any further cost $R$ depending only on the query, every candidate on a given fibre pays the same extra amount. Consequently
+
+$$
+\operatorname{profile}_g(H+R\circ g)=\operatorname{profile}_g(H)+R.
+$$
+
+This is the reason a profile can be reused. In §9.2 a new labelled trial gives different charges to two splits on the same fibre, and even the old absolute profile is insufficient.
 
 ### 4.4 Regrouping independent queries
 
@@ -274,9 +296,11 @@ Let $\star$ be an associative, surjective binary operation on a set. For real bo
 
 ### 5.1 A winner test that allows ties
 
-**Measurement.** Take a nonempty compact space $X$, a Hausdorff space $Y$, a continuous surjection $g:X\to Y$ and continuous $H:X\to\mathbb R$. Then $Y$ is nonempty and compact. Let $P:Y\to\mathbb R$ have closed sublevel sets, also called lower semicontinuity. Compactness gives attainment for these costs and their sums with continuous costs. For lower semicontinuous costs this follows by intersecting nested nonempty closed sublevels approaching the infimum. Unboundedness below would similarly give a point below every negative integer. The profile $L$ has closed sublevels since $\{L\le b\}=g(\{H\le b\})$ is compact and $Y$ is Hausdorff.
+**Inputs.** Take a nonempty compact space $X$, a continuous surjection $g:X\to Y$ and a family $\mathcal R$ of permitted continuous future costs on $Y$. For every target $y$ it contains $\lambda q_y$ for all real $\lambda\ge0$, where $q_y\ge0$ is continuous and vanishes exactly at $y$. Section 7.3 constructs these costs from scalar readings.
 
-**Inputs.** Let $\mathcal R$ be the family of permitted future continuous costs on $Y$. For each target $y$ it contains $\lambda q_y$ at every real strength $\lambda\ge0$, where $q_y$ is continuous, nonnegative and zero exactly at $y$. Section 7.3 constructs such tests from scalar readings. The assumption is about available observations. It does not require a sensor to report a cost or the value of a hidden coordinate.
+The target is compact as a continuous image. It is Hausdorff here because for $y\ne z$, the function $q_y$ separates the two points by the open sets where its value is below or above $q_y(z)/2$. A standalone profile lemma without probes can take Hausdorff separation as a hypothesis.
+
+**Measurement.** Let $H:X\to\mathbb R$ and the proposed summary $P:Y\to\mathbb R$ have closed sublevels (lower semicontinuity). The histories below are continuous. Each fibre is nonempty and compact. Such costs attain minima on nonempty compact sets, by intersecting nested nonempty closed sublevels approaching the infimum. Unboundedness below would similarly give a point below every negative integer. Adding a continuous test preserves lower semicontinuity. The profile $L$ has closed sublevels because $\{L\le b\}=g(\{H\le b\})$ is compact in a Hausdorff space.
 
 **SharesWinner** asks that for every $R\in\mathcal R$ some $\theta$ minimising $H+R\circ g$ have $g(\theta)$ minimising $P+R$. By §4.3 this asks for just one common minimiser of $L+R$ and $P+R$ each time. The common choice can change with $R$.
 
@@ -315,11 +339,11 @@ This is the common-support lemma. Ties and jumps of the selected winner require 
 **Probe bound.** On a compact domain take a real lower semicontinuous $A$ and a continuous $q\ge0$ with nonempty zero set $Z$. Then
 
 $$
-\lim_{t\to\infty}\min(A+tq)=\min_{Z} A .
+\sup_{t\ge0}\min(A+tq)=\lim_{t\to\infty}\min(A+tq)=\min_{Z} A .
 \tag{10}
 $$
 
-Trying a cheapest point of $Z$ gives the upper bound. For any $b<\min_Z A$, the compact set $\{A\le b\}$ misses $Z$. If nonempty, $q$ has a strictly positive minimum $\eta$ there. Choose $t$ with $\ell(A)+t\eta>b$. Elsewhere $A>b$ already. The attained minimum is then above $b$. This proves (10), including the case of an empty sublevel.
+Trying a cheapest point of $Z$ gives the upper bound. For any $b<\min_Z A$, the compact set $\{A\le b\}$ misses $Z$. If nonempty, $q$ has a strictly positive minimum $\eta$ there. Choose $t$ with $\ell(A)+t\eta>b$. Elsewhere $A>b$ already. The attained minimum is then above $b$. Since $q\ge0$, the minimum can only increase with $t$. This proves both equalities in (10). The supremum formulation needs only one finite strength for each strict lower threshold.
 
 Apply (10) with $Z=\{y\}$ to both sides of §5.2. The equality becomes $P(y)-\ell(P)=L(y)-\ell(L)$, proving (9). Equivalently apply (10) upstairs with $q_y\circ g$ vanishing on the whole fibre. For the identity query it directly recovers the original curve up to a constant. Matching the level or preserving all budgets gives absolute equality. The level is always the **joint** minimum.
 
@@ -352,7 +376,7 @@ The table identifies which step uses each requirement and where a weaker premise
 | Inputs and measurement · independent choice per occurrence at fixed candidate, attained row minima | §4.3 constructs a correction at the threshold | Shared unknowns must be retained. With possible charges $(0,1]$ the infimum zero is infeasible. |
 | Measurement · a fixed query and answers at every budget | §4.3 identifies the absolute profile, including equality at the threshold | Nonempty fibres with attained minima suffice. Compact fibres and continuous cost provide one proof of attainment. No winner agreement is needed here. |
 | Mathematical domain · actual minima for (7), associative onto operation and bounded-below inputs for §4.4 | Equality witness and finite nested infima respectively | Compactness and continuity suffice for (7). Associativity concerns only operations with the same triple constraint. |
-| Mathematical domain · nonempty compact source, Hausdorff target, continuous onto query and continuous full cost | §§5.1–5.3 give attained minima, closed profile sublevels and an amplification bound | Continuous costs on compact fibres alone suffice for §4.3. §5 additionally uses compactness of the search domain. Compactness of the target follows. |
+| Mathematical domain · nonempty compact source, continuous onto query and closed sublevels of the full cost | §§5.1–5.3 give minima, closed profile sublevels and the amplification bound | The probes separate points of the target. In the physical instances the full cost is continuous. Section 4.3 only needs attained minima on nonempty fibres. |
 | Measurement · closed sublevels of the proposed summary | §5.3 excludes a low-cost sequence approaching the target without the target itself | See the missing-point example below. Continuity of $P$ is stronger than needed for (9). |
 | Inputs and measurement · a common winner for each test, continuous probes with a unique zero at each target, all nonnegative strengths | §5.2 controls increments over every subdivision, §5.3 recovers the value at each target | The strength range and separation are properties to check for an apparatus. Equality of whole winner sets need never be assumed. |
 | Measurement · one absolute anchor for winner reuse | §5.1 removes the remaining constant | Alternatively require (8). A winner cannot detect a constant. |
@@ -474,20 +498,29 @@ K_n\text{ sharpens at }m
 \quad\Longleftrightarrow\quad K_n(2m)\longrightarrow+\infty.
 $$
 
-Indeed $K_n\ge0$ and $K_n(m)=0$. Necessity follows by excluding the fixed wrong mass $2m$. For sufficiency the cost of a row at $sm$ is
+Necessity follows by testing the fixed wrong mass $2m$. For sufficiency there is one lower bound valid for all the instruments and both endpoints. Use the closed arc coordinates $c=c(x)$ and $b=1-c$. For an exact row $F=ma$ set
 
 $$
-k(sm)=\frac{(s-1)^2m^2\lVert a\rVert^2}{v_F+s^2m^2v_a}.
+D_m(x)=\frac{(mc-b)^2}{\max\{m^2c^2,b^2/4\}},\qquad
+k_i(x)=\frac{(mc-b)^2\lVert a_i\rVert^2}{v_{F,i}c^2+v_{a,i}b^2}.
 $$
 
-For $0\le s\le2$ the denominator is no larger than at $s=2$. For $s\ge2$ use $1\le s-1$ and $s\le2(s-1)$ to bound the denominator by $(s-1)^2(v_F+4m^2v_a)$. Thus for any $0<\delta<1$,
+The denominators are positive since $b+c=1$. At $x=2m$ the row cost is $m^2\lVert a_i\rVert^2/(v_{F,i}+4m^2v_{a,i})$. Comparing denominators gives
 
 $$
-|s-1|\ge\delta\quad\Longrightarrow\quad
-K_n(sm)\ge\delta^2 K_n(2m).
+m^2(v_{F,i}c^2+v_{a,i}b^2)
+\le (v_{F,i}+4m^2v_{a,i})\max\{m^2c^2,b^2/4\}.
 $$
 
-The bound includes infinity by taking the limit. Relative intervals form a neighbourhood basis at $m$, so the bound excludes even moving alternatives uniformly. A fixed nonzero acceleration retained while both sensor deviations vanish suffices, since its term at $2m$ diverges. Repeating a single nonzero exact row at fixed precision also suffices. For $n$ copies of $(4,2)$ with unit variances, $K_n(4)=16n/17$. This is an exact-data statement.
+Thus $k_i(x)\ge D_m(x)k_i(2m)$ and $K_n(x)\ge D_m(x)K_n(2m)$. The same continuous $D_m$ works for every $n$. It vanishes only at $m$, with $D_m(0)=1$ and $D_m(\infty)=4$. Apply §5.4 to exclude all moving alternatives outside any neighbourhood at once.
+
+In relative coordinates $D_m(sm)=(s-1)^2/\max\{1,s^2/4\}$. For $0<\delta<1$ and $|s-1|\ge\delta$ this is at least $\delta^2$ when $0\le s\le2$ and at least $1$ when $s\ge2$. Consequently
+
+$$
+|s-1|\ge\delta\quad\Longrightarrow\quad K_n(sm)\ge\delta^2 K_n(2m).
+$$
+
+A fixed nonzero acceleration retained while both sensor deviations vanish suffices, since its term at $2m$ diverges. Repeating a single nonzero exact row at fixed precision also suffices. For $n$ copies of $(4,2)$ with unit variances, $K_n(4)=16n/17$. Both statements require exact compatibility throughout.
 
 ### 7.4 Three entries for cost, two for future winners
 
@@ -507,7 +540,15 @@ $$
 
 Thus $K(0)=A$, $K(\infty)=B$ and $K(\rho)=(A+B)/2-C$. Any three distinct finite slopes suffice too, since the quadratic obtained by multiplying by $1+t^2$ is determined by those samples. Differences at three slopes determine the matrix up to adding a scalar times the identity. Indeed align one sample by such a shift, which adds the same constant at all slopes, then apply three-point recovery. This proves that equality of $(\Delta,C)$ is equivalent to equality of rises and suffices to preserve all future winners.
 
-**Recovering the two entries from winners alone.** In two separate continuations of the original history append $(2r,r)$ and $(r,2r)$ in noise units, along one unit direction, with the same ratio. Pick $r>0$ so $e=C+2r^2>0$. The new differences are $d_\pm=\Delta\pm3r^2$. For each continuation let $t$ solve $t-1/t=d_\pm/e$ on $(0,\infty)$. There is one solution since the left side increases continuously from $-\infty$ to $+\infty$. Substitution into the updated cost $U$ in slope coordinates gives
+**Why two continuations suffice.** Write
+
+$$
+v(t)=\left(\frac{t^2-1}{1+t^2},\frac{2t}{1+t^2}\right),\qquad
+2K(\rho t)=A+B-(\Delta,2C)\cdot v(t).
+$$
+The point $v(t)$ runs along the upper unit semicircle from $(-1,0)$ to $(1,0)$. Only the vector $(\Delta,2C)$ affects the winning direction. If it points into the open upper half-plane, the unique winner points along it. In that case a single winner tells us the direction. Two known shifts of the vector can also reveal its length.
+
+**Recovering the two entries from winners alone.** In two separate continuations of the original history append $(2r,r)$ and $(r,2r)$ in noise units along one unit direction with the same ratio. These shift the vector by $(\pm3r^2,4r^2)$. Pick $r>0$ so $e=C+2r^2>0$ and put $d_\pm=\Delta\pm3r^2$. In either continuation the equation $t-1/t=d_\pm/e$ has exactly one positive solution $t=(d_\pm+\sqrt{d_\pm^2+4e^2})/(2e)$. The other root is negative. Direct substitution into the updated cost $U$ gives
 
 $$
 U(s)-U(t)=\frac{e}{t}\frac{(s-t)^2}{1+s^2}.
@@ -610,7 +651,7 @@ For example take one unit-variance row $(1,1)$ on the first body and $(2,1)$ on 
 
 ### 9.1 Row cost and the common fit
 
-**Inputs.** One accelerometer serves both bodies. Two further instruments measure the labelled net forces. The observation is $z=(a,F,G)\in E^3$ in a common frame. Motion is unrestricted, $W=E^3$, and the three sensor blocks are the three coordinate axes (each a copy of $E$). Write $Q$ for the positive-definite precision since $M$ denotes total mass.
+**Inputs.** The apparatus constrains the bodies to have the same acceleration over the same measurement window. This physical premise permits one accelerometer to serve both bodies. Two further instruments measure the labelled net forces. The observation is $z=(a,F,G)\in E^3$ in a common frame. Motion is unrestricted, $W=E^3$, and the three sensor blocks are the three coordinate axes (each a copy of $E$). Write $Q$ for the positive-definite precision since $M$ denotes total mass.
 
 **Newton.** A single true acceleration $u$ gives
 
@@ -759,35 +800,19 @@ $$
 
 Put $h=(x-y)^2$ so the denominator is $1+(M^2+h)/2$. For $s=1$ the numerator is constant at fixed $M$. For $s=-1$ it is $(1+M)^2+h$, and its ratio to the denominator decreases with $h$ at $M=1,2$ since $(1+M)^2>2+M^2$. Thus the equal split wins in all four cases. The two costs are $5/3,7/3$ at $M=1$ and $2/3,2$ at $M=2$ in sign order $+,-$. The change in the gap rules out recovery even up to a constant.
 
-#### Three tests for exact coupled data
-
-**Inputs and measurement.** This is an additional Stage A corollary. Let $x_0,y_0>0$ and suppose every row in history $n$ has $F_i=x_0a_i$, $G_i=y_0a_i$. Counts, accelerations and positive isotropic precision triples $(\alpha_i,\beta_i,\gamma_i)$ for independent channels may vary freely. The true point of $X$ is $(x_0+y_0,x_0/(x_0+y_0))$. The labelled surface sharpens there exactly when the total profile sharpens at $x_0+y_0$, and both are equivalent to
-
-$$
-B_n=\min\{H_n(2x_0,y_0),\,H_n(x_0,2y_0),\,H_n(2x_0,2y_0)\}
-\longrightarrow\infty.
-$$
-
-To prove this define $v$ by dividing $(r_0,r_1/x_0,r_2/y_0)$ by its largest component. The divisor is continuous and strictly positive on $X$, including the infinite edge, since the $r_j$ are nonnegative and sum to one. Thus $\max v_j=1$ and the range $R=1-\min v_j$ vanishes precisely at the truth. For a row set $(w_0,w_1,w_2)=(\alpha,\beta x_0^2,\gamma y_0^2)$. Factoring out the true scales in the three residuals reduces the correction to minimising $\sum_j w_j\|a-v_j u'\|^2$ over $u'$. The common normalisation merely rescales this free vector. Completing the square yields
-
-$$
-K=\|a\|^2
-\frac{\sum_{j<k}w_jw_k(v_j-v_k)^2}{\sum_j w_jv_j^2}.
-$$
-
-Sort the three entries of $v$ and cut at the larger adjacent gap, at least $R/2$. This separates one index from the other two, with the same partition for every row. Since the quotient is invariant under common rescaling, we can represent the three test splits by $(1,2,1),(1,1,2),(1,2,2)$. One of them gives this partition. Its squared differences are one across the cut and zero within the groups. Its denominator is at least $\sum_j w_j$, whereas the candidate's normalised denominator is at most $\sum_j w_j$. Comparing rows and summing gives
-
-$$
-\overline H_n(M,t)\ \ge\ (R^2/4) B_n.
-$$
-
-Outside any open neighbourhood of the true point, compactness bounds $R$ away from zero if the complement is nonempty. Divergence of $B_n$ thus gives uniform exclusion there, and the truth costs zero. Projecting to the total preserves sharpening by taking the preimage of any total neighbourhood. Conversely each test split has a fixed wrong total. Its cost dominates the profile at that total, so sharpening of the profile forces all three test costs to diverge. This argument uses exact compatibility and the diagonal row formula throughout.
-
-Each of the three checks matters when precisions vary freely. Take one exact scalar row with $a=x_0=y_0=1$. Give the index isolated by the omitted test weight one and the other two indices weight $n$. The omitted cost stays bounded because its numerator is $2n$ and its denominator is at least $2n$. Both other tests separate the two high-weight indices and cost at least $n^2/(4+8n)$.
-
 ### 9.4 Compression at a fixed instrument
 
-**Inputs and measurement.** Use one known triple $(\alpha,\beta,\gamma)$ across both histories. Write $UV=\sum_i\langle U_i,V_i\rangle$ for any two columns and put $A=\alpha\,aa$, $B=\beta\,FF$, $C=\gamma\,GG$. These sums and the three mixed entries add over histories. The residual formula gives
+**Inputs and measurement.** Use one known triple $(\alpha,\beta,\gamma)$ across both histories. Write $UV=\sum_i\langle U_i,V_i\rangle$ for any two columns and put $A=\alpha\,aa$, $B=\beta\,FF$, $C=\gamma\,GG$. These sums and the three mixed entries add over histories.
+
+**Why winners need five entries.** The same calculation explains the count of entries in §7.4. Form the Gram matrix $G_*$ of the three columns $\sqrt\alpha\,a,\sqrt\beta\,F,\sqrt\gamma\,G$ stacked over the trials. Its diagonal is $(A,B,C)$. With $v=(\sqrt\alpha,\sqrt\beta\,x,\sqrt\gamma\,y)/\sqrt d$, §9.1 gives
+
+$$
+H(x,y)=\operatorname{tr}(G_*)-v^\top G_* v.
+$$
+
+The trace is the total squared length in noise units. The second term is the squared length explained by the common acceleration, fitted afresh in each trial. For one body the same identity uses the two columns of §7.4 and the unit vector $(t,1)/\sqrt{1+t^2}$. Adding $sI$ increases the trace by $3s$ here and by $2s$ there. In both cases the explained part increases by $s$. The resulting constant disappears from every comparison of winners. We still need to prove that **only** such shifts disappear on the physically available directions.
+
+For three channels the residual formula gives
 
 $$
 \begin{aligned}
@@ -891,15 +916,7 @@ One minimising split and the row fits witness the threshold itself. At budget ze
 
 For a real summary $P$ with closed sublevels, sharing a winning $\mu$ with the full calculation after **every** scalar reading of $\mu$ is equivalent to $P-\min P=L-\min\bar H$. This is the winner theorem for the first projection. Equivalently swap both observations and both variances of each scalar probe to test $h$ instead. Inversion is a homeomorphism of the closed arc and swapping twice returns the probe, so the test transfers both ways. Fixing $\min P=\min\bar H$ gives $P=L$, equivalently continuity plus all finite-$h$ budget answers.
 
-Now allow a further labelled triple at any one fixed positive precision triple, with unrestricted readings. Applying $R$ bijectively to this trial, then swapping scalar probes as above, gives exactly the two tests of §9.3. Thus two histories give the same updated reduced curve for every additional triple if and only if their joint surfaces agree. Allowing an offset per updated curve is equivalent to the original surfaces differing by **one** constant. By the scalar winner test this second condition is equivalent to sharing one winning $\mu$ after every such triple followed by every scalar probe. The constant survives addition of any common further history and minimisation over $t$, hence all winner sets agree after any additional cost of $\mu$ alone.
-
-**Exact histories.** Let $p_0,q_0>0$ be the true inverse masses. Suppose each row is $(F_i,p_0F_i,-q_0F_i)$ with independent isotropic errors and arbitrary positive row precisions. Apply $R$ to every row. The three tests of §9.3 are now
-
-$$
-H_n(2p_0,q_0),\qquad H_n(p_0,2q_0),\qquad H_n(2p_0,2q_0).
-$$
-
-Divergence of all three is equivalent both to uniform exclusion away from the true labelled inverse split and to uniform exclusion away from $\mu_0=(p_0+q_0)^{-1}$ by $L_n$. Indeed the transformed data satisfy §9.3 exactly, and inversion carries neighbourhoods of $p_0+q_0$ to neighbourhoods of $\mu_0$. Each test changes the reduced mass, and its joint cost bounds that wrong reduced cost from above. The last test halves both physical masses. Repetition of one exact row at fixed precision with $F\ne0$ suffices since all three row costs are strictly positive.
+Now allow a further labelled triple at any one fixed positive precision triple, with unrestricted readings. Applying $R$ bijectively to this trial, then swapping scalar probes as above, gives exactly the two tests of §9.3. Thus two histories give the same updated reduced curve for every additional triple if and only if their joint surfaces agree. Allowing an offset per updated curve is equivalent to the original surfaces differing by **one** constant. Indeed evaluate the difference at $\mu=\infty$, where $h=0$ leaves just $(p,q)=(0,0)$, so the cost of the added trial cancels. The endpoint $\mu=0$ still allows different fractions. By the scalar winner test this second condition is equivalent to sharing one winning $\mu$ after every such triple followed by every scalar probe. The constant survives addition of any common further history and minimisation over $t$, hence all winner sets agree after any additional cost of $\mu$ alone.
 
 **What differencing discards.** For independent isotropic channels let $a_-=a_1-a_2$ and $\eta=\beta\gamma/(\beta+\gamma)$. The projected reading $(F,a_-)$ has variances $\alpha^{-1}$ and $\eta^{-1}=\beta^{-1}+\gamma^{-1}$. At finite $h$, write $e_1=a_1-p\phi$ and $e_2=a_2+q\phi$. Expansion gives
 
@@ -979,22 +996,95 @@ For exactly balanced histories at true ratio $r_0$ the one-body bound applies ve
 
 ## What Stage B has to preserve
 
-The common proof runs from the route comparison (4) through the diagonal lemma to (6), then through the history rule to (7). From there, budget preservation (8) and future-winner agreement (9) are **independent tests** of a proposed summary. Formula (10) also explains how a labelled trial recovers a split that a scalar measurement cannot see. This order lets the general proof stop at a family of separating probes. The physical proof must exhibit the probes (§7.3) and the query (§§8–11).
+The common proof runs from the route comparison (4) through the diagonal lemma to (6), then through the history rule to (7). From there, budget preservation (8) and future-winner agreement (9) are **separate tests** of a proposed summary. Formula (10) also explains how a labelled trial recovers a split that a scalar measurement cannot see. This order lets the general proof stop at a family of separating probes. The physical proof must exhibit the probes (§7.3) and the query (§§8–11).
 
-**Review coverage.** Numbers in the left column refer to the three claim lists at the pinned baseline. Section numbers in the right column refer to this document.
+### Original scope
+
+The [idea inventory](e29-antigravity/02_complete_idea_inventory_I1_to_I21.md) and [52-file migration map](e29-antigravity/03_path2_lean_blueprint_and_migration_map.md) give the identifiers. These are the acceptance conditions for the original refactor. File and theorem names below refer to [the baseline](https://github.com/canvalidk/VD-mass-estimator-lean/tree/1a981059a5cf3c6337d80931d13c17aaafee7cfd/VDMass).
+
+| Result | What a successful formalisation must show |
+| --- | --- |
+| I1–I3 · One display at a time | For spanning blocks and fixed $P,U$, the anchored routes are equivalent to $P=d_M(\cdot,S)$ and $U=\pi_S^M$. Keep the pointwise recovery of §3.2. Only then quantify out $U$ to obtain the cost-only statement. Instantiate two blocks, three blocks, and both groupings of the independent pair. |
+| I5, I6, I8 · Histories and budgets | One induction on lists for the cost, another for attainable charges. At a given candidate each occurrence may choose its own signal. Specialise the finite-dimensional precision theorem to the isotropic formulas and prove both directions of every budget test, including attainment at the threshold. |
+| I7 · One body | With $g=\mathrm{id}$, every permitted future scalar reading has a shared winner iff the proposed closed-sublevel summary agrees up to a constant. The level anchor gives equality, equivalently all absolute budgets (§7.3). |
+| I9 · Change of query | Transport future costs in both directions. At $M=0$ the map $t\mapsto(Mt,M(1-t))$ is onto the only split, with every $t$ a preimage. Retain $t$ at $M=\infty$, equivalently $\mu=0$ in §10. |
+| I11 · Exact limits | For exactly compatible unrestricted rows with independent isotropic errors, prove the twice-mass test in both directions, then both independent composition converses. Recover the fixed nonzero push and fixed-precision repetition cases as corollaries (§§7.3, 8.3). |
+| I14 · Common noise ratio | Three entries for absolute cost, two for winners. Recover $(\Delta,C)$ from two separate continuations of the same past with one sufficiently large $r$. Show the constant-shift and active-count witnesses (§7.4). |
+| I15 · Persistence | Prove (7) with ties, both globally and on a fixed query fibre. The joint minimum is $4$ for the two one-body readings in §7.2. The two labelled days in §9.2 cost $1$ together at total $3$. |
+
+### Baseline claims
+
+Each row covers one list of fifteen claims. The numbered sections give their mathematical proofs. The Lean symbol map for the new code belongs to Stage B.
 
 | Review list | Claims and proof locations |
 | --- | --- |
 | [Layer 1](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/Layer1Claims.md) | 1–4 → §§1–3, 7.1 · 5–7 → §§4.1, 7.2 · 8 → §7.4 · 9 → §§3.3, 8.1 · 10–13 → §§4–5, 8.2–8.3 · 14 → §§5.4, 7.3, 8.3 · 15 → §8.3 |
 | [Shared acceleration](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/TwoBodyClaims.md) | 1–3 → §9.1 · 4, 6, 11 → §9.2 · 5, 7–8, 12–14 → §9.3 · 9–10, 15 → §9.4 |
-| [Opposite forces and collision](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/CoupledBodyClaims.md) | 1–3 → §10.1 · 4, 7–8, 11–12 → §10.3 · 5–6 → §10.2 · 9–10 → §10.4 · 13–15 → §§11.1–11.2 |
+| [Opposite forces and collision](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/CoupledBodyClaims.md) | 1–2 → §10.1 · 3 → §§10.1–2 · 4 → §§10.2–3 · 5 → §10.2 · 6 → §§10.2, 10.4 · 7–8, 11–12 → §10.3 · 9–10 → §10.4 · 13, 15 → §11.1 · 14 → §§11.1–2 |
 
-**Changes relative to the baseline.** The [idea inventory](e29-antigravity/02_complete_idea_inventory_I1_to_I21.md) and [migration plan](e29-antigravity/03_path2_lean_blueprint_and_migration_map.md) supply the identifiers.
+### Proof order and imports
 
-- I1–I3 generalise the display proof to finitely many spanning blocks. Section 3.2 also proves the sign of every witnessing schedule and explains exactly what incomplete span can hide.
-- I5, I6, I8 and the limited I9 share the history, finite-dimensional projection, feasibility and reparametrisation proofs. The finite split parametrisation is onto. Only positive finite totals have a unique fraction. The infinite edge is handled by continuity.
-- Identity-query reuse (I7) is in §7.3, exact limits (I11) in §§7.3 and 8.3, constructive recovery (I14) in §7.4 and persistence (I15) in §§4.2 and 7.2. **Additional Stage A result** · §§9.3 and 10.3 give the three-split criterion for exact coupled histories with row-dependent independent isotropic precisions. Its proof is separate from the independent-body theorem. No extension to unrestricted correlated errors is asserted for these limit tests.
-- I10 and I12 keep explicit Gram calculations inside the same four questions for each experiment. I13 requires concrete physical statements in `Audit.lean`. The raw charges, observation orders, covariance signs, admissible splits, probes and endpoint conventions above specify what those statements must expose. Keep the baseline's three-axiom check and per-module kernel replay. Exact Lean symbol references belong to Stage B.
-- I4, the variable-precision route without a common fit, remains deferred. The single-replacement illustration I16 stays in the [earlier draft](e28-layer1-one-body.md). I17 is the shared amplification argument. The [clarifications](e28-clarifications.md) motivate the examples and qualifications I18–I21. The English walkthroughs, reporting thresholds and coverage remain outside this stage.
+Keep the four questions of I12 in each experiment. In Lean the following order allows the shared statements to be proved once. It also resolves dependencies that would be circular if the old files were merged wholesale.
 
-**Example checks.** From the tester root run `python -m pytest -q tests/test_e28_layer1.py tests/test_e29_path2.py`. The [earlier examples](../tests/test_e28_layer1.py) exercise the display comparison, two continuations and twice-mass bounds. The [Stage A examples](../tests/test_e29_path2.py) cover overlapping blocks under correlation, the two subtractions, the coupled bound with both signs and at the infinite edge, and the necessity of retaining each test. These are checks on examples. The universal arguments above await formalisation.
+1. **Projection and display comparisons (§§1–3).** Start with `Precision` and `PrecisionSlope`. Replace the import of `Diagonal` in `Precision` with the Mathlib imports it uses. Prove §3.1 independently. Combine these in the block theorem. The linear transport of costs needs only projection, while transport of routes follows after the block theorem. In `Covariance` allow an arbitrary finite column index in (3). The stacking map and $[I,-mI]$ belong to the physical application.
+2. **Histories, profiling and reuse (§§4–5).** The list induction takes a row test and its characterisation. The budget lemma uses attainment. The winner lemma takes a family of test costs with the separation property in §5.1. Keep `Supports` and `Future` independent of the physical tests. Put `coord` and its continuity before the closed graphs. The present `Probe` imports `Arc`, and `Composition.SharesWinner` in `Winners` quantifies over scalar readings. Realise those tests in §7.3 after proving the scalar row formula. This keeps the generic argument independent of Newton.
+3. **One and two independent bodies (§§7–8).** Use the same closed graph for general and isotropic precision. In `Gram`, `ChartState.ratio` is $\sigma_a/\sigma_F$, so $t=m\cdot\mathrm{ratio}=m/\rho$. Include the endpoints when relating chart costs to the curve. Apply `sharpens_of_lower_bound` with $D_m$. Use `Sharpens.diverges` for necessity and `Sharpens.compose` to pass to independent queries. Keep the physical maps `sumMass` and `reducedMass` here, after the generic profile laws.
+4. **Shared acceleration (§9).** Prove the surface and split formulas, then reuse, then the explicit Gram results (I10). Place `Scatter.eq_iff_future_profiles` from `SharedReuse` and the final `Scatter` lemmas from `SharedTests` with the Gram results. This removes the need for reuse to import `SharedGram` or `SharedShape`. The latter already needs the results on rises.
+5. **Opposite forces and collision (§§10–11).** Transport the three-channel computation by $(F,a_1,-a_2)$ at $(p,q)$, or use raw channels at $(p,-q)$ in the algebraic identity. Apply the sign change once. Transport the scalar probes by swapping readings **and variances**. Keep `separate`, `separate_swap`, the private sample and `no_curve_rule` from `ActionPooling` beside the Gram results. Both `pooling_gap` and `no_curve_rule` use the private `encoded_value`. Expose that finite-profile identity in the earlier module or derive it locally from `closedLump_finite`. This lets `ActionGram` use the winner results without a reverse import. Collision uses the one-body theorem by signed permutation.
+
+### Audit contracts (I13)
+
+The baseline [audit](https://github.com/canvalidk/VD-mass-estimator-lean/blob/1a981059a5cf3c6337d80931d13c17aaafee7cfd/Audit.lean) (469 declarations) and all three claim lists are the comparison points. For each retired declaration identify its replacement, its specialisation or the reason the old statement needs a different hypothesis.
+
+- **Display contracts.** Expose the visible readings, the common $u$ or $\phi$, the equality at that proposal, and the upper bounds obtained by trying every proposal. For a correlated instrument write out $q_M(r)-\min_{d\in A_i}q_M(r-d)$. Restore the directional floor before testing the increment. The quantified schedules in `Conditional`, `ThreeSensors` and `SharedReveal` may all take real values.
+- **Sign of a charge.** The old `Precision.route_nonneg` used the sign of the earlier schedule on a single route. Preserve that implication with its hypothesis explicit. In the new common-family result derive nonnegativity after (6), as in §3.2. The pointwise `Precision.common_fit` conclusion in `Witness` must still hold for any jointly touching proposal.
+- **Physical contracts.** State the raw formulas and quantifiers in the audit, including which split is held fixed across rows, the signs in §§10–11, the two alternatives for future observations and the endpoint conventions. Preserve the finite-dimensional applications in I6. Keep the explicit two- and three-channel Gram calculations separate.
+- **Verification.** Check the original 45 claims and I7, I11, I14 and I15 against their actual Lean declarations. Build with warnings as errors, run the independent audit and replay each proof module with `leanchecker -v`. Check transitive axiom use against `propext`, `Classical.choice` and `Quot.sound`.
+
+**Compatibility with the current checkout.** The [16 December checkout](https://github.com/canvalidk/VD-mass-estimator-lean/compare/1a981059a5cf3c6337d80931d13c17aaafee7cfd...1adf96dd78963e2449c104151aef0489c65805fe) has the same 52 proof modules and root audit as the pinned baseline. An independent target imports `VDMass.Measured`. Keep that import available by re-exporting the one-body definitions under their existing names, including `Instrument.variance`, `Instrument.fitted` and `Instrument.K`. This avoids duplicating the proofs or importing the independent target into the core.
+
+**Examples.** Run `python -m pytest -q tests/test_e28_layer1.py tests/test_e29_path2.py` from the tester root. The [one-body examples](../tests/test_e28_layer1.py) and [Path 2 examples](../tests/test_e29_path2.py) check calculations. They do not establish the universal claims.
+
+I4, the alternative argument using variable precision, remains deferred. I16 stays in the [one-body explanation](e28-layer1-one-body.md), I17 is (10) used again in §9.3, and the [clarifications](e28-clarifications.md) guide I18–I21 for the later English presentation. No coverage rule enters this stage.
+
+---
+
+## Supplement outside the original Stage B scope
+
+The following two calculations appeared in the previous draft. Neither is a dependency of I11 or of the 45 baseline claims.
+
+### Three tests for exact coupled data
+
+**Inputs and measurement.** This is an additional Stage A corollary. Let $x_0,y_0>0$ and suppose every row in history $n$ has $F_i=x_0a_i$, $G_i=y_0a_i$. Counts, accelerations and positive isotropic precision triples $(\alpha_i,\beta_i,\gamma_i)$ for independent channels may vary freely. The true point of $X$ is $(x_0+y_0,x_0/(x_0+y_0))$. The labelled surface sharpens there exactly when the total profile sharpens at $x_0+y_0$, and both are equivalent to
+
+$$
+B_n=\min\{H_n(2x_0,y_0),\,H_n(x_0,2y_0),\,H_n(2x_0,2y_0)\}
+\longrightarrow\infty.
+$$
+
+To prove this define $v$ by dividing $(r_0,r_1/x_0,r_2/y_0)$ by its largest component. The divisor is continuous and strictly positive on $X$, including the infinite edge, since the $r_j$ are nonnegative and sum to one. Thus $\max v_j=1$ and the range $R=1-\min v_j$ vanishes precisely at the truth. For a row set $(w_0,w_1,w_2)=(\alpha,\beta x_0^2,\gamma y_0^2)$. Factoring out the true scales in the three residuals reduces the correction to minimising $\sum_j w_j\|a-v_j u'\|^2$ over $u'$. The common normalisation merely rescales this free vector. Completing the square yields
+
+$$
+K=\|a\|^2
+\frac{\sum_{j<k}w_jw_k(v_j-v_k)^2}{\sum_j w_jv_j^2}.
+$$
+
+Sort the three entries of $v$ and cut at the larger adjacent gap, at least $R/2$. This separates one index from the other two, with the same partition for every row. Since the quotient is invariant under common rescaling, we can represent the three test splits by $(1,2,1),(1,1,2),(1,2,2)$. One of them gives this partition. Its squared differences are one across the cut and zero within the groups. Its denominator is at least $\sum_j w_j$, whereas the candidate's normalised denominator is at most $\sum_j w_j$. Comparing rows and summing gives
+
+$$
+\overline H_n(M,t)\ \ge\ (R^2/4) B_n.
+$$
+
+Outside any open neighbourhood of the true point, compactness bounds $R$ away from zero if the complement is nonempty. Divergence of $B_n$ thus gives uniform exclusion there, and the truth costs zero. Projecting to the total preserves sharpening by taking the preimage of any total neighbourhood. Conversely each test split has a fixed wrong total. Its cost dominates the profile at that total, so sharpening of the profile forces all three test costs to diverge. This argument uses exact compatibility and the diagonal row formula throughout.
+
+Each of the three checks matters when precisions vary freely. Take one exact scalar row with $a=x_0=y_0=1$. Give the index isolated by the omitted test weight one and the other two indices weight $n$. The omitted cost stays bounded because its numerator is $2n$ and its denominator is at least $2n$. Both other tests separate the two high-weight indices and cost at least $n^2/(4+8n)$.
+
+### Opposite net forces
+
+**Exact histories.** Let $p_0,q_0>0$ be the true inverse masses. Suppose each row is $(F_i,p_0F_i,-q_0F_i)$ with independent isotropic errors and arbitrary positive row precisions. Apply $R$ to every row. The three tests above are now
+
+$$
+H_n(2p_0,q_0),\qquad H_n(p_0,2q_0),\qquad H_n(2p_0,2q_0).
+$$
+
+Divergence of all three is equivalent both to uniform exclusion away from the true labelled inverse split and to uniform exclusion away from $\mu_0=(p_0+q_0)^{-1}$ by $L_n$. Indeed the transformed data satisfy the shared-acceleration hypotheses above exactly, and inversion carries neighbourhoods of $p_0+q_0$ to neighbourhoods of $\mu_0$. Each test changes the reduced mass, and its joint cost bounds that wrong reduced cost from above. The last test halves both physical masses. Repetition of one exact row at fixed precision with $F\ne0$ suffices since all three row costs are strictly positive.
