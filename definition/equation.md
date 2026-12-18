@@ -130,7 +130,8 @@ every mass at exact 0/0, the only place "undefined" survives.
   applies (T94).
 - **Open, about the goal** (`bounds.md`, Questions): whether the level is also asked at each size of fluke; what
   gives way at no push. Measured 18 Dec (T116): in the series of each size of leftover this rule is not at its level at
-  a weak push, and the same comparison among redraws with the readings' own leftover is. A probe, not this equation.
+  a weak push, and the same comparison among redraws with the readings' own leftover is. Ruled the same evening (R-2026-12-18-1): the share is asked at each size of leftover. T116's rule is being extended
+  (briefs B29 to B32) and takes this page when it is named; until then this equation stands.
 - **The code against the ideal rule.** A common instrument geometry is integrated by quadrature; mixed geometries by
   seeded redraws; edges are found numerically and flagged when a float cannot resolve them (`../problems/O18.md`).
 - **Not done:** `proof.md`'s table is still read against ours33. The Gaussian model is stipulated (L13).

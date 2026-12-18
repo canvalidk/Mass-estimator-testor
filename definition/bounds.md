@@ -216,7 +216,8 @@ line is kept struck, as a premise would be.
   is large at a weak push (one reading, no push: 98.6, 96.6, 88.8 percent in the thirds), and the same comparison made
   among redraws with the readings' own leftover is at the level in each third. By the whole fluke at the true mass
   (T82 (13)) neither is: both keep 84 to 88.5 percent of the top third. Which size the question means is asked of Can
-  in `theorems/T116.md`.
+  in `theorems/T116.md`. **Answered the same evening (R-2026-12-18-1): the leftover.** "yes to rule 6 obviously". The share is
+  asked in the series of each size of leftover. For the whole fluke at the true mass nothing is ruled.
 - ~~Does the requirement of 17 Nov, that a pair that disagrees is believed less than a pair that agrees (R-2026-11-17-3), stand beside the success condition of 2 Dec, or was it the old idea, the range answering to its readings (R-2026-12-02-5)? The success test cannot see it: it counts series by their true mass, and under the declared σ's a pair like 5 and 6, each ± 0.1, turns up in about one series in a million million. If it stands it is a second requirement, and it is what would choose between the two rules that meet the success condition (T88 (2)). It may be one question with "at every size of fluke" above. (2 Dec.)~~
   Answered 14 Dec (R-2026-12-14-1), in his words of 13 Dec: "the reason people reduce their confidence for hubble is
   specifically because they doubt their theories. whereas we specifically dont." It does not stand beside the success

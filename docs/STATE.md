@@ -6,8 +6,9 @@ Then use [Read first](#read-first) for the technical sources.
 
 **Last updated:** 18 Dec 2026 by Claude, at Can's request. A probe beside the equation,
 [T116](../definition/theorems/T116.md): ours37e's comparison made among redraws with the readings' own leftover keeps
-its level in the series of each size of leftover, where ours37e keeps it over all series only. The equation is
-unchanged and nothing is ruled; two questions about the goal are asked in T116 and [O20](../problems/O20.md).
+its level in the series of each size of leftover, where ours37e keeps it over all series only. **Ruled the same evening
+(R-2026-12-18-1):** the stated share is asked in the series of each size of leftover, T116's rule meets it, and it is
+extended before it is named; ours37e stays the equation until then. Briefs B29 to B32 are queued (`../briefs/README.md`).
 
 **Earlier, 14 Dec 2026**, by Claude, at Can's word (R-2026-12-14-1). The equation the work is at is ours37e,
 stated in [`definition/equation.md`](../definition/equation.md). The instructions that made the discount the job are
@@ -906,6 +907,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
   say which mode the work is in (generation or pressure).
 
 ## Log
+
+- 2026-12-18, later (Claude, at Can's word; R-2026-12-18-1). The share is asked at each size of leftover; T116's rule meets it and is extended before it is named. Recorded in `rulings.md`, row S of `GOAL.md`, one line of `CLAUDE.md`, `definition/bounds.md`, `definition/equation.md`, T116 and O20. Briefs B29 (the proof checked), B30 (forced or not), B31 (mixed error shapes), B32 (two bodies) queued. T116's literature paragraph written after a search: Zhang (1994) has ours37e's construction for a positive slope with the error size unknown; the rule with the leftover held was not found.
 
 - 2026-12-18 (Claude, at Can's request; `claude/level-by-leftover-2026-12-18`). T116, a probe: the conditional rise test held at the leftover the readings had. `met/cut_given_leftover.py`, `tests/test_t116_leftover_held.py` (16), `tools/level_by_leftover.py` (seeded; about a minute), the opt-in rule `leftover_held` in `tools/success_test.py`; a section and two questions in `problems/O20.md`, dated notes in `definition/bounds.md` and `definition/equation.md`. The equation, the premises and `rulings.md` are unchanged.
 
