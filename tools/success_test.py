@@ -144,6 +144,14 @@ def keeps(rule, st, phi, rng=None, alpha=ALPHA, draws=DRAWS):
         from met.ours37e_clr import clr_keeps_arc_many
         tau = np.maximum(st.A + st.B - K, 0.)
         return clr_keeps_arc_many(rise, tau, phi, math.pi/2, st.n, alpha)
+    if rule == "leftover_held":
+        # Opt-in, a probe (T116): ours37e's comparison among the redraws with the leftover the series had.
+        from met.cut_given_leftover import tail_given_leftover
+        sn, cs = math.sin(phi), math.cos(phi)
+        tau = np.maximum(st.A + st.B - K, 0.)
+        cross = sn * cs * (st.A - st.B) + (cs * cs - sn * sn) * st.C
+        return np.concatenate([tail_given_leftover(tau[i:i + 1000], cross[i:i + 1000], K[i:i + 1000], phi, st.n)
+                               for i in range(0, K.size, 1000)]) > alpha
     if rule == "conditional":
         return conditional_p(st, phi, rng, draws) > alpha
     if rule == "scale_free":

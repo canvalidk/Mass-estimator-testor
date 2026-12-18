@@ -129,7 +129,8 @@ every mass at exact 0/0, the only place "undefined" survives.
   coupled experiment (common acceleration, opposite forces, an isolated collision) reduces to one body, where T89
   applies (T94).
 - **Open, about the goal** (`bounds.md`, Questions): whether the level is also asked at each size of fluke; what
-  gives way at no push.
+  gives way at no push. Measured 18 Dec (T116): in the series of each size of leftover this rule is not at its level at
+  a weak push, and the same comparison among redraws with the readings' own leftover is. A probe, not this equation.
 - **The code against the ideal rule.** A common instrument geometry is integrated by quadrature; mixed geometries by
   seeded redraws; edges are found numerically and flagged when a float cannot resolve them (`../problems/O18.md`).
 - **Not done:** `proof.md`'s table is still read against ours33. The Gaussian model is stipulated (L13).

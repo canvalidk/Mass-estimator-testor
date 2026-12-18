@@ -4,7 +4,12 @@ New to the mass estimator? Begin with [Stage 1](../START_HERE.md) for the motiva
 arguments and [Stage 3](../HOW_WE_GOT_HERE.md) for the path to the current open questions.
 Then use [Read first](#read-first) for the technical sources.
 
-**Last updated:** 14 Dec 2026 by Claude, at Can's word (R-2026-12-14-1). The equation the work is at is ours37e,
+**Last updated:** 18 Dec 2026 by Claude, at Can's request. A probe beside the equation,
+[T116](../definition/theorems/T116.md): ours37e's comparison made among redraws with the readings' own leftover keeps
+its level in the series of each size of leftover, where ours37e keeps it over all series only. The equation is
+unchanged and nothing is ruled; two questions about the goal are asked in T116 and [O20](../problems/O20.md).
+
+**Earlier, 14 Dec 2026**, by Claude, at Can's word (R-2026-12-14-1). The equation the work is at is ours37e,
 stated in [`definition/equation.md`](../definition/equation.md). The instructions that made the discount the job are
 rewritten here and in `../CLAUDE.md`, `../GOAL.md`, `../README.md` and `../HOW_WE_GOT_HERE.md`, and the question of
 2 Dec in `../definition/bounds.md` is answered. The notes below are dated: "the equation remains ours33" was true
@@ -901,6 +906,8 @@ Queued for other agents (Codex), sorted, one deliverable each: `../briefs/README
   say which mode the work is in (generation or pressure).
 
 ## Log
+
+- 2026-12-18 (Claude, at Can's request; `claude/level-by-leftover-2026-12-18`). T116, a probe: the conditional rise test held at the leftover the readings had. `met/cut_given_leftover.py`, `tests/test_t116_leftover_held.py` (16), `tools/level_by_leftover.py` (seeded; about a minute), the opt-in rule `leftover_held` in `tools/success_test.py`; a section and two questions in `problems/O20.md`, dated notes in `definition/bounds.md` and `definition/equation.md`. The equation, the premises and `rulings.md` are unchanged.
 
 - 2026-12-14 (Claude, at Can's word; R-2026-12-14-1). The equation the work is at is ours37e: `definition/equation.md` restated; `CLAUDE.md`, `GOAL.md`, `README.md`, `HOW_WE_GOT_HERE.md` and this page re-centred on it, and the instructions that made the discount the job rewritten; the question of 2 Dec in `definition/bounds.md` answered. No code, premise or theorem changed. `definition/proof.md` and `definition/premises.md` not re-read against ours37e.
 
