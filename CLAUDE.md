@@ -53,7 +53,14 @@ Where the readings fall beside the range counts for nothing: of a hundred readin
 example on given readings (a scene, such as 5 and 6, each ± 0.1) has no true mass in it; it shows what a rule does and
 scores nothing. Text that judges a rule by a scene is read as illustration. One rule, with no step that takes the larger of
 two cuts, and as little else kept as possible. A probe's report carries its score on this test (`python
-tools/success_test.py`; T88).
+tools/success_test.py`; T88). **18 Dec (R-2026-12-18-1):** the share is asked in the series of each size of leftover as well;
+T116's rule meets it, ours37e does not at a weak push, and T116's rule is extended before it is named (`python
+tools/level_by_leftover.py`).
+
+**A body at rest** (R-2026-12-24-1). Rest is a push of zero. Its readings are readings like any others, and a rule is judged
+there by the success test alone. Older texts ask that such readings change nothing (a null or zero reading, 0/0, Z, L20,
+"weight zero"): that ruling was provisional and was replaced. [`definition/body_at_rest.md`](definition/body_at_rest.md)
+has the names it goes by and how to read the old texts.
 
 **Then `docs/STATE.md`**, then run `python tools/audit.py`. Do not reconstruct
 the state from the records; the living layer is the state.

@@ -10,7 +10,7 @@ it. A conversation that works on an item edits its file; it does not write a rec
 | [O6](O6.md) | breakthrough or ruling | The shape of the starting law |
 | [O4](O4.md) | proof | Gaussian noise forced under the tempered evidence |
 | [O5](O5.md) | proof | The betweenness representation step behind T21 |
-| [O7](O7.md) | ruling | Does Z cover zeros beside a signal, or whole null readings only? |
+| [O7](O7.md) | ruling | Does Z cover zeros beside a signal, or whole null readings only? **24 Dec (R-2026-12-24-1):** Z was provisional and was replaced; nothing is owed for the equation the work is at (ours37e); the file is the record of the attempts |
 | [O9](O9.md) | ruling | Is the window the criterion for one reading versus several? |
 | [O11](O11.md) | sort; goal | Does the default centre reference the instruments only; is the swap-of-declarations premise accepted? Past one noise ratio: declared, not derived (9 Nov, provisional) |
 | [O13](O13.md) | ruling | Is anything more owed for readings that contradict each other? |

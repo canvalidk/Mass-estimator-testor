@@ -88,7 +88,10 @@ line is kept struck, as a premise would be.
   (R-2026-09-30-7); a 0/0 result enters combination with weight zero, as physicists already combine
   (R-2026-09-29-3). That is about 0/0, exact zeros. It does not say that readings of pure noise leave a
   result untouched; they do move it (T77), and nothing here asks otherwise (Can, 22 Nov: "noise only
-  reading having no influence was something you made up since the beginning").
+  reading having no influence was something you made up since the beginning"). **24 Dec (R-2026-12-24-1):** the same
+  under every name it goes by, a body at rest included: "The ruling that resting objects don't change the information
+  was a provisional one that was later replaced." Rest is a push of zero and is judged by the success condition alone
+  ([`body_at_rest.md`](body_at_rest.md)).
 - Where every positive mass is compatible, the value of the point does not matter, and a point is still
   returned, for type safety ("a point is still owed for type safety"): "if it is the case that every value is
   compatible, it really doesn't matter what you return right?" The uncertainty quoted is a true statement
@@ -157,8 +160,10 @@ line is kept struck, as a premise would be.
   the horn "true on average over a starting law" is closed by T80's sort, which stays Claude's.
 - Is "no knowledge of the object" part of what the definition promises, i.e. is the default centre
   of π fixed by the instruments alone (L3′), or is any centre an input (O11)?
-- May the point price a null reading in (his 27 Sept position) or must it leave the point alone as
-  it leaves the law (O7, Z's scope at the point)?
+- ~~May the point price a null reading in (his 27 Sept position) or must it leave the point alone as
+  it leaves the law (O7, Z's scope at the point)?~~ Answered 24 Dec (R-2026-12-24-1), as Claude reads it: nothing has to
+  be left alone by readings of a body at rest, the point included. The ruling the question rests on was provisional and
+  was replaced ([`body_at_rest.md`](body_at_rest.md)). That this answers the question is Claude's reading, for him to correct.
 - ~~On identifying series, is the quoted width asked to cover exactly at its level in the limit, or at least at
   its level? The first rules out a persistent widening when readings disagree; the second allows it
   (T78 (6); `../problems/O20.md`). **23 Nov, deduced, provisional (Claude; `../problems/O14.md`):** at least. A discount is
@@ -211,6 +216,13 @@ line is kept struck, as a premise would be.
   equation. What is left is whether the level is asked in the series where a large fluke happened, at every size, or
   over all series. ours37e's level is proved over series at each push (T89); it is not checked at each size of fluke
   (`../problems/O18.md`, 12 Dec).
+  **18 Dec (T116; Claude, a probe, no ruling):** "size of fluke" has two readings here and they come apart. By the
+  leftover, which is read off the readings, ours37e is over the level where the leftover is small and under it where it
+  is large at a weak push (one reading, no push: 98.6, 96.6, 88.8 percent in the thirds), and the same comparison made
+  among redraws with the readings' own leftover is at the level in each third. By the whole fluke at the true mass
+  (T82 (13)) neither is: both keep 84 to 88.5 percent of the top third. Which size the question means is asked of Can
+  in `theorems/T116.md`. **Answered the same evening (R-2026-12-18-1): the leftover.** "yes to rule 6 obviously". The share is
+  asked in the series of each size of leftover. For the whole fluke at the true mass nothing is ruled.
 - ~~Does the requirement of 17 Nov, that a pair that disagrees is believed less than a pair that agrees (R-2026-11-17-3), stand beside the success condition of 2 Dec, or was it the old idea, the range answering to its readings (R-2026-12-02-5)? The success test cannot see it: it counts series by their true mass, and under the declared σ's a pair like 5 and 6, each ± 0.1, turns up in about one series in a million million. If it stands it is a second requirement, and it is what would choose between the two rules that meet the success condition (T88 (2)). It may be one question with "at every size of fluke" above. (2 Dec.)~~
   Answered 14 Dec (R-2026-12-14-1), in his words of 13 Dec: "the reason people reduce their confidence for hubble is
   specifically because they doubt their theories. whereas we specifically dont." It does not stand beside the success
