@@ -8,6 +8,7 @@ mass among the redraws with the leftover the series had (`met/cut_given_leftover
     python tools/level_by_leftover.py                # the three tables quoted in T116 (about a minute on two cores)
     python tools/level_by_leftover.py --quick        # the same cells with a fifth of the series
     python tools/level_by_leftover.py --workers 1    # one cell at a time
+    python tools/level_by_leftover.py --levels       # Table 4 alone: four levels, by fifths of the leftover (B29)
 
 The world is `tools/success_test.py`'s: one body, N readings of 3D vectors, unit noise on every component, errors
 independent standard normals (the declared sigmas, exactly), the push the length of the true signal in noise units,
@@ -17,6 +18,8 @@ Table 1, per cell and rule, in percent: the share of series whose set holds the 
 the low, middle and high third by leftover; the same thirds by the whole fluke at the true mass; and the share of
 series that drop twice the true mass and half the true mass. Table 2: the rise at which a mass at 45 degrees stops
 being kept. Table 3: the kept sets of seven given scenes (illustration; a scene has no true mass and scores nothing).
+Table 4 (B29, `--levels`): the share of series in which the rule with the leftover held drops the true mass, at
+alpha 0.5, 0.1, 0.05 and 0.01, over all series and in each fifth by leftover. Seeds: 2026122400 + the cell's row.
 """
 import argparse
 import math
@@ -65,6 +68,45 @@ def cell(job):
     return N, phi0, push, out, 100 * (true["ours37e"] != true["leftover_held"]).mean()
 
 
+LEVELS = (0.5, 0.1, 0.05, 0.01)
+LEVEL_CELLS = [(N, mass, push) for N in (1, 5) for mass in (0.05, 1.0, 20.0) for push in (0.0, 1.5, 3.0)]
+
+
+def level_cell(job):
+    """One cell of Table 4: counts of dropped true masses, one row per level, one column per fifth by leftover."""
+    row, N, mass, push, series = job
+    phi0 = math.atan(mass)
+    st = read(*draw(np.random.default_rng(2026122400 + row), series, N, 3, phi0, push))
+    K, sn, cs = st.curve(phi0), math.sin(phi0), math.cos(phi0)
+    tau = np.maximum(st.A + st.B - K, 0.0)
+    cross = sn * cs * (st.A - st.B) + (cs * cs - sn * sn) * st.C
+    p = np.concatenate([tail_given_leftover(tau[i:i + 1000], cross[i:i + 1000], K[i:i + 1000], phi0, st.n)
+                        for i in range(0, series, 1000)])
+    fifth = (np.argsort(np.argsort(st.least)) * 5) // series
+    dropped = np.array([[(p[fifth == g] <= a).sum() for g in range(5)] for a in LEVELS])
+    return N, mass, push, dropped, np.bincount(fifth, minlength=5)
+
+
+def level_table(series, workers):
+    print(f"Table 4. The true mass dropped, percent, leftover held; {series} series per cell: all (fifths by leftover).")
+    print("Sampling error of a fifth, in points: " + ", ".join(
+        f"{100 * math.sqrt(a * (1 - a) / (series / 5)):.2f} at {100 * a:g}" for a in LEVELS))
+    print(" N   mass  push | " + " | ".join(f"{100 * a:>4g}%" + " " * 34 for a in LEVELS))
+    z = {a: [] for a in LEVELS}
+    jobs = [(row, N, mass, push, series) for row, (N, mass, push) in enumerate(LEVEL_CELLS)]
+    with ProcessPoolExecutor(max(1, workers)) as pool:
+        for N, mass, push, dropped, size in pool.map(level_cell, jobs):
+            text = []
+            for a, d in zip(LEVELS, dropped):
+                z[a] += list((d - a * size) / np.sqrt(a * (1 - a) * size))
+                text.append(f"{100 * d.sum() / size.sum():5.2f} (" + " ".join(f"{100 * v:5.2f}" for v in d / size) + ")")
+            print(f"{N:2d}  {mass:5.2f}  {push:4.1f} | " + " | ".join(text), flush=True)
+    for a in LEVELS:
+        v = np.array(z[a])
+        print(f"level {100 * a:g}%: chi-square {np.sum(v * v):.1f} on {v.size} fifths (5% point "
+              f"{stats.chi2.isf(0.05, v.size):.1f}), largest departure {np.abs(v).max():.2f} sampling errors")
+
+
 def pass_mark(tail):
     lo, hi = 0.5, 60.0
     for _ in range(50):
@@ -92,7 +134,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--quick", action="store_true", help="a fifth of the series")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--levels", action="store_true", help="Table 4 alone: four levels, by fifths of the leftover")
     args = ap.parse_args()
+    if args.levels:
+        return level_table(20000 if args.quick else 100000, args.workers)
     series = 2000 if args.quick else 10000
 
     print(f"Table 1. Kept, percent; {series} series per cell. all (thirds by leftover) [thirds by whole fluke at the true mass]")

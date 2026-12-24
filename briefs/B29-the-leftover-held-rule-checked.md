@@ -1,6 +1,6 @@
 # B29: is T116's level true, and is its code right? An independent check
 
-**Status:** open
+**Status:** done: T116 (1) and the formulas of its §3 stand; the closing sentences of (4) and (5) are false as written; six code defects named in strict xfails; the level holds at 50, 10, 5 and 1 percent by fifths (Claude, 24 Dec 2026, on `claude/b29`)
 **Item:** `definition/theorems/T116.md` (1)–(5), (7) and §3; `met/cut_given_leftover.py`; R-2026-12-18-1.
 **Branch:** `codex/b29`, from `origin/claude/level-by-leftover-2026-12-18` (or `origin/main` once that branch is merged).
 **Written:** 2026-12-18, Claude, at Can's word ("ye write the natural briefs").
