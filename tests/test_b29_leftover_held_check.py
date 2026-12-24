@@ -7,8 +7,8 @@ of t is ((sqrt(tau) t - z)^2 + B) / (1 + t^2). So for each z exactly one B gives
     B(z) = max over t of  l (1 + t^2) - (sqrt(tau) t - z)^2,
 
 the least sits at the t that attains it, and the leftover grows with B at the rate 1 / (1 + t^2). The integral runs
-over z: no parameter is the rise, and nothing sorts the redraws by where their least sits. The strict xfails at the
-end name what the check found wrong in the code; T116, "Checked (B29)", has the account.
+over z: no parameter is the rise, and nothing sorts the redraws by where their least sits. The tests at the end hold
+what the check found wrong in the code, repaired since; T116, "Checked (B29)" and "The code repaired", has the account.
 """
 import math
 import sys
@@ -182,10 +182,8 @@ def test_at_an_end_the_leftover_itself_has_an_atom():
     assert np.mean((z * z + B)[at_far_end] >= 4.) == pytest.approx(chi2.sf(4, 3) / chi2.sf(1, 3), abs=.003)
 
 
-# What the check found wrong in met/cut_given_leftover.py. None touches the rule or T116's tables.
+# What the check found wrong in met/cut_given_leftover.py, repaired since. None touches the rule or T116's tables.
 
-@pytest.mark.xfail(strict=True, reason="B29: the end curves are cut at B = (sqrt(n) + 10)^2, which a leftover of 144 passes; "
-                                       "code .0351 (mass .7 dropped), right .0691 (kept)")
 def test_a_very_large_leftover():
     phi = math.atan(.7)
     seen = at_mass(144., 0., 156.25, phi)
@@ -194,24 +192,33 @@ def test_a_very_large_leftover():
     assert float(tail_given_leftover(*seen, phi, 3)) == pytest.approx(right, abs=1e-6)
 
 
-@pytest.mark.xfail(strict=True, reason="B29: a kept set narrower than the scan's step is missed; code [], right about 1.0004 to 1.0041")
 def test_a_very_strong_push_keeps_its_best_mass():
     q = quote_given_leftover([((1503.3, .5, 0), (1500, 0, .8))])
     assert q["best_mass"] == pytest.approx(1.0022, abs=1e-4)
-    assert any(lo <= q["best_mass"] <= hi for lo, hi in q["intervals"])
+    assert q["intervals"] == [pytest.approx((1.00037, 1.00405), abs=2e-5)]
 
 
-@pytest.mark.xfail(strict=True, reason="B29: no energy along the line gives nan where every redraw ties; code nan, right 1")
+@pytest.mark.parametrize("push", [1e4, 1e7, 1e10])
+@pytest.mark.parametrize("mass", [.3, 1., 3.])
+def test_at_a_strong_push_the_edges_are_1_96_noise_units_from_the_best_mass(push, mass):
+    rng, phi = np.random.default_rng(int(math.log10(push))), math.atan(mass)
+    e = push * np.eye(3)[0]
+    pair = [(math.sin(phi) * e + rng.standard_normal(3), math.cos(phi) * e + rng.standard_normal(3)) for _ in range(3)]
+    q = quote_given_leftover(pair)
+    (lo, hi), best, size = *q["intervals"], q["best_mass"], math.sqrt(3) * push
+    # The angle between two masses, from their difference. The pushes are not exactly equal, hence the last digits.
+    turn = [size * abs(m - best) / (1 + m * best) for m in (lo, hi)]
+    assert turn == pytest.approx([1.96, 1.96], abs=.002)
+
+
 def test_exactly_opposed_readings_at_the_mass_between():
     assert float(tail_given_leftover(0., 0., 18., MID, 3)) == 1.
 
 
-@pytest.mark.xfail(strict=True, reason="B29: the floor on a zero leftover passes tau near the end; code adds 1.8e6 to infinity")
 def test_no_force_at_all_adds_no_piece_at_infinite_mass():
     assert len(quote_given_leftover([((0, 0, 0), (4, 0, 1))])["intervals"]) == 1
 
 
-@pytest.mark.xfail(strict=True, reason="B29: a gap of .001 radians falls between two scanned angles; code one piece, right two")
 def test_a_narrow_gap_in_the_kept_set():
     A, C, Bq, n = pooled([((3, 0, 0), (0, 3.785793, 0))])
     phi = math.atan(4.49)
@@ -219,7 +226,59 @@ def test_a_narrow_gap_in_the_kept_set():
     assert len(quote_given_leftover([((3, 0, 0), (0, 3.785793, 0))])["intervals"]) == 2
 
 
-@pytest.mark.xfail(strict=True, reason="B29: an end is judged just inside it, past the atom L = tau; code .2231, by section 1 .3263")
 def test_a_candidate_on_an_end_when_the_far_end_holds_the_least():
     # tau 1, k 4, z -.5: the least is at the far end. The level holds either way; only masses 0 and infinity are concerned.
     assert float(tail_given_leftover(1., -.5, 4., 0., 3)) == pytest.approx(chi2.sf(4, 3) / chi2.sf(1, 3), abs=1e-4)
+
+
+# What a second round of attack found, on the first draft of the repair or on the code before it.
+
+@pytest.mark.parametrize("f,a,level,right", [
+    # A piece next to an end, narrower than the first scanned angle.
+    ((12, 0, 0), (-.02, .002, 0), .95, [(0, .0012932), (7.15726, math.inf)]),
+    ((16, 0, 0), (-.05, .007, 0), .95, [(0, .0005698), (9.78699, math.inf)]),
+    # Exactly orthogonal readings: the last edge is infinite mass itself.
+    ((1.5, 0, 0), (0, 2.9, 0), .95, [(0, 1.87259), (5.17453, math.inf)]),
+    ((1, 0, 0), (0, 2.7, 0), .95, [(0, 1.50775), (3.47167, math.inf)]),
+    # The best mass is an end of the arc: kept at every level.
+    ((18680.1, 0, 0), (-3.9, .22, 0), .5, [(math.inf, math.inf)]),
+    ((-2.3, .16, 0), (12619.3, 0, 0), .5, [(0, 0)]),
+    # No force: infinite mass is judged among the redraws whose least is at the far end, as zero mass is.
+    ((0, 0, 0), (.2, .5, .3), .95, [(0, .965215), (math.inf, math.inf)]),
+    ((.2, .5, .3), (0, 0, 0), .95, [(0, 0), (1.036039, math.inf)]),
+    # Strongly opposed readings, and readings far below the noise.
+    ((2e5, .01, 0), (-2e5, 0, 0), .95, [(0, math.inf)]),
+    ((1500, .5, 0), (-1503, 0, .8), .95, [(0, 0), (1.177039, math.inf)]),
+    ((1e-90, 0, 0), (0, 2e-90, 0), .95, [(0, math.inf)]),
+])
+def test_sets_that_reach_an_end_of_the_arc(f, a, level, right):
+    got = quote_given_leftover([(f, a)], level=level)["intervals"]
+    assert len(got) == len(right)
+    for x, y in zip(got, right):
+        assert x == pytest.approx(y, rel=1e-5)
+
+
+def test_those_edges_against_the_other_route():
+    # `held` is .05 at each finite edge quoted above, and crosses it there.
+    for f, a, edges in (((12, 0, 0), (-.02, .002, 0), (.0012932, 7.15726)), ((1.5, 0, 0), (0, 2.9, 0), (1.87259, 5.17453)),
+                        ((.2, .5, .3), (0, 0, 0), (1.036039,))):
+        A, C, Bq, n = pooled([(f, a)])
+        for m in edges:
+            p = [held(*at_mass(A, C, Bq, math.atan(x)), math.atan(x), n) for x in (m * .999, m * 1.001)]
+            assert min(p) < .05 < max(p)
+
+
+def test_a_reading_that_is_not_a_number_is_refused():
+    with pytest.raises(ValueError):
+        quote_given_leftover([((math.nan, 0, 0), (1, 0, 0))])
+
+
+def test_ordinary_readings_give_no_warning():
+    import warnings
+    rng = np.random.default_rng(12)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for push in (0, 1, 5, 1e8):
+            f, a = push * np.eye(3)[0] + rng.standard_normal((2, 3))
+            q = quote_given_leftover([(f, a)], scan=61)
+            assert any(lo <= q["best_mass"] <= hi for lo, hi in q["intervals"])
