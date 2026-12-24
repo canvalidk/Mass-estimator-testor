@@ -56,9 +56,11 @@ The geometric argument in section 1 stands even for someone who regards inferenc
 
 Suppose the instruments report zero net force and zero acceleration with positive uncertainties. A separate density and volume determination gives $5\pm0.5$ kg for the same object. What should happen when the two determinations meet?
 
-The force and acceleration pair gives no reason to rule out the density result. If the first route returns an error that propagates through every later calculation, combining the two destroys usable evidence. If it leaves the other result untouched, we have described a useful behaviour for the null measurement.
+The force and acceleration pair gives no reason to rule out the density result. If the first route returns an error that propagates through every later calculation, combining the two destroys usable evidence. So the first route has to return an answer. Where its readings exclude no mass, the answer is every mass.
 
 This is why the project requires a defined response even to measured zeros. It does **not** follow that those readings identify a particular positive mass. Nor does the example select a starting distribution, a point convention or a confidence rule. The exact all-zero pair in section 1 describes a mathematical relation. The measured pair comes with positive error bounds and must be usable alongside other evidence.
+
+**It also does not follow that the resting readings must leave the density result exactly as it was.** That was ruled in September, provisionally, and was [later replaced](rulings.md). A body at rest is a push of zero. Its readings are noise, they count like any other readings, and a rule is judged there by the [success condition](GOAL.md#0-short-form) and by nothing else. Older texts, the readings below among them, state the replaced condition under many names: a null or zero reading, 0/0, the identity of combination, Z, L20. [A body at rest](definition/body_at_rest.md) lists them and gives the history.
 
 ## 5. How far does that get us?
 

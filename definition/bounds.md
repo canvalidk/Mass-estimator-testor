@@ -88,7 +88,10 @@ line is kept struck, as a premise would be.
   (R-2026-09-30-7); a 0/0 result enters combination with weight zero, as physicists already combine
   (R-2026-09-29-3). That is about 0/0, exact zeros. It does not say that readings of pure noise leave a
   result untouched; they do move it (T77), and nothing here asks otherwise (Can, 22 Nov: "noise only
-  reading having no influence was something you made up since the beginning").
+  reading having no influence was something you made up since the beginning"). **24 Dec (R-2026-12-24-1):** the same
+  under every name it goes by, a body at rest included: "The ruling that resting objects don't change the information
+  was a provisional one that was later replaced." Rest is a push of zero and is judged by the success condition alone
+  ([`body_at_rest.md`](body_at_rest.md)).
 - Where every positive mass is compatible, the value of the point does not matter, and a point is still
   returned, for type safety ("a point is still owed for type safety"): "if it is the case that every value is
   compatible, it really doesn't matter what you return right?" The uncertainty quoted is a true statement
@@ -157,8 +160,10 @@ line is kept struck, as a premise would be.
   the horn "true on average over a starting law" is closed by T80's sort, which stays Claude's.
 - Is "no knowledge of the object" part of what the definition promises, i.e. is the default centre
   of π fixed by the instruments alone (L3′), or is any centre an input (O11)?
-- May the point price a null reading in (his 27 Sept position) or must it leave the point alone as
-  it leaves the law (O7, Z's scope at the point)?
+- ~~May the point price a null reading in (his 27 Sept position) or must it leave the point alone as
+  it leaves the law (O7, Z's scope at the point)?~~ Answered 24 Dec (R-2026-12-24-1), as Claude reads it: nothing has to
+  be left alone by readings of a body at rest, the point included. The ruling the question rests on was provisional and
+  was replaced ([`body_at_rest.md`](body_at_rest.md)). That this answers the question is Claude's reading, for him to correct.
 - ~~On identifying series, is the quoted width asked to cover exactly at its level in the limit, or at least at
   its level? The first rules out a persistent widening when readings disagree; the second allows it
   (T78 (6); `../problems/O20.md`). **23 Nov, deduced, provisional (Claude; `../problems/O14.md`):** at least. A discount is

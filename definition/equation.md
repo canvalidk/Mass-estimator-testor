@@ -49,7 +49,8 @@ $$
 
 - The costs add at the same mass (T73). The order and the grouping of the readings change nothing (L25).
 - An exact-zero reading has $K_i\equiv0$ and is left out of the count: it changes nothing (L20). A tiny reading that
-  is not zero counts (T83 (2)).
+  is not zero counts (T83 (2)). Readings of a body at rest are of the second kind: they are noise, they count, and
+  nothing asks that they change nothing ([`body_at_rest.md`](body_at_rest.md), R-2026-12-24-1).
 - $L$ is the leftover: the correction the readings need whichever mass is true. It is reported beside the result. It
   tests nothing, because the law failing is not an alternative (R-2026-11-24-5).
 - What later readings on the same instrument geometry need from earlier ones is the curve and the count; three sums

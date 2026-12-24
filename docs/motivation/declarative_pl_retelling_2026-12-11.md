@@ -308,6 +308,11 @@ inside Mode 3 itself**.
   returns a total output carrying both a mass summary and what the data actually
   exclude (e.g., an unbounded compatibility set $(0,\infty)$ when nothing was
   excluded).
+- *(Added 24 Dec, `R-2026-12-24-1`.)* What this establishes is that measured
+  inputs get an answer. It does not make "watching the book sit still leaves the
+  `5 ± 0.5 kg` unchanged" a requirement: the readings of a body at rest are noise,
+  not exact zeros, and they count
+  ([`body_at_rest.md`](../../definition/body_at_rest.md)).
 
 ### Escape hatch 4: *"Wait — Mode 3 needs $\Sigma_i$, the reading structure, and a prior $\pi$ that aren't in $(\widetilde{\mathbf F}, \widetilde{\mathbf a})$!"*
 **Why this isn't a flaw — it's referential transparency:** In pure functional
@@ -369,7 +374,9 @@ specification for Mode 3 —
 - rotation and Galilean frame independence (`L16`),
 - additivity of mass under lumping (`L5`) and inverse mass under common force /
   Newton III (`L14`),
-- zero-information neutrality (`L20`),
+- zero-information neutrality (`L20`; since 24 Dec read as arithmetic on exactly
+  zero numbers only, not a requirement on a body at rest:
+  [`body_at_rest.md`](../../definition/body_at_rest.md)),
 - no borrowing across arbitrary experimental regimes (`L19`),
 - exact true-mass coverage at the declared $\sigma$'s (`S` / `T88`) —
 
