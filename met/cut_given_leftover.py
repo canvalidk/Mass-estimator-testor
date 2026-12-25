@@ -21,6 +21,8 @@ from scipy.stats import chi2, norm
 HALF_PI = np.pi / 2
 
 
+# The next three are T116's formulas in the three sums. The tests use them; the quoting code below does not.
+
 def pooled(readings, sigma_f=1.0, sigma_a=1.0):
     """What is carried on one geometry: three sums in noise units, and the count (T91)."""
     A = C = Bq = 0.0
@@ -38,10 +40,12 @@ def at_mass(A, C, Bq, phi):
     """tau, c and k at the candidate angle phi."""
     s, co = np.sin(phi), np.where(np.asarray(phi) >= HALF_PI, 0.0, np.cos(phi))
     tau = A * s * s + 2 * C * s * co + Bq * co * co
-    size = A * s * s + 2 * abs(C) * s * co + Bq * co * co
-    tau = np.where(tau <= 8 * np.finfo(float).eps * size, 0.0, tau)     # opposed readings cancel here, to rounding
     k = A * co * co - 2 * C * s * co + Bq * s * s
     c = (A - Bq) * s * co + C * (co * co - s * s)
+    # Opposed readings cancel in tau. Where only rounding is left it is read from c, whose square is at most tau k.
+    small = 8 * np.finfo(float).eps * (A * s * s + 2 * abs(C) * s * co + Bq * co * co)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        tau = np.where(tau > small, tau, np.where(np.abs(c) > small, c * c / k, 0.0))
     return tau, c, k
 
 
@@ -56,20 +60,26 @@ def least_cost(tau, c, k, phi):
     c2, s2 = np.cos(2 * phi), np.sin(2 * phi)
     k_lo = M - (h * c2 - c * s2)          # cost at zero mass
     k_hi = M + (h * c2 - c * s2)          # cost at infinite mass
-    L = np.where(inside, M - R, np.minimum(k_lo, k_hi))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        free = np.where(M > 0, np.maximum(tau * k - c * c, 0.0) / (M + R), 0.0)      # M - R, without its rounding
+    L = np.where(inside, free, np.minimum(k_lo, k_hi))
     dstar = np.where(inside, dhat, np.where(k_lo <= k_hi, lo, hi))
     return L, dstar
 
 
-END = 1e-9          # noise units: a candidate nearer than this to an end of the arc is integrated this far inside it
+END = 1e-9          # noise units: an edge nearer than this to an end of the arc is quoted as the end
+MOST = 1e11         # the largest leftover quoted: past it doubles do not hold a rise of a few units beside it
 
 
 def tail_given_leftover(tau, c, k, phi, n, nodes=96, score=None):
     """p_L(m) of T116: among redraws with the observed leftover, the share whose rise is at least the observed rise.
 
-    score(rise, leftover, tau), if given, replaces the rise as the quantity ranked (T116 (7))."""
+    score(rise, leftover, tau), if given, replaces the rise as the quantity ranked; it must increase strictly with the
+    rise (T116 (7)). The rise is resolved to about 1e-16 of the leftover, and a redraw's place on an end curve to about
+    1e-16 of the leftover over sqrt(tau): neither is enough for a leftover past 1e11 or a tau below about 1e-20 (tau = 0
+    itself is handled)."""
     tau, c, k, phi = (np.array(x, float) for x in np.broadcast_arrays(tau, c, k, phi))
-    # Three places the least can sit. At each: the leftover, the energy along the line less it, and the rise, each
+    # Three places the least can sit. At each: the leftover, the energy along the line less it, and the rise, the last
     # written so that no two nearly equal numbers are subtracted.
     with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
         t = np.where(phi >= HALF_PI, np.inf, np.tan(phi))
@@ -80,7 +90,8 @@ def tail_given_leftover(tau, c, k, phi, n, nodes=96, score=None):
                 np.where(h >= 0, big, small), np.where(h >= 0, small, big))
         dhat = 0.5 * np.arctan2(c, h)
         inside = (dhat >= -phi) & (dhat <= HALF_PI - phi)
-        sn2, cs2, sc = np.sin(phi) ** 2, np.cos(phi) ** 2, np.sin(phi) * np.cos(phi)
+        sn, cs = np.sin(phi), np.where(phi >= HALF_PI, 0.0, np.cos(phi))
+        sn2, cs2, sc = sn * sn, cs * cs, sn * cs
         zero = (tau * sn2 + 2 * c * sc + k * cs2, (tau - k) * cs2 - 2 * c * sc, (k - tau) * sn2 - 2 * c * sc)
         endless = (tau * cs2 - 2 * c * sc + k * sn2, (tau - k) * sn2 + 2 * c * sc, (k - tau) * cs2 + 2 * c * sc)
     ell, g, seen = (np.where(inside, x, np.where(zero[0] <= endless[0], y, z)) for x, y, z in zip(free, zero, endless))
@@ -106,8 +117,8 @@ def _tail(tau, c, ell, g, seen, t, n, nodes=96, score=None):
     A redraw is (z, B): z the standard normal component of the redrawn noise along U, B the chi-square energy of
     the rest, so its cross term is sqrt(tau) z and its cost z^2 + B. The redraws with leftover l lie on at most three
     curves: the least inside the arc (the smaller root of the 2 x 2 scatter is l), and the least on either end. Each
-    is integrated by Gauss-Legendre nodes on its exact range, in a variable in which the rise is monotone and the
-    integrand smooth, split at the observed rise (T116 section 3)."""
+    is integrated by Gauss-Legendre nodes on its range, stopped where the rise is 100 above the observed one, in a
+    variable in which the rise is monotone and the integrand smooth, split at the observed rise (T116 section 3)."""
     tau, c, ell, g, seen, t = (np.asarray(x, float) for x in np.broadcast_arrays(tau, c, ell, g, seen, t))
     # Settled without integrating. No rise: 1. An end whose far end holds the least: the leftover of a redraw is then
     # tau with positive probability, and p_L is read among those (T116, "Checked (B29)"). No energy along the line,
@@ -121,12 +132,11 @@ def _tail(tau, c, ell, g, seen, t, n, nodes=96, score=None):
     if not left.any():
         return done
     tau, ell, g, seen, t = (x[left][:, None] for x in (tau, ell, g, seen, t))
-    inset = END / (1.0 + np.sqrt(tau + ell + seen))
-    t = np.clip(t, inset, 1.0 / inset)
+    t = np.clip(t, 1e-30, 1e30)                              # an end that does not hold a least is a limit too
     ell = np.maximum(ell, 1e-60 * tau)                       # an exactly zero leftover is taken as a limit
     u, share = np.polynomial.legendre.leggauss(nodes)
     u, share = 0.5 * (u + 1.0), 0.5 * share
-    reach = np.sqrt(n) + 10.0                                # no weight beyond this in sqrt(rise), past the least rise
+    reach = np.sqrt(n) + 10.0                                # no weight beyond this in sqrt(rise), past the observed rise
     pieces = []                                              # (log weight, rise, whether the piece is the upper tail)
 
     def put(lo, hi, upper, curve):
@@ -152,21 +162,15 @@ def _tail(tau, c, ell, g, seen, t, n, nodes=96, score=None):
     # The least on an end of the arc, at angle delta from the candidate: z = sqrt(tau) T + r cos w, B = (r sin w)^2,
     # with T = tan delta and r = sqrt(l) / |cos delta|. The rise falls from d_hi (w = 0) to d_lo (w = pi), and the
     # end holds the least where the rise is at least `floor`. The two halves are written from their own ends so that
-    # a candidate next to an end of the arc loses no digits. The weight falls as exp(-rise / 2) from the least rise a
-    # redraw with this leftover can have, whatever B is, so the ranges stop at `cap`.
-    ends = []
+    # a candidate next to an end of the arc loses no digits. The weight falls as exp(-rise / 2) whatever B is, and the
+    # observed rise is never below the least one, so the ranges stop at `cap`.
+    cap = seen + reach ** 2
     for side, T, cos2 in ((-1.0, t, 1.0 / (1.0 + t * t)), (1.0, 1.0 / t, t * t / (1.0 + t * t))):
         r, zc = np.sqrt(ell / cos2), np.sqrt(tau) * T
         d_hi = T * T * (tau + ell) + 2.0 * zc * r
         d_lo = T * T * (g * g * T * T - 4.0 * tau * ell) / d_hi
         zd = (g * T * T - ell) / (zc + r)                                  # sqrt(tau) |T| - r
         floor = np.maximum(0.0, np.maximum(g * T * T, -g))
-        ends.append((side, cos2, r, zc, d_hi, d_lo, zd, floor))
-    first = np.where(g > 0, 0.0, np.inf)
-    for *_, d_hi, d_lo, zd, floor in ends:
-        first = np.where(np.maximum(floor, d_lo) <= d_hi, np.minimum(first, np.maximum(floor, d_lo)), first)
-    cap = np.maximum(seen, first) + reach ** 2
-    for side, cos2, r, zc, d_hi, d_lo, zd, floor in ends:
 
         def angle(d, zc=zc, r=r):
             with np.errstate(over="ignore"):
@@ -222,10 +226,15 @@ def quote_given_leftover(readings, level=0.95, sigma_f=1.0, sigma_a=1.0, scan=72
 
     A candidate is carried as t = tan(phi), 0 and infinity being the ends, and read from the best mass and its cost,
     not from the three sums, which lose the rise at a strong push. The scan is `scan` even angles, the ends, angles
-    closing in on each end, and the angles at which the rise, or the energy along the line, is the square of 0, 0.1,
-    0.2, ... noise units: the kept set is narrow in angle at a strong push and never narrow in the root of the rise.
-    A dip or a peak of p_L near the cut is then searched for between scanned angles, so that a gap or a piece it makes
-    is found."""
+    closing in on each end, and the angles at which the rise is the square of 0, 0.1, 0.2, ... noise units: the piece
+    around a best mass inside the arc is narrow in angle at a strong push and not in the root of the rise. Readings
+    that oppose each other (F.a below zero, summed) can have thin pieces and gaps elsewhere, and get more angles:
+    even steps in the root of the energy along the line, and angles closing in on the one where that energy equals
+    the leftover, where p_L has a cusp. A dip or a peak of p_L near the cut is then searched for between scanned angles.
+
+    An interval's 0 or inf is a limit: whether zero or infinite mass itself is kept is p[0] or p[-1] against 1 - level.
+    Refused with a ValueError: a reading that is not a number or is beyond 1e12 noise units, and a leftover beyond
+    MOST, where doubles do not hold the answer."""
     rows = [(np.asarray(F, float) / sigma_f, np.asarray(a, float) / sigma_a) for F, a in readings]
     rows = [(f, a) for f, a in rows if f.any() or a.any()]
     s = sigma_f / sigma_a
@@ -236,9 +245,9 @@ def quote_given_leftover(readings, level=0.95, sigma_f=1.0, sigma_a=1.0, scan=72
                 "p": np.ones(scan), "cost": np.zeros(scan)}
     f, a = (np.concatenate([r[i] for r in rows]) for i in (0, 1))
     n = f.size
-    unit = max(np.abs(f).max(), np.abs(a).max())
-    if not unit < 1e30:
-        raise ValueError("a reading is not a number, or is beyond 1e30 noise units")
+    unit = np.abs(np.concatenate([f, a])).max()
+    if not unit < 1e12:
+        raise ValueError("a reading is not a number, or is beyond 1e12 noise units")
     scale = 1e-12 / unit if unit < 1e-12 else 1.0      # below this the exponentials are 1 and the rule has no scale
     f, a = f * scale, a * scale
     A, C, Bq = f @ f, f @ a + 0.0, a @ a
@@ -253,6 +262,9 @@ def quote_given_leftover(readings, level=0.95, sigma_f=1.0, sigma_a=1.0, scan=72
         ell = low
     else:
         best, ell = (0.0, A) if apart >= 0 else (np.inf, Bq)    # the best allowed mass is at an end of the arc
+    if ell > MOST:
+        raise ValueError(f"the readings miss every allowed mass by {np.sqrt(ell):.3g} noise units; past "
+                         f"{np.sqrt(MOST):.3g} the kept set is not computed")
 
     def inverse(t):
         with np.errstate(divide="ignore"):
@@ -295,10 +307,16 @@ def quote_given_leftover(readings, level=0.95, sigma_f=1.0, sigma_a=1.0, scan=72
         (up if best == 0 else down).append(np.arctan(np.concatenate([r / (root - C), r[1:] * inverse(-C - root)[1:]])))
         for angles, middle in ((up, ang), (down, gna)):
             angles += [middle + HALF_PI + turn, middle + HALF_PI - turn]
+        cusp = abs(apart) / (-2 * C)                             # tan of the angle, from the best mass, where g = 0
+        shift = np.geomspace(1e-8, 0.5, 60)
+        (up if best == 0 else down).append(np.arctan(cusp * np.concatenate([1 - shift, [1.0], 1 + shift])))
     up, down = (np.concatenate(x) for x in (up, down))
     up, down = (np.tan(x[(x > 0) & (x <= HALF_PI / 2)]) for x in (up, down))
     top = np.tan(even[(even > HALF_PI / 2) & (even < HALF_PI)])
-    ts = np.unique(np.concatenate([[0.0, best, np.inf], up, top, inverse(down)]))
+    # Between 1, where the two ends cost the same, and the mass at which opposed readings cancel, p_L can fall to 0.
+    middle = np.geomspace(1.0, np.sqrt(Bq / A), 14) if C < 0 else [1.0]
+    ts = np.concatenate([up, top, inverse(down), middle])
+    ts = np.unique(np.concatenate([[0.0, best, np.inf], ts[(ts >= hair) & (ts <= 1 / hair)]]))
 
     def between(lo, hi, share):
         if hi <= 1:
@@ -310,8 +328,9 @@ def quote_given_leftover(readings, level=0.95, sigma_f=1.0, sigma_a=1.0, scan=72
     ps = p(ts)
     for _ in range(3):                                 # each turning point near the cut, closer each time
         x, y, z = ps[:-2], ps[1:-1], ps[2:]
-        turns = 1 + np.flatnonzero(((y > alpha) & (y < 4 * alpha) & (y <= x) & (y <= z))
-                                   | ((y <= alpha) & (y > alpha / 4) & (y >= x) & (y >= z)))
+        clear = 1e-9 * y                               # a flat stretch turns only by rounding
+        turns = 1 + np.flatnonzero(((y > alpha) & (y < 4 * alpha) & (y <= x) & (y <= z) & (np.maximum(x, z) - y > clear))
+                                   | ((y <= alpha) & (y > alpha / 4) & (y >= x) & (y >= z) & (y - np.minimum(x, z) > clear)))
         if not turns.size:
             break
         share = np.linspace(0, 1, 12)[1:-1]

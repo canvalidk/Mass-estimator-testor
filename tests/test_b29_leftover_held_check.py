@@ -206,7 +206,7 @@ def test_at_a_strong_push_the_edges_are_1_96_noise_units_from_the_best_mass(push
     pair = [(math.sin(phi) * e + rng.standard_normal(3), math.cos(phi) * e + rng.standard_normal(3)) for _ in range(3)]
     q = quote_given_leftover(pair)
     (lo, hi), best, size = *q["intervals"], q["best_mass"], math.sqrt(3) * push
-    # The angle between two masses, from their difference. The pushes are not exactly equal, hence the last digits.
+    # The angle between two masses, from their difference. `size` leaves out the noise in the length, hence the last digits.
     turn = [size * abs(m - best) / (1 + m * best) for m in (lo, hi)]
     assert turn == pytest.approx([1.96, 1.96], abs=.002)
 
@@ -231,7 +231,7 @@ def test_a_candidate_on_an_end_when_the_far_end_holds_the_least():
     assert float(tail_given_leftover(1., -.5, 4., 0., 3)) == pytest.approx(chi2.sf(4, 3) / chi2.sf(1, 3), abs=1e-4)
 
 
-# What a second round of attack found, on the first draft of the repair or on the code before it.
+# What two rounds of attack found, on drafts of the repair or on the code before it.
 
 @pytest.mark.parametrize("f,a,level,right", [
     # A piece next to an end, narrower than the first scanned angle.
@@ -250,6 +250,10 @@ def test_a_candidate_on_an_end_when_the_far_end_holds_the_least():
     ((2e5, .01, 0), (-2e5, 0, 0), .95, [(0, math.inf)]),
     ((1500, .5, 0), (-1503, 0, .8), .95, [(0, 0), (1.177039, math.inf)]),
     ((1e-90, 0, 0), (0, 2e-90, 0), .95, [(0, math.inf)]),
+    # A thin piece just below the mass at which the energy along the line equals the leftover, where p_L has a cusp.
+    ((8.1, 0, 0), (-7.7, 3.4, 0), .95, [(0, .0225565), (.0417430, .0419914), (.0670660, 2.40386), (6.93667, math.inf)]),
+    ((5.6, 0, 0), (-5.5, 2.2, 0), .9,
+     [(0, .01323558), (.05970747, .06051320), (.09193203, 1.743247), (2.593962, math.inf)]),
 ])
 def test_sets_that_reach_an_end_of_the_arc(f, a, level, right):
     got = quote_given_leftover([(f, a)], level=level)["intervals"]
@@ -259,18 +263,48 @@ def test_sets_that_reach_an_end_of_the_arc(f, a, level, right):
 
 
 def test_those_edges_against_the_other_route():
-    # `held` is .05 at each finite edge quoted above, and crosses it there.
-    for f, a, edges in (((12, 0, 0), (-.02, .002, 0), (.0012932, 7.15726)), ((1.5, 0, 0), (0, 2.9, 0), (1.87259, 5.17453)),
-                        ((.2, .5, .3), (0, 0, 0), (1.036039,))):
+    # `held` crosses .05 at each finite edge quoted above at 95%.
+    for f, a, edges in (((12, 0, 0), (-.02, .002, 0), (.0012932, 7.15726)), ((16, 0, 0), (-.05, .007, 0), (.0005698, 9.78699)),
+                        ((1.5, 0, 0), (0, 2.9, 0), (1.87259, 5.17453)), ((1, 0, 0), (0, 2.7, 0), (1.50775, 3.47167)),
+                        ((0, 0, 0), (.2, .5, .3), (.965215,)), ((.2, .5, .3), (0, 0, 0), (1.036039,)),
+                        ((1500, .5, 0), (-1503, 0, .8), (1.177039,)),
+                        ((8.1, 0, 0), (-7.7, 3.4, 0), (.0225565, .0417430, .0419914, .0670660, 2.40386, 6.93667))):
         A, C, Bq, n = pooled([(f, a)])
         for m in edges:
             p = [held(*at_mass(A, C, Bq, math.atan(x)), math.atan(x), n) for x in (m * .999, m * 1.001)]
-            assert min(p) < .05 < max(p)
+            assert min(p) < .05 < max(p), (f, a, m)
 
 
-def test_a_reading_that_is_not_a_number_is_refused():
+@pytest.mark.parametrize("scan", [2, 100, 720, 721])
+def test_the_gap_beside_mass_one_is_found_whatever_the_scan(scan):
+    # Nearly equal, opposed readings: at mass 1 the two ends cost the same, and p_L falls to 0 between there and 1.001.
+    q = quote_given_leftover([((10, 0, 0), (-10.01, 0, 0))], scan=scan)
+    assert [x for piece in q["intervals"] for x in piece] == pytest.approx([0, 0, .000677747, .9999444, 1.001, math.inf], rel=1e-6)
+
+
+def test_a_flat_stretch_is_not_searched():
+    # p_L is .1395 to rounding over a stretch of masses here; its ripples were once taken for turning points.
+    q = quote_given_leftover([((6, 0, 0), (-.5, 6.3, 0))])
+    assert q["intervals"] == [(0., math.inf)] and len(q["p"]) < 3000
+
+
+def test_the_tail_next_to_an_end_and_at_strongly_opposed_readings():
+    for phi in (1e-8, 1e-12, 1e-25):
+        assert float(tail_given_leftover(9, -6, 5, phi, 3)) == pytest.approx(.3903, abs=1e-4)
+    for push in (1., 1e8, 1e9):                              # infinite mass is the best allowed mass
+        seen = at_mass(push ** 2, -.9 * push ** 2, .81 * push ** 2, math.pi / 2)
+        assert float(tail_given_leftover(*seen, math.pi / 2, 3)) == 1.
+    a = 1e4 - 5e-4                                           # not exactly opposed: mass 1 is dropped
+    assert float(tail_given_leftover(*at_mass(1e8, -1e4 * a, a * a, MID), MID, 3)) < 1e-6
+    assert float(least_cost(1e17, math.sqrt(1e17), 6., .7)[0]) == pytest.approx(5.)
+
+
+@pytest.mark.parametrize("f,a", [((math.nan, 0, 0), (1, 0, 0)), ((1, 0, 0), (math.nan, 0, 0)), ((1e13, 0, 0), (1, 0, 0)),
+                                 ((1e8, 0, 0), (-9e7, 1, 0))])
+def test_readings_the_arithmetic_does_not_hold_are_refused(f, a):
+    # The last misses every allowed mass by 9e7 noise units.
     with pytest.raises(ValueError):
-        quote_given_leftover([((math.nan, 0, 0), (1, 0, 0))])
+        quote_given_leftover([(f, a)])
 
 
 def test_ordinary_readings_give_no_warning():
