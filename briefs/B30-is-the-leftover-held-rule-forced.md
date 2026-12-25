@@ -1,6 +1,6 @@
 # B30: is the rule forced once the level is asked at each size of leftover?
 
-**Status:** open
+**Status:** done: (8)(a) is a theorem; (b) is refuted as sketched: the level at each leftover does not force the rule without the premise (LR), "larger rises are dropped first", which T90's conditions do not supply; the leftover's law is free of the true mass on one geometry over every direction, and not on the arc or on two geometries (Claude, 25 Dec 2026, on `claude/b30`)
 **Item:** T116 (7), (8); T89 §4; T90; R-2026-12-18-1.
 **Branch:** `codex/b30`, from `origin/claude/level-by-leftover-2026-12-18` (or `origin/main` once merged).
 **Written:** 2026-12-18, Claude, at Can's word.
